@@ -103,7 +103,7 @@ test("wind inertia stays stable and nearly identical at 30 and 60 fps", () => {
 
 test("only startup is random; subsequent scenes follow the visible order", () => {
 	const starts = new Set();
-	for (let seed = 1; seed <= 30; seed++) {
+	for (let seed = 1; seed <= 50; seed++) {
 		let n = Math.imul(seed, 2654435761) >>> 0;
 		let calls = 0;
 		const random = () => {
@@ -139,12 +139,13 @@ test("only startup is random; subsequent scenes follow the visible order", () =>
 
 test("authored transitions preserve easing and can be interrupted", () => {
 	const journey = createJourney(0.69, () => 0);
+	const first = scenes[0];
 	journey.select("city");
 	journey.advance(2.5);
 	let state = journey.state();
 	assert.equal(state.transitioning, true);
 	assert.equal(state.blend, 0.5);
-	assert(Math.abs(state.positions.ink - 0.725) < 0.000001);
+	assert(Math.abs(state.positions[first] - 0.725) < 0.000001);
 	assert(Math.abs(state.positions.city - 0.145) < 0.000001);
 	journey.select("coast");
 	state = journey.state();

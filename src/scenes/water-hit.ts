@@ -34,6 +34,7 @@ export function hitWater(
 	boatX = painting.boatCenter[0],
 ) {
 	if (name === "room") return false;
+	if (name === "beijing") return x >= 0 && x < 1 && y >= 0 && y < 1;
 	const surface = surfaces[name];
 	if (!surface || x < 0 || x >= 1 || y <= surface.top || y >= surface.bottom)
 		return false;

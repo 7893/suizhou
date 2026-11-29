@@ -11,6 +11,15 @@ export const copy = {
 	},
 	hidden: { enter: "随光入室", back: "归舟" },
 	scenes: {
+		beijing: {
+			label: "京秋",
+			title: "京秋行旅",
+			poem: ["桐叶落京街", "归车候晚晴"],
+			seal: ["京", "秋"],
+			mark: "梧桐候归",
+			description:
+				"北京深秋街头，红白公交与共享单车停在金黄梧桐下，纯以全彩弯曲数学基元重绘，微风落叶如动。",
+		},
 		room: {
 			label: "灯暖",
 			title: "灯下相依",

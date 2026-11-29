@@ -1,4 +1,10 @@
-export type SceneName = "ink" | "city" | "coast" | "garden" | "room";
+export type SceneName =
+	| "beijing"
+	| "ink"
+	| "city"
+	| "coast"
+	| "garden"
+	| "room";
 export type Layers = Record<string, HTMLCanvasElement>;
 export interface Painting {
 	layers: Layers;

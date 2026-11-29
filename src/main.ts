@@ -19,7 +19,10 @@ const canvas = element<HTMLCanvasElement>("#landscape");
 const sceneButtons = [
 	...document.querySelectorAll<SceneButton>("[data-scene]"),
 ];
-const journey = createJourney(innerWidth / innerHeight < 0.85 ? 0.64 : 0.69);
+const journey = createJourney(
+	innerWidth / innerHeight < 0.85 ? 0.64 : 0.69,
+	() => 0,
+);
 for (const control of sceneButtons)
 	control.hidden = !scenes.includes(control.dataset.scene);
 updateSceneUI(canvas, journey.state(), sceneButtons);
