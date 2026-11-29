@@ -36,7 +36,7 @@ function paintXuanPaper(
 	}
 }
 
-// Pure mathematical evaluation of the 4-layer Beer-Lambert ink equations onto transparent inkWork RGBA.
+// Pure mathematical evaluation of the 5-layer Beer-Lambert curved tapered ink equations onto transparent inkWork RGBA.
 function renderMathInkCanvas(): HTMLCanvasElement {
 	const mw = 800;
 	const mh = 450;
@@ -53,22 +53,26 @@ function renderMathInkCanvas(): HTMLCanvasElement {
 		sumCTau.fill(0);
 
 		for (let i = 0; i < prms.length; i++) {
-			const [cx, cy, rx, ry, theta, val, alpha, k] = prms[i];
+			const [cx, cy, rx, ry, theta, kappa, gamma, val, alpha, k] = prms[i];
 			const ct = Math.cos(theta);
 			const st = Math.sin(theta);
 
-			// Tight bounding radius where sigmoid(k * (1 - d^2)) drops below ~0.002
-			const maxD = Math.sqrt(Math.max(1.0, 1.0 + 6.5 / k));
-			const boundX = (Math.abs(ct) * rx + Math.abs(st) * ry) * (maxD / aspect);
-			const boundY = (Math.abs(st) * rx + Math.abs(ct) * ry) * maxD;
+			// Tight conservative bounding box accounting for parabolic bend (kappa) & taper (gamma)
+			const maxD = Math.sqrt(Math.max(1.0, 1.0 + 7.5 / k));
+			const maxU = rx * maxD;
+			const maxV =
+				maxD * ry * (1.0 + Math.abs(gamma) * 1.3) + Math.abs(kappa) * rx * 1.34;
+			const boundX = (Math.abs(ct) * maxU + Math.abs(st) * maxV) / aspect;
+			const boundY = Math.abs(st) * maxU + Math.abs(ct) * maxV;
 
 			const x0 = Math.max(0, Math.floor((cx - boundX) * mw));
 			const x1 = Math.min(mw - 1, Math.ceil((cx + boundX) * mw));
 			const y0 = Math.max(0, Math.floor((cy - boundY) * mh));
 			const y1 = Math.min(mh - 1, Math.ceil((cy + boundY) * mh));
 
-			const invRx2 = 1.0 / (rx * rx);
-			const invRy2 = 1.0 / (ry * ry);
+			const invRx = 1.0 / rx;
+			const invRx2 = invRx * invRx;
+			const bendScale = kappa * rx;
 
 			for (let py = y0; py <= y1; py++) {
 				const dy = (py + 0.5) / mh - cy;
@@ -77,9 +81,16 @@ function renderMathInkCanvas(): HTMLCanvasElement {
 					const dx = ((px + 0.5) / mw - cx) * aspect;
 					const u = dx * ct + dy * st;
 					const v = -dx * st + dy * ct;
-					const d2 = u * u * invRx2 + v * v * invRy2;
+					const ur = u * invRx;
+					const s = ur < -1.3 ? -1.3 : ur > 1.3 ? 1.3 : ur;
+					const vCurved = v - bendScale * (s * s - 0.35);
+					const taperRaw = 1.0 + gamma * s;
+					const taper =
+						taperRaw < 0.18 ? 0.18 : taperRaw > 1.85 ? 1.85 : taperRaw;
+					const wTaper = ry * taper;
+					const d2 = u * u * invRx2 + (vCurved * vCurved) / (wTaper * wTaper);
 					const arg = k * (1.0 - d2);
-					if (arg < -7.5) continue;
+					if (arg < -8.0) continue;
 					const sig = arg > 12.0 ? 1.0 : 1.0 / (1.0 + Math.exp(-arg));
 					const tau = alpha * sig;
 					const idx = rowOff + px;
@@ -112,23 +123,23 @@ function renderMathInkCanvas(): HTMLCanvasElement {
 			// Pure monochrome ink density (1 = bright Xuan paper, 0 = JiaoMo ink)
 			let lum = canvas[idx];
 
-			// Clear upper-right inscription & floating sky spot cleanly, plus soften bottom-left under colophon
-			const rightMask = Math.max(0, Math.min(1, (xn - 0.55) / 0.24));
+			// Keep upper-right calligraphy space clean and soften bottom-left under colophon
+			const rightMask = Math.max(0, Math.min(1, (xn - 0.56) / 0.24));
 			const topMask = Math.max(0, Math.min(1, (0.42 - yn) / 0.22));
-			lum += (1.0 - lum) * rightMask * topMask * 0.94;
-			const colLeft = Math.max(0, Math.min(1, (0.22 - xn) / 0.14));
-			const colBot = Math.max(0, Math.min(1, (yn - 0.84) / 0.12));
-			lum += (1.0 - lum) * colLeft * colBot * 0.72;
+			lum += (1.0 - lum) * rightMask * topMask * 0.92;
+			const colLeft = Math.max(0, Math.min(1, (0.2 - xn) / 0.14));
+			const colBot = Math.max(0, Math.min(1, (yn - 0.85) / 0.12));
+			lum += (1.0 - lum) * colLeft * colBot * 0.7;
 
-			// Soft top & bottom border fade so portrait hanging scroll merges seamlessly into raw paper
+			// Soft border fade so portrait hanging scroll merges seamlessly into raw paper
 			const edgeV = Math.min(1, yn / 0.08) * Math.min(1, (1.0 - yn) / 0.07);
 			const edgeH = Math.min(1, xn / 0.04) * Math.min(1, (1.0 - xn) / 0.04);
 			const env = edgeV * edgeH;
 
 			const inkDensity = Math.max(0, Math.min(1, (1.0 - lum) * env));
-			// Convert paper whiteness to transparent alpha so mulberry paper fibers show through washes!
+			// Convert paper whiteness to transparent alpha so mulberry paper fibers show through washes
 			const alpha = Math.round(inkDensity ** 0.92 * 255);
-			const tone = Math.round(22 + (1.0 - inkDensity) * 42);
+			const tone = Math.round(20 + (1.0 - inkDensity) * 44);
 			const p4 = idx * 4;
 			data[p4] = tone;
 			data[p4 + 1] = Math.max(0, tone - 2);

@@ -52,8 +52,11 @@ void main() {
   float farMist = mistBand(p, 0.36, 0.04, 0.0);
   vec3 col = mix(paper, vec3(0.955, 0.938, 0.895), farMist * 0.35);
 
-  // Pure mathematically distilled Xu Beihong ink horses composited natively over mulberry fibers
+  // Pure mathematically distilled curved-brush ink horses with subtle Xuan fiber capillary grain
   vec4 inkLayer = texture(u_inkWork, uv);
+  float grain = fbm(uv * vec2(26.0, 18.0));
+  float washBand = inkLayer.a * (1.0 - inkLayer.a);
+  inkLayer.a = clamp(inkLayer.a + (grain - 0.5) * washBand * 0.22, 0.0, 1.0);
   col = over(col, inkLayer);
 
   // Living steppe dust mist blowing softly past foreground hooves
