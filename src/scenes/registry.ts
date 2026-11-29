@@ -40,6 +40,7 @@ const loaders: Record<
 	SceneName,
 	() => Promise<{ definition: SceneDefinition }>
 > = {
+	steeds: () => import("./steeds/definition.ts"),
 	ink: () => import("./ink/definition.ts"),
 	city: () => import("./city/definition.ts"),
 	coast: () => import("./coast/definition.ts"),

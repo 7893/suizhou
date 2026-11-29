@@ -17,29 +17,33 @@
     <main aria-label="{{ site.label }}">
       <canvas
         id="landscape"
-        aria-label="{{ scenes.ink.description }}"
+        aria-label="{{ scenes.steeds.description }}"
         role="img"
       ></canvas>
       <button id="sun-entry" class="sun-entry" type="button" aria-label="{{ hidden.enter }}" hidden></button>
       <button id="room-return" class="room-return" type="button" hidden>{{ hidden.back }}</button>
       <div class="inscription">
-        <h1>{{ scenes.ink.title }}</h1>
-        <p>{{ scenes.ink.poem }}</p>
+        <h1>{{ scenes.steeds.title }}</h1>
+        <p>{{ scenes.steeds.poem }}</p>
         <span class="signature">{{ site.signature }}</span>
-        <span class="seal" aria-hidden="true">{{ scenes.ink.seal }}</span>
+        <span class="seal" aria-hidden="true">{{ scenes.steeds.seal }}</span>
       </div>
       <div class="colophon">
-        <span class="work-mark" aria-hidden="true">{{ scenes.ink.mark }}</span>
+        <span class="work-mark" aria-hidden="true">{{ scenes.steeds.mark }}</span>
         <nav class="scene-nav" aria-label="{{ site.navigation }}">
-          <button type="button" data-scene="ink" aria-pressed="true">
+          <button type="button" data-scene="steeds" aria-pressed="true">
+            {{ scenes.steeds.label }}
+          </button>
+          <span aria-hidden="true" hidden>·</span>
+          <button type="button" data-scene="ink" aria-pressed="false" hidden>
             {{ scenes.ink.label }}
           </button>
-          <span aria-hidden="true">·</span>
-          <button type="button" data-scene="city" aria-pressed="false">
+          <span aria-hidden="true" hidden>·</span>
+          <button type="button" data-scene="city" aria-pressed="false" hidden>
             {{ scenes.city.label }}
           </button>
-          <span aria-hidden="true">·</span>
-          <button type="button" data-scene="coast" aria-pressed="false">
+          <span aria-hidden="true" hidden>·</span>
+          <button type="button" data-scene="coast" aria-pressed="false" hidden>
             {{ scenes.coast.label }}
           </button>
           <span aria-hidden="true" hidden>·</span>

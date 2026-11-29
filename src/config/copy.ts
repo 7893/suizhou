@@ -11,6 +11,15 @@ export const copy = {
 	},
 	hidden: { enter: "随光入室", back: "归舟" },
 	scenes: {
+		steeds: {
+			label: "八骏",
+			title: "八骏图",
+			poem: ["群骏破雾来", "苍毫卷墨风"],
+			seal: ["八", "骏"],
+			mark: "踏墨追风",
+			description:
+				"素宣生纸之上，纯以数学公式与着色器重现水墨奔马踏尘破雾之势，风烟微动。",
+		},
 		room: {
 			label: "灯暖",
 			title: "灯下相依",
