@@ -1,13 +1,6 @@
 // Representative landscape coordinates, not survey points or weather stations.
 // A future provider adapter reads these; painting modules never call a service.
 export const places = {
-	steeds: {
-		name: "Xuan Paper · Galloping Steeds",
-		latitude: 31.32,
-		longitude: 120.63,
-		timeZone: "Asia/Shanghai",
-		environment: { wind: 0.9, cloud: 0.35, haze: 0.3 },
-	},
 	room: {
 		name: "Imagined moonlit room",
 		latitude: 31.32,
