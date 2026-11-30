@@ -1,0 +1,64 @@
+:root {
+	background: #f1ede2;
+	color: #2f2d28;
+	font-family: "Songti SC", "Noto Serif CJK SC", serif;
+}
+
+body {
+	margin: 0;
+}
+
+main {
+	max-width: 90rem;
+	margin: 0 auto;
+	padding: clamp(1.25rem, 4vw, 4rem);
+}
+
+h1 {
+	margin: 0;
+	font-size: clamp(1.75rem, 4vw, 2.625rem);
+}
+
+p {
+	margin: 0.75rem 0 1.75rem;
+	color: #5b5549;
+}
+
+.gallery {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: clamp(1rem, 2vw, 1.75rem);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+figure {
+	margin: 0;
+}
+
+a {
+	display: block;
+}
+
+a:focus-visible {
+	outline: 2px solid #695342;
+	outline-offset: 4px;
+}
+
+img {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+figcaption {
+	margin-top: 0.65rem;
+}
+
+@media (max-width: 48rem) {
+	.gallery {
+		grid-template-columns: 1fr;
+		gap: 1.5rem;
+	}
+}

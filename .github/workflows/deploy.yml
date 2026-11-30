@@ -63,7 +63,7 @@ jobs:
           fi
           SSH_ARGS=(-i "$SSH_KEY" -o BatchMode=yes -o "StrictHostKeyChecking=${HOST_KEY_CHECK}" -o "UserKnownHostsFile=${SSH_KNOWN_HOSTS_FILE}" -o ConnectTimeout=15)
           SSH_CMD="ssh ${SSH_ARGS[*]}"
-          rsync -avzO -e "$SSH_CMD" dist/assets/ "$SSH_USER@$SSH_HOST:/var/www/suizhou/assets/"
+          rsync -avzO -e "$SSH_CMD" --exclude='/winter-previews/' dist/assets/ "$SSH_USER@$SSH_HOST:/var/www/suizhou/assets/"
           rsync -avzO -e "$SSH_CMD" dist/assets/ "$SSH_USER@$SSH_HOST:/var/www/suizhou/releases/live/assets/"
           rsync -avzO -e "$SSH_CMD" --delay-updates --delete-after --exclude='pyq*.jpg' dist/ "$SSH_USER@$SSH_HOST:/var/www/suizhou/releases/live/"
           ssh "${SSH_ARGS[@]}" "$SSH_USER@$SSH_HOST" 'sh -s' < deploy/scrolls/publish.sh
