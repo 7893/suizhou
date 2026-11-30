@@ -1,6 +1,11 @@
 import { createBrush } from "../../drawing/brush.ts";
 import { paintingLayers } from "../../drawing/layers.ts";
 import { paintPaper } from "../ink/paper.ts";
+import {
+	landscapeHeight,
+	portraitScroll,
+	templeAnchor,
+} from "./composition.ts";
 import { foregroundAccents } from "./foreground-data.ts";
 import {
 	drawingHeight,
@@ -90,17 +95,18 @@ function paintWashes(
 }
 
 function portraitFrames(W: number, H: number): Record<InkLayer, Frame> {
-	const cityWidth = W * 1.96;
+	const { temple, cypress, distance } = portraitScroll;
+	const cityWidth = W * temple.width;
 	const cityHeight = cityWidth * (drawingHeight / drawingWidth);
 	return {
-		far: [-W * 0.09, H * 0.194, W * 1.18, H * 0.612],
+		far: [-W * 0.09, H * distance.top, W * 1.18, H * distance.height],
 		city: [
-			W * 0.748 - cityWidth * 0.8,
-			H * 0.598 - cityHeight * 0.64,
+			W * temple.x - cityWidth * templeAnchor.x,
+			H * temple.y - cityHeight * templeAnchor.y,
 			cityWidth,
 			cityHeight,
 		],
-		foreground: [-W * 0.193, H * 0.318, W * 1.74, H * 0.725],
+		foreground: [-W * cypress.crop, H * 0.318, W * cypress.width, H * 0.725],
 	};
 }
 
@@ -129,7 +135,10 @@ export function createBeijing(width: number, height: number) {
 	);
 	paintPaper(createBrush(contexts.paper, 101), W, H, false, paperTones);
 
-	const artHeight = Math.max(W * 0.49, Math.min(H, W * 0.755));
+	const artHeight = Math.max(
+		W * landscapeHeight.min,
+		Math.min(H, W * landscapeHeight.max),
+	);
 	const landscapeFrame: Frame = [0, H - artHeight, W, artHeight];
 	const frames = portrait ? portraitFrames(W, H) : undefined;
 	for (const name of inkLayers)
