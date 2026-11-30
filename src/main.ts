@@ -7,6 +7,7 @@ import { createRoomControls } from "./app/room-controls.ts";
 import { createSceneLoader } from "./app/scene-loader.ts";
 import { viewportSize } from "./app/viewport.ts";
 import { arrivalText } from "./config/copy.ts";
+import { hiddenScenes } from "./config/scenes.ts";
 import { createJourney, scenes } from "./motion/journey.ts";
 import { createWind } from "./motion/wind.ts";
 import { createRenderer } from "./rendering/renderer.ts";
@@ -68,6 +69,7 @@ const sceneLoader = createSceneLoader({
 });
 
 function selectScene(name: SceneName, afterSelect?: () => void) {
+	if (hiddenScenes.has(name)) return;
 	const token = ++selectionToken;
 	if (isSceneLoaded(name)) {
 		if (name !== journey.state().to) clearTouch();

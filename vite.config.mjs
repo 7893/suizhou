@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { defineConfig } from "vite";
 import { assetBase } from "./scripts/asset-base.mjs";
-import { renderCopy } from "./scripts/html.mjs";
+import { renderPage } from "./scripts/html.mjs";
 
 function subresourceIntegrity() {
 	return {
@@ -39,7 +39,7 @@ export default defineConfig({
 	plugins: [
 		{
 			name: "artwork-copy",
-			transformIndexHtml: { order: "pre", handler: (html) => renderCopy(html) },
+			transformIndexHtml: { order: "pre", handler: renderPage },
 		},
 		subresourceIntegrity(),
 	],

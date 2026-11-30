@@ -1,8 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("renders production bundle and switches scenes cleanly", async ({
-	page,
-}) => {
+test("renders Beijing as the only public scene", async ({ page }) => {
 	const issues: string[] = [];
 	await page.setViewportSize({ width: 800, height: 500 });
 	await page.route("http://localhost:4173/", async (route) => {
@@ -31,11 +29,10 @@ test("renders production bundle and switches scenes cleanly", async ({
 	await expect(canvas).toBeVisible();
 	await expect(canvas).toHaveAttribute("data-ready", "true");
 
-	for (const scene of ["beijing", "ink", "city", "coast"] as const) {
-		const btn = page.locator(`button[data-scene="${scene}"]`);
-		await btn.click();
-		await expect(btn).toHaveAttribute("aria-pressed", "true");
-	}
+	await expect(canvas).toHaveAttribute("data-scene", "beijing");
+	await expect(page.getByRole("heading", { level: 1 })).toHaveText("京秋行旅");
+	await expect(page.locator(".scene-nav")).toHaveCount(0);
+	await expect(page.locator("#sun-entry")).toBeHidden();
 	await page.setViewportSize({ width: 1024, height: 700 });
 	await page.waitForTimeout(250);
 	expect(issues).toEqual([]);

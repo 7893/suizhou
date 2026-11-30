@@ -70,6 +70,10 @@ secret. Concrete deployment credentials stay in GitHub Actions secrets outside
 version control, and `.github/workflows/deploy.yml` deploys to the target server
 only after the `Check` workflow succeeds on `main`.
 
+The same workflow runs `deploy/scrolls/publish.sh` for the plain-text homepage
+used by curl. The previous text homepage and the three old scene texts are
+kept under `/var/www/suizhou/scrolls/hidden/`, outside the public routes.
+
 ## Long-running displays
 
 Keep one Pixi Ticker frame loop. The render-rate and maintenance tickers advance

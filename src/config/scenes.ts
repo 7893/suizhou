@@ -7,7 +7,13 @@ export const sceneOrder: SceneName[] = [
 	"coast",
 	"garden",
 ];
-export const hiddenScenes = new Set<SceneName>(["garden", "room"]);
+export const hiddenScenes = new Set<SceneName>([
+	"ink",
+	"city",
+	"coast",
+	"garden",
+	"room",
+]);
 export const publicScenes = sceneOrder.filter(
 	(name) => !hiddenScenes.has(name),
 );

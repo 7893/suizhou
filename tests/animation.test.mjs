@@ -137,6 +137,18 @@ test("only startup is random; subsequent scenes follow the visible order", () =>
 	assert.equal(starts.size, scenes.length);
 });
 
+test("the public journey stays in Beijing over repeated cruise durations", () => {
+	assert.deepEqual(scenes, ["beijing"]);
+	const journey = createJourney();
+	for (let i = 0; i < 120; i++) {
+		journey.advance(1);
+		const state = journey.state();
+		assert.equal(state.scene, "beijing");
+		assert.equal(state.transitioning, false);
+	}
+	journey.dispose();
+});
+
 test("authored transitions preserve easing and can be interrupted", () => {
 	const journey = createJourney(0.69, () => 0);
 	const first = scenes[0];
