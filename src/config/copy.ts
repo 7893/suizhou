@@ -12,13 +12,13 @@ export const copy = {
 	hidden: { enter: "随光入室", back: "归舟" },
 	scenes: {
 		beijing: {
-			label: "京冬",
-			title: "冬日北京",
-			poem: ["城低寒雾合", "松静雪初明"],
-			seal: ["京", "冬"],
+			label: "天坛",
+			title: "天坛雪霁",
+			poem: ["古柏含霜静", "祈年带雪明"],
+			seal: ["雪", "霁"],
 			mark: "雪后初晴",
 			description:
-				"雪后京城，老松与旧墙立在近处，远处瓦脊和城楼隐入寒雾。一轮淡日照着雪地。",
+				"北京天坛雪后初晴，近处数株古柏与覆雪山石，远处祈年殿和淡红墙隐在寒雾里。",
 		},
 		room: {
 			label: "灯暖",

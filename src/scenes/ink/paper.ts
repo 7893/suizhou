@@ -4,6 +4,7 @@ export function paintPaper(
 	W: number,
 	H: number,
 	waterMarks = true,
+	tones: readonly [string, string] = ["#f4f0e4", "#e4decd"],
 ) {
 	const wash = ctx.createRadialGradient(
 		W * 0.47,
@@ -13,8 +14,8 @@ export function paintPaper(
 		H * 0.5,
 		Math.max(W, H) * 0.75,
 	);
-	wash.addColorStop(0, "#f4f0e4");
-	wash.addColorStop(1, "#e4decd");
+	wash.addColorStop(0, tones[0]);
+	wash.addColorStop(1, tones[1]);
 	ctx.fillStyle = wash;
 	ctx.fillRect(0, 0, W, H);
 	for (let i = 0; i < 14000; i++) {

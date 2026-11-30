@@ -1,9 +1,9 @@
 # Architecture
 
 Follow the Boat is a static, procedural landscape artwork. The public scene is
-winter in old Beijing. The collection also includes the Li River near Xingping,
-Shimei Bay, Beijing's Liangma River, an imagined Suzhou courtyard, and a moonlit
-interior. Each scene has its own authored composition and palette.
+winter at Beijing's Temple of Heaven. The collection also includes the Li River
+near Xingping, Shimei Bay, Beijing's Liangma River, an imagined Suzhou courtyard,
+and a moonlit interior. Each scene has its own authored composition and palette.
 
 ## Stack
 
@@ -25,6 +25,10 @@ replace an existing responsibility or implement an accepted requirement.
 `src/config` owns text and geographic references. `src/scenes` owns authored
 composition, procedural painting, static fallback, and scene shaders. Shared
 drawing primitives belong in `src/drawing`, not in a universal scene engine.
+
+The Beijing scene paints layers of fitted ink contours over procedural paper
+grain. `scripts/fit-tiantan.py` regenerates the contour data from an approved
+local painting. The renderer needs only the contour data and color palette.
 
 `src/rendering` adapts the scene contract to PixiJS. It owns texture lifetime,
 render targets, uniform updates, and composition. Drawing modules neither fetch
