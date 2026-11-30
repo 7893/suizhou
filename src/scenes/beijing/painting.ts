@@ -1,6 +1,7 @@
 import { createBrush } from "../../drawing/brush.ts";
 import { paintingLayers } from "../../drawing/layers.ts";
 import { paintPaper } from "../ink/paper.ts";
+import { foregroundAccents } from "./foreground-data.ts";
 import {
 	drawingHeight,
 	drawingWidth,
@@ -63,7 +64,11 @@ function paintWashes(
 ) {
 	let washes = paths.get(name);
 	if (!washes) {
-		washes = inkWashes[name].map(([color, opacity, contours]) => ({
+		const entries =
+			name === "foreground"
+				? [...inkWashes.foreground, ...foregroundAccents]
+				: inkWashes[name];
+		washes = entries.map(([color, opacity, contours]) => ({
 			path: traceContours(contours),
 			color,
 			opacity,

@@ -6,12 +6,13 @@ the source painting is never part of the browser build.
 """
 
 import argparse
-import base64
 from pathlib import Path
 
 import cv2
 import numpy as np
 from PIL import Image
+
+from ink_contours import pack_contours
 
 
 WIDTH, HEIGHT = 1280, 720
@@ -79,42 +80,13 @@ def split_pigment(alpha, weight):
     return 1 - (1 - alpha) ** weight
 
 
-def write_varint(data, value):
-    while value >= 128:
-        data.append((value & 127) | 128)
-        value >>= 7
-    data.append(value)
-
-
-def path_data(contours, tolerance, min_area):
-    paths = bytearray()
-    for contour in contours:
-        if cv2.contourArea(contour) < min_area:
-            continue
-        points = cv2.approxPolyDP(contour, tolerance, True).reshape(-1, 2)
-        if len(points) < 3:
-            continue
-        write_varint(paths, len(points))
-        write_varint(paths, int(points[0, 0]))
-        write_varint(paths, int(points[0, 1]))
-        for dx, dy in np.diff(points, axis=0).tolist():
-            if -5 <= dx <= 5 and -5 <= dy <= 5:
-                paths.append((dx + 5) * 11 + dy + 5)
-            else:
-                paths.append(255)
-                write_varint(paths, 2 * abs(dx) - (dx < 0))
-                write_varint(paths, 2 * abs(dy) - (dy < 0))
-    return base64.b64encode(paths).decode("ascii")
-
-
 def washes(alpha, levels, color, tolerance, min_area):
     result = []
     previous = 0
     for index, level in enumerate(levels):
         # Place the isocontour halfway between successive representable tones.
         mask = np.uint8(alpha >= (previous + level) * .5)
-        contours, _ = cv2.findContours(mask, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)
-        path = path_data(contours, tolerance, min_area if index > 2 else min_area * 2.4)
+        path = pack_contours(mask, tolerance, min_area if index > 2 else min_area * 2.4)
         if path:
             opacity = (level - previous) / (1 - previous)
             result.append((css(color), opacity, path))
