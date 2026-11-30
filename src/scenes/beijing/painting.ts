@@ -7,6 +7,7 @@ import {
 	inkWashes,
 	paperTones,
 } from "./ink-data.ts";
+import { paintRoofDetails } from "./roof.ts";
 
 const inkLayers = ["far", "city", "foreground"] as const;
 export const beijingLayers = ["paper", ...inkLayers] as const;
@@ -79,6 +80,7 @@ function paintWashes(
 		ctx.globalAlpha = opacity;
 		ctx.fill(path, "evenodd");
 	}
+	if (name === "city") paintRoofDetails(ctx);
 	ctx.restore();
 }
 
