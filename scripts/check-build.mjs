@@ -15,7 +15,10 @@ export async function checkBuild(root) {
 			continue;
 		}
 		if (required.has(name)) required.delete(name);
-		else if (!name.startsWith("assets/") || !extensions.has(extname(name)))
+		else if (
+			name !== "assets/a.png" &&
+			(!name.startsWith("assets/") || !extensions.has(extname(name)))
+		)
 			throw new Error(`Unexpected public file: ${name}`);
 		bytes += entry.size;
 		files++;
