@@ -1,10 +1,20 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { fragment as beijingFragment } from "../src/scenes/beijing/shaders/main.ts";
 import { skyline } from "../src/scenes/city/composition.ts";
 import { lights as cityLights } from "../src/scenes/city/shaders/lights.ts";
 import { fragment as cityFragment } from "../src/scenes/city/shaders/main.ts";
 import { people as coastPeople } from "../src/scenes/coast/shaders/people.ts";
 import { fragment as inkFragment } from "../src/scenes/ink/shaders/main.ts";
+import { hitWater } from "../src/scenes/water-hit.ts";
+
+test("Beijing snow has no water hit target or touch-driven shader effect", () => {
+	assert.equal(
+		hitWater({ boatCenter: [0.5, 0.5] }, "beijing", 0.5, 0.8),
+		false,
+	);
+	assert.doesNotMatch(beijingFragment, /u_touch|ripples?|reflections?/i);
+});
 
 test("ink shader composites boat and its reflection behind foreground shore and foliage", () => {
 	const mainBody = inkFragment.slice(inkFragment.indexOf("void main()"));

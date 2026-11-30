@@ -30,7 +30,7 @@ test("renders Beijing as the only public scene", async ({ page }) => {
 	await expect(canvas).toHaveAttribute("data-ready", "true");
 
 	await expect(canvas).toHaveAttribute("data-scene", "beijing");
-	await expect(page.getByRole("heading", { level: 1 })).toHaveText("京秋行旅");
+	await expect(page.getByRole("heading", { level: 1 })).toHaveText("冬日北京");
 	await expect(page.locator(".scene-nav")).toHaveCount(0);
 	await expect(page.locator("#sun-entry")).toBeHidden();
 	await page.setViewportSize({ width: 1024, height: 700 });

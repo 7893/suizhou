@@ -24,8 +24,8 @@ staged=$(sudo -n mktemp "$scrolls/.root.txt.XXXXXXXX")
 trap 'sudo -n rm -f "$staged"' EXIT
 sudo -n tee "$staged" >/dev/null <<'POEM'
 
-    桐 叶 落 京 街
-    归 车 候 晚 晴
+    城 低 寒 雾 合
+    松 静 雪 初 明
 
             —— 三零一四
 

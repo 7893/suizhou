@@ -23,11 +23,11 @@ export const places = {
 		environment: { wind: 0.85, cloud: 0.45, haze: 0.65 },
 	},
 	beijing: {
-		name: "Beijing · Autumn Avenue",
+		name: "Beijing · Old City in Winter",
 		latitude: 39.91,
 		longitude: 116.41,
 		timeZone: "Asia/Shanghai",
-		environment: { wind: 0.72, cloud: 0.25, haze: 0.32 },
+		environment: { wind: 0.42, cloud: 0.26, haze: 0.58 },
 	},
 	city: {
 		name: "Beijing · Liangma River",

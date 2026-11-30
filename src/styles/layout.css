@@ -132,19 +132,3 @@ body[data-view="garden"] .scene-nav button,
 body[data-view="garden"] .work-mark {
 	color: #eee4c9;
 }
-
-body[data-view="beijing"] .inscription h1,
-body[data-view="beijing"] .inscription p,
-body[data-view="beijing"] .signature {
-	text-shadow: 0 1px 12px rgba(244, 240, 228, 0.96);
-}
-@media (min-aspect-ratio: 85 / 100) {
-	body[data-view="beijing"] .scene-nav button,
-	body[data-view="beijing"] .work-mark {
-		color: #f4eedb;
-		text-shadow: 0 1px 8px rgba(18, 32, 62, 0.82);
-	}
-	body[data-view="beijing"] .scene-nav button:not([aria-pressed="true"]) {
-		opacity: 0.75;
-	}
-}

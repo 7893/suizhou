@@ -1,11 +1,9 @@
 # Architecture
 
-Follow the Boat is a static, procedural landscape artwork. Its four settings are
-the Li River near Xingping, Shimei Bay, Beijing's Liangma River, and an imagined
-Suzhou courtyard, with a separate moonlit interior. The courtyard and interior
-remain implemented but have no public entry. The visible journey starts randomly
-in ink, city, or coast, then cycles through that fixed order. Geometry,
-palette, and composition express those places without claiming a surveyed view.
+Follow the Boat is a static, procedural landscape artwork. The public scene is
+winter in old Beijing. The collection also includes the Li River near Xingping,
+Shimei Bay, Beijing's Liangma River, an imagined Suzhou courtyard, and a moonlit
+interior. Each scene has its own authored composition and palette.
 
 ## Stack
 

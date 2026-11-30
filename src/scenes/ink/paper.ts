@@ -3,6 +3,7 @@ export function paintPaper(
 	{ ctx, random, between, line, ink }: Brush,
 	W: number,
 	H: number,
+	waterMarks = true,
 ) {
 	const wash = ctx.createRadialGradient(
 		W * 0.47,
@@ -28,6 +29,7 @@ export function paintPaper(
 			between(0.3, 0.7),
 		);
 	}
+	if (!waterMarks) return;
 	for (let i = 0; i < 90; i++) {
 		const x = W * between(0.15, 0.96),
 			y = H * between(0.73, 0.96),

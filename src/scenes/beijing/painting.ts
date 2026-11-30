@@ -1,202 +1,251 @@
 import { createBrush } from "../../drawing/brush.ts";
-import { canvasLayer } from "../../drawing/canvas.ts";
-import type { Brush } from "../../drawing/types.ts";
-import { BEIJING_MATH_LAYERS } from "./math-data.ts";
+import { contourAt, silhouette } from "../../drawing/contour.ts";
+import { paintingLayers } from "../../drawing/layers.ts";
+import type { Brush, Points } from "../../drawing/types.ts";
+import { paintLimestone } from "../ink/limestone.ts";
+import { paintPaper } from "../ink/paper.ts";
+import { paintGate, paintRoof, paintWall } from "./architecture.ts";
+import { paintPine } from "./pine.ts";
 
-function paintXuanPaper(
-	{ ctx, random, between, line }: Brush,
+const ridgeProfiles: Points[] = [
+	[
+		[0, 0],
+		[0.09, 0.26],
+		[0.23, 0.74],
+		[0.31, 0.53],
+		[0.45, 1],
+		[0.54, 0.67],
+		[0.68, 0.49],
+		[0.77, 0.66],
+		[0.9, 0.19],
+		[1, 0],
+	],
+	[
+		[0, 0],
+		[0.13, 0.23],
+		[0.3, 0.52],
+		[0.43, 0.71],
+		[0.54, 0.61],
+		[0.74, 0.96],
+		[0.84, 0.58],
+		[1, 0],
+	],
+];
+
+const landscape = {
+	sun: [0.713, 0.235],
+	gate: [0.686, 0.641, 0.204],
+	pine: [0.129, 0.824, 0.379],
+	wall: [-0.047, 0.806, 0.466, 0.109],
+	roofs: [
+		[0.385, 0.628, 0.102],
+		[0.445, 0.65, 0.077],
+		[0.574, 0.665, 0.097],
+		[0.82, 0.66, 0.107],
+		[0.892, 0.676, 0.068],
+	],
+};
+const portraitLayout = {
+	sun: [0.299, 0.255],
+	gate: [0.624, 0.616, 0.315],
+	pine: [0.134, 0.821, 0.606],
+	wall: [-0.19, 0.805, 0.91, 0.081],
+	roofs: [
+		[0.047, 0.606, 0.165],
+		[0.18, 0.623, 0.13],
+		[0.403, 0.639, 0.14],
+		[0.832, 0.64, 0.188],
+		[0.973, 0.654, 0.13],
+	],
+};
+
+function paintSun({ ctx, noise }: Brush, x: number, y: number, radius: number) {
+	const glow = ctx.createRadialGradient(
+		x,
+		y,
+		radius * 0.25,
+		x,
+		y,
+		radius * 3.3,
+	);
+	glow.addColorStop(0, "rgba(187,147,111,0.105)");
+	glow.addColorStop(1, "rgba(187,147,111,0)");
+	ctx.fillStyle = glow;
+	ctx.fillRect(x - radius * 3.3, y - radius * 3.3, radius * 6.6, radius * 6.6);
+	const pigment = ctx.createLinearGradient(x, y - radius, x, y + radius);
+	pigment.addColorStop(0, "rgba(170,104,75,0.32)");
+	pigment.addColorStop(0.59, "rgba(178,122,88,0.21)");
+	pigment.addColorStop(1, "rgba(186,132,98,0.03)");
+	ctx.fillStyle = pigment;
+	ctx.beginPath();
+	for (let i = 0; i < 112; i++) {
+		const angle = (i / 112) * Math.PI * 2;
+		const r =
+			radius * (1 + noise(Math.cos(angle) * 21, Math.sin(angle) * 19) * 0.012);
+		ctx.lineTo(x + Math.cos(angle) * r, y + Math.sin(angle) * r);
+	}
+	ctx.closePath();
+	ctx.fill();
+}
+
+function paintRidge(
+	tools: Brush,
+	x: number,
+	base: number,
+	width: number,
+	height: number,
+	strength: number,
+	variant: number,
+) {
+	const { ctx, noise } = tools;
+	const top = (t: number) =>
+		base -
+		height *
+			(contourAt(ridgeProfiles[variant], t) +
+				Math.sin(t * Math.PI) * 0.047 * noise(t * 41, variant));
+	const path = silhouette(x, width, base + height * 0.21, top, 140);
+	ctx.save();
+	ctx.clip(path);
+	const wash = ctx.createLinearGradient(0, base - height, 0, base);
+	wash.addColorStop(0, `rgba(83,98,91,${strength})`);
+	wash.addColorStop(0.71, `rgba(106,117,106,${strength * 0.49})`);
+	wash.addColorStop(1, "rgba(106,117,106,0)");
+	ctx.fillStyle = wash;
+	ctx.fill(path);
+	paintLimestone(tools, {
+		left: x,
+		span: width,
+		base,
+		elevation: height,
+		strength,
+		ridge: top,
+	});
+	ctx.restore();
+}
+
+function paintDistantTrees(
+	{ between, brush }: Brush,
+	x: number,
+	foot: number,
+	span: number,
+	maxHeight: number,
+	strength: number,
+) {
+	for (let i = 0; i < 9; i++) {
+		const px = x + span * between(-0.15, 0.92);
+		const py = foot + maxHeight * between(-0.19, 0.2);
+		const h = maxHeight * between(0.27, 1.04);
+		const lean = h * between(-0.22, 0.25);
+		brush(
+			[
+				[px, py],
+				[px + lean * 0.27, py - h * 0.62],
+				[px + lean, py - h],
+			],
+			strength,
+			Math.max(0.63, h * 0.028),
+		);
+		for (const side of [-1, 1, -1]) {
+			const y = py - h * between(0.41, 0.79);
+			const dx = lean * 0.46 + h * between(0.15, 0.35) * side;
+			brush(
+				[
+					[px + lean * 0.35, y],
+					[px + dx * 0.56, y - h * 0.1],
+					[px + dx, y - h * 0.255],
+				],
+				strength * between(0.47, 0.79),
+				0.64,
+			);
+		}
+	}
+}
+
+function paintSnow(
+	{ ctx, between, brush, noise }: Brush,
 	W: number,
 	H: number,
-): void {
-	const wash = ctx.createRadialGradient(
-		W * 0.5,
-		H * 0.44,
-		0,
-		W * 0.5,
-		H * 0.5,
-		Math.max(W, H) * 0.78,
-	);
-	wash.addColorStop(0, "#f4f0e4");
-	wash.addColorStop(0.72, "#ede7d6");
-	wash.addColorStop(1, "#e2dbc8");
+) {
+	const drift: Points = [
+		[0, 0.825],
+		[0.18, 0.8],
+		[0.34, 0.83],
+		[0.49, 0.79],
+		[0.68, 0.83],
+		[0.83, 0.776],
+		[1, 0.747],
+	];
+	const edge = (t: number) =>
+		H * (contourAt(drift, t) + noise(t * 17, 3) * 0.009);
+	ctx.save();
+	ctx.translate(W * 0.82, H * 0.832);
+	ctx.scale(W * 0.33, H * 0.094);
+	const wash = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+	wash.addColorStop(0, "rgba(123,137,130,0.075)");
+	wash.addColorStop(0.63, "rgba(123,137,130,0.034)");
+	wash.addColorStop(1, "rgba(123,137,130,0)");
 	ctx.fillStyle = wash;
-	ctx.fillRect(0, 0, W, H);
-
-	for (let i = 0; i < 15000; i++) {
-		const x = random() * W;
-		const y = random() * H;
-		line(
+	ctx.fillRect(-1, -1, 2, 2);
+	ctx.restore();
+	for (let i = 0; i < 62; i++) {
+		const t = between(0.03, 0.995);
+		const x = W * t;
+		const y = edge(t) + between(-0.012, 0.075) * H;
+		const scale = W * between(0.0011, 0.0095);
+		const depth = Math.max(0, 1 - Math.abs((t - 0.19) * 2.8));
+		brush(
 			[
 				[x, y],
-				[x + between(0.5, 2.5), y + between(-0.75, 0.75)],
+				[x + scale * 0.57, y - scale * 0.13],
+				[x + scale, y - scale * 0.18],
 			],
-			`rgba(102,91,65,${between(0.014, 0.048)})`,
-			between(0.3, 0.75),
+			between(0.019, 0.12) * (0.38 + depth * 0.62),
+			between(0.46, 1.26),
 		);
 	}
 }
 
-// Pure mathematical evaluation of 5-layer full-color Beer-Lambert curved tapered brushes.
-function renderBeijingMathCanvas(): HTMLCanvasElement {
-	const mw = 800;
-	const mh = 450;
-	const aspect = mw / mh;
-	const n = mw * mh;
-
-	const paperR = 0.957;
-	const paperG = 0.941;
-	const paperB = 0.894;
-
-	const canvasR = new Float32Array(n).fill(paperR);
-	const canvasG = new Float32Array(n).fill(paperG);
-	const canvasB = new Float32Array(n).fill(paperB);
-
-	const sumTau = new Float32Array(n);
-	const sumRTau = new Float32Array(n);
-	const sumGTau = new Float32Array(n);
-	const sumBTau = new Float32Array(n);
-
-	for (let li = 0; li < BEIJING_MATH_LAYERS.length; li++) {
-		const prms = BEIJING_MATH_LAYERS[li];
-		sumTau.fill(0);
-		sumRTau.fill(0);
-		sumGTau.fill(0);
-		sumBTau.fill(0);
-
-		for (let i = 0; i < prms.length; i++) {
-			const [cx, cy, rx, ry, theta, kappa, gamma, rgb24, alpha, k] = prms[i];
-			const rVal = ((rgb24 >> 16) & 255) / 255.0;
-			const gVal = ((rgb24 >> 8) & 255) / 255.0;
-			const bVal = (rgb24 & 255) / 255.0;
-
-			const ct = Math.cos(theta);
-			const st = Math.sin(theta);
-
-			const maxD = Math.sqrt(Math.max(1.0, 1.0 + 7.5 / k));
-			const maxU = rx * maxD;
-			const maxV =
-				maxD * ry * (1.0 + Math.abs(gamma) * 1.3) + Math.abs(kappa) * rx * 1.34;
-			const boundX = (Math.abs(ct) * maxU + Math.abs(st) * maxV) / aspect;
-			const boundY = Math.abs(st) * maxU + Math.abs(ct) * maxV;
-
-			const x0 = Math.max(0, Math.floor((cx - boundX) * mw));
-			const x1 = Math.min(mw - 1, Math.ceil((cx + boundX) * mw));
-			const y0 = Math.max(0, Math.floor((cy - boundY) * mh));
-			const y1 = Math.min(mh - 1, Math.ceil((cy + boundY) * mh));
-
-			const invRx = 1.0 / rx;
-			const invRx2 = invRx * invRx;
-			const bendScale = kappa * rx;
-
-			for (let py = y0; py <= y1; py++) {
-				const dy = (py + 0.5) / mh - cy;
-				const rowOff = py * mw;
-				for (let px = x0; px <= x1; px++) {
-					const dx = ((px + 0.5) / mw - cx) * aspect;
-					const u = dx * ct + dy * st;
-					const v = -dx * st + dy * ct;
-					const ur = u * invRx;
-					const s = ur < -1.3 ? -1.3 : ur > 1.3 ? 1.3 : ur;
-					const vCurved = v - bendScale * (s * s - 0.35);
-					const taperRaw = 1.0 + gamma * s;
-					const taper =
-						taperRaw < 0.18 ? 0.18 : taperRaw > 1.85 ? 1.85 : taperRaw;
-					const wTaper = ry * taper;
-					const d2 = u * u * invRx2 + (vCurved * vCurved) / (wTaper * wTaper);
-					const arg = k * (1.0 - d2);
-					if (arg < -8.0) continue;
-					const sig = arg > 12.0 ? 1.0 : 1.0 / (1.0 + Math.exp(-arg));
-					const tau = alpha * sig;
-					const idx = rowOff + px;
-					sumTau[idx] += tau;
-					sumRTau[idx] += tau * rVal;
-					sumGTau[idx] += tau * gVal;
-					sumBTau[idx] += tau * bVal;
-				}
-			}
-		}
-
-		for (let j = 0; j < n; j++) {
-			const tau = sumTau[j];
-			if (tau <= 1e-6) continue;
-			const t = Math.exp(-tau);
-			const invT = 1.0 / (tau + 1e-5);
-			const oneMinusT = 1.0 - t;
-			canvasR[j] = canvasR[j] * t + sumRTau[j] * invT * oneMinusT;
-			canvasG[j] = canvasG[j] * t + sumGTau[j] * invT * oneMinusT;
-			canvasB[j] = canvasB[j] * t + sumBTau[j] * invT * oneMinusT;
-		}
-	}
-
-	const outCanvas = document.createElement("canvas");
-	outCanvas.width = mw;
-	outCanvas.height = mh;
-	const ctx = outCanvas.getContext("2d")!;
-	const imgData = ctx.createImageData(mw, mh);
-	const data = imgData.data;
-
-	for (let py = 0; py < mh; py++) {
-		const yn = py / mh;
-		for (let px = 0; px < mw; px++) {
-			const xn = px / mw;
-			const idx = py * mw + px;
-
-			let r = canvasR[idx];
-			let g = canvasG[idx];
-			let b = canvasB[idx];
-
-			// Soft top-right halo so vertical calligraphy over autumn canopy reads effortlessly
-			const rightMask = Math.max(0, Math.min(1, (xn - 0.7) / 0.18));
-			const topMask = Math.max(0, Math.min(1, (0.42 - yn) / 0.18));
-			const halo = rightMask * topMask * 0.56;
-			r += (paperR - r) * halo;
-			g += (paperG - g) * halo;
-			b += (paperB - b) * halo;
-
-			// Soft border vignette for seamless portrait scroll edges
-			const edgeV = Math.min(1, yn / 0.04) * Math.min(1, (1.0 - yn) / 0.03);
-			const edgeH = Math.min(1, xn / 0.025) * Math.min(1, (1.0 - xn) / 0.025);
-			const env = edgeV * edgeH;
-
-			const p4 = idx * 4;
-			data[p4] = Math.round(Math.max(0, Math.min(1, r)) * 255);
-			data[p4 + 1] = Math.round(Math.max(0, Math.min(1, g)) * 255);
-			data[p4 + 2] = Math.round(Math.max(0, Math.min(1, b)) * 255);
-			data[p4 + 3] = Math.round(env * 255);
-		}
-	}
-
-	ctx.putImageData(imgData, 0, 0);
-	return outCanvas;
-}
-
 export function createBeijing(width: number, height: number) {
-	const portrait = width / height < 0.85;
-	const W = portrait ? 760 : 1600;
-	const H = (W * height) / width;
+	const { layers, contexts, W, H, portrait } = paintingLayers(width, height, [
+		"paper",
+		"far",
+		"city",
+		"snow",
+		"foreground",
+	]);
+	const layout = portrait ? portraitLayout : landscape;
+	const unit = Math.min(W, H);
+	const paper = createBrush(contexts.paper, 101);
+	paintPaper(paper, W, H, false);
+	paintSun(paper, layout.sun[0] * W, layout.sun[1] * H, unit * 0.032);
 
-	const layers: Record<string, HTMLCanvasElement> = {};
-	const { canvas: paperCanvas, ctx: paperCtx } = canvasLayer(width, height, W);
-	paintXuanPaper(createBrush(paperCtx, 209), W, H);
-	layers.paper = paperCanvas;
+	const far = createBrush(contexts.far, 241);
+	paintRidge(far, -W * 0.26, H * 0.603, W * 1.19, H * 0.186, 0.15, 1);
+	paintRidge(far, W * 0.37, H * 0.632, W * 0.91, H * 0.135, 0.12, 0);
+	paintRidge(far, -W * 0.16, H * 0.655, W * 0.91, H * 0.172, 0.26, 0);
+	paintDistantTrees(far, W * 0.17, H * 0.64, W * 0.22, unit * 0.072, 0.15);
 
-	const mathArt = renderBeijingMathCanvas();
-	const { canvas: artCanvas, ctx: artCtx } = canvasLayer(width, height, W);
-
-	if (portrait) {
-		const drawW = W * 1.26;
-		const drawH = (drawW * 9) / 16;
-		const dx = -W * 0.18;
-		const dy = H * 0.42;
-		artCtx.drawImage(mathArt, dx, dy, drawW, drawH);
-	} else {
-		const drawW = Math.max(W, (H * 16) / 9);
-		const drawH = (drawW * 9) / 16;
-		const dx = (W - drawW) * 0.5;
-		const dy = H - drawH + (drawH - H) * 0.35;
-		artCtx.drawImage(mathArt, dx, dy, drawW, drawH);
+	const city = createBrush(contexts.city, 439);
+	paintDistantTrees(city, W * 0.31, H * 0.67, W * 0.18, unit * 0.078, 0.22);
+	paintDistantTrees(city, W * 0.86, H * 0.694, W * 0.15, unit * 0.062, 0.19);
+	for (const [x, y, w] of layout.roofs) {
+		const span = w * unit;
+		const eave = y * H;
+		const wall = city.ctx.createLinearGradient(0, eave, 0, eave + span * 0.24);
+		wall.addColorStop(0, "rgba(113,107,90,0.19)");
+		wall.addColorStop(1, "rgba(113,107,90,0)");
+		city.ctx.fillStyle = wall;
+		city.ctx.fillRect(x * W - span * 0.36, eave, span * 0.72, span * 0.24);
+		paintRoof(city, x * W, eave, span, span * 0.23, 0.32);
 	}
+	const [gateX, gateY, gateWidth] = layout.gate;
+	paintGate(city, gateX * W, gateY * H, gateWidth * unit);
 
-	layers.artWork = artCanvas;
+	paintSnow(createBrush(contexts.snow, 683), W, H);
+	const foreground = createBrush(contexts.foreground, 819);
+	const [wallX, wallY, wallWidth, wallHeight] = layout.wall;
+	paintWall(foreground, wallX * W, wallY * H, wallWidth * W, wallHeight * H);
+	const [pineX, pineY, pineHeight] = layout.pine;
+	paintPine(foreground, pineX * W, pineY * H, pineHeight * unit);
 	return { layers, width, height, portrait };
 }

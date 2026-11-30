@@ -3,25 +3,14 @@ import { extname } from "node:path";
 import { pathToFileURL } from "node:url";
 
 export async function checkBuild(root) {
-	const previews = "assets/winter-previews";
-	const required = new Set([
-		"index.html",
-		"LICENSE",
-		"NOTICE",
-		"robots.txt",
-		`${previews}/index.html`,
-		`${previews}/gallery.css`,
-		`${previews}/01-hutong-snow.jpg`,
-		`${previews}/02-jingshan-rooftops.jpg`,
-		`${previews}/03-winter-city-wall.jpg`,
-	]);
+	const required = new Set(["index.html", "LICENSE", "NOTICE", "robots.txt"]);
 	const extensions = new Set([".js", ".css", ".woff2", ".txt"]);
 	let bytes = 0,
 		files = 0;
 	for (const name of await readdir(root, { recursive: true })) {
 		const entry = await stat(new URL(name, root));
 		if (entry.isDirectory()) {
-			if (name !== "assets" && name !== previews)
+			if (name !== "assets")
 				throw new Error(`Unexpected output directory: ${name}`);
 			continue;
 		}
