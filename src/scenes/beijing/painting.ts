@@ -7,13 +7,15 @@ import {
 	templeAnchor,
 } from "./composition.ts";
 import { foregroundAccents } from "./foreground-data.ts";
+import { texturedStrokes } from "./foreground-strokes.ts";
 import {
 	drawingHeight,
 	drawingWidth,
 	inkWashes,
 	paperTones,
 } from "./ink-data.ts";
-import { paintRoofDetails } from "./roof.ts";
+import { paintPressureStrokes } from "./pressure-strokes.ts";
+import { roofStrokes } from "./roof-data.ts";
 
 const inkLayers = ["far", "city", "foreground"] as const;
 export const beijingLayers = ["paper", ...inkLayers] as const;
@@ -90,7 +92,8 @@ function paintWashes(
 		ctx.globalAlpha = opacity;
 		ctx.fill(path, "evenodd");
 	}
-	if (name === "city") paintRoofDetails(ctx);
+	if (name === "city") paintPressureStrokes(ctx, roofStrokes);
+	if (name === "foreground") paintPressureStrokes(ctx, texturedStrokes);
 	ctx.restore();
 }
 

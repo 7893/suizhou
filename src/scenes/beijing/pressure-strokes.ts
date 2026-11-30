@@ -1,7 +1,20 @@
-import { roofStrokes } from "./roof-data.ts";
+type Stroke = readonly [
+	x0: number,
+	y0: number,
+	cx: number,
+	cy: number,
+	x1: number,
+	y1: number,
+	width: number,
+	opacity: number,
+	ink: string,
+];
 
-export function paintRoofDetails(ctx: CanvasRenderingContext2D) {
-	for (const [x0, y0, cx, cy, x1, y1, width, opacity, ink] of roofStrokes) {
+export function paintPressureStrokes(
+	ctx: CanvasRenderingContext2D,
+	strokes: readonly Stroke[],
+) {
+	for (const [x0, y0, cx, cy, x1, y1, width, opacity, ink] of strokes) {
 		const steps = Math.max(6, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 2));
 		const upper: [number, number][] = [];
 		const lower: [number, number][] = [];
