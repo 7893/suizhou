@@ -64,6 +64,18 @@
 	opacity: 1;
 	border-bottom-color: currentColor;
 }
+body[data-view="beijing"] {
+	background: #303a41;
+	color: #d5d5c7;
+}
+body[data-view="beijing"] .inscription p,
+body[data-view="beijing"] .signature {
+	color: #bac3bd;
+}
+body[data-view="beijing"] .work-mark {
+	color: #e0e2d8;
+	text-shadow: 0 1px 4px #16232a;
+}
 body[data-view="city"] {
 	background: #0e1820;
 	color: #e1cfab;

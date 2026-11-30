@@ -13,6 +13,7 @@ type Stroke = readonly [
 export function paintPressureStrokes(
 	ctx: CanvasRenderingContext2D,
 	strokes: readonly Stroke[],
+	pigments: Readonly<Record<string, string>>,
 ) {
 	for (const [x0, y0, cx, cy, x1, y1, width, opacity, ink] of strokes) {
 		const steps = Math.max(6, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 2));
@@ -36,7 +37,7 @@ export function paintPressureStrokes(
 		for (const [x, y] of upper.slice(1)) ctx.lineTo(x, y);
 		for (const [x, y] of lower.reverse()) ctx.lineTo(x, y);
 		ctx.closePath();
-		ctx.fillStyle = ink;
+		ctx.fillStyle = pigments[ink] ?? ink;
 		ctx.globalAlpha = opacity;
 		ctx.fill();
 	}
