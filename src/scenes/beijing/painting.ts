@@ -6,6 +6,7 @@ import {
 	portraitScroll,
 	templeAnchor,
 } from "./composition.ts";
+import { canopyStrokes, templeDetailStrokes } from "./detail-strokes.ts";
 import { foregroundAccents } from "./foreground-data.ts";
 import { texturedStrokes } from "./foreground-strokes.ts";
 import { drawingHeight, drawingWidth, inkWashes } from "./ink-data.ts";
@@ -88,8 +89,14 @@ function paintWashes(
 		ctx.globalAlpha = opacity;
 		ctx.fill(path, "evenodd");
 	}
-	if (name === "city") paintPressureStrokes(ctx, roofStrokes);
-	if (name === "foreground") paintPressureStrokes(ctx, texturedStrokes);
+	if (name === "city") {
+		paintPressureStrokes(ctx, roofStrokes);
+		paintPressureStrokes(ctx, templeDetailStrokes);
+	}
+	if (name === "foreground") {
+		paintPressureStrokes(ctx, texturedStrokes);
+		paintPressureStrokes(ctx, canopyStrokes);
+	}
 	ctx.restore();
 }
 
@@ -114,16 +121,44 @@ function softenTop(
 	width: number,
 	top: number,
 	fade: number,
+	tilt = 0,
 ) {
-	const veil = ctx.createLinearGradient(0, top, 0, top + fade);
+	const veil = ctx.createLinearGradient(0, top, width * tilt, top + fade);
 	veil.addColorStop(0, "#000");
-	veil.addColorStop(0.32, "rgba(0,0,0,0.83)");
+	veil.addColorStop(0.28, "rgba(0,0,0,0.84)");
+	veil.addColorStop(0.68, "rgba(0,0,0,0.28)");
 	veil.addColorStop(1, "rgba(0,0,0,0)");
 	ctx.save();
 	ctx.globalCompositeOperation = "destination-out";
 	ctx.fillStyle = veil;
-	ctx.fillRect(0, top - 1, width, fade + 1);
+	ctx.fillRect(0, top - 1, width, fade * 1.15 + 1);
 	ctx.restore();
+}
+
+function paintSkyAtmosphere(
+	ctx: CanvasRenderingContext2D,
+	W: number,
+	H: number,
+	portrait: boolean,
+) {
+	// Subtle cold ash-ink wash in the upper sky so snow crests glow by contrast ("借纸为雪").
+	const sky = ctx.createLinearGradient(0, 0, 0, H * (portrait ? 0.54 : 0.62));
+	sky.addColorStop(0, "rgba(182,190,192,0.22)");
+	sky.addColorStop(0.45, "rgba(202,208,208,0.10)");
+	sky.addColorStop(1, "rgba(216,220,219,0)");
+	ctx.fillStyle = sky;
+	ctx.fillRect(0, 0, W, H * 0.65);
+
+	// Delicate warm winter sunlight clearing near the Temple of Heaven & inscription.
+	const sunX = W * (portrait ? 0.72 : 0.78);
+	const sunY = H * (portrait ? 0.42 : 0.34);
+	const radius = Math.min(W, H) * (portrait ? 0.48 : 0.42);
+	const sunGlow = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, radius);
+	sunGlow.addColorStop(0, "rgba(250,245,234,0.34)");
+	sunGlow.addColorStop(0.55, "rgba(246,241,232,0.12)");
+	sunGlow.addColorStop(1, "rgba(246,241,232,0)");
+	ctx.fillStyle = sunGlow;
+	ctx.fillRect(sunX - radius, sunY - radius, radius * 2, radius * 2);
 }
 
 export function createBeijing(width: number, height: number) {
@@ -133,6 +168,7 @@ export function createBeijing(width: number, height: number) {
 		beijingLayers,
 	);
 	paintPaper(createBrush(contexts.paper, 101), W, H, false, daylightPaper);
+	paintSkyAtmosphere(contexts.paper, W, H, portrait);
 
 	const artHeight = Math.max(
 		W * landscapeHeight.min,
@@ -146,7 +182,7 @@ export function createBeijing(width: number, height: number) {
 	if (frames) {
 		// The reframed upper edges dissolve into the open paper of the tall scroll.
 		softenTop(contexts.far, W, frames.far[1], H * 0.16);
-		softenTop(contexts.foreground, W, frames.foreground[1], H * 0.135);
+		softenTop(contexts.foreground, W, frames.foreground[1], H * 0.145, 0.18);
 	}
 
 	return { layers, width, height, portrait };
