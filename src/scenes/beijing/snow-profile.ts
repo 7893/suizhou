@@ -21,3 +21,5 @@ export const snowProfile = {
 		stretch: 0.5453,
 	},
 } as const;
+
+export const snowPigment = [251, 251, 247] as const;

@@ -1,4 +1,4 @@
-import { snowProfile } from "../snow-profile.ts";
+import { snowPigment, snowProfile } from "../snow-profile.ts";
 
 function args(layer: (typeof snowProfile)[keyof typeof snowProfile]) {
 	const { grid, density, radius, opacity, fall, drift, surge, stretch } = layer;
@@ -8,7 +8,7 @@ function args(layer: (typeof snowProfile)[keyof typeof snowProfile]) {
 }
 
 export const snow = `
-const vec3 snowInk = vec3(.75,.80,.80);
+const vec3 snowInk = vec3(${snowPigment.join(",")}) / 255.0;
 
 // Integral of squared half-sine gusts, so the flakes keep moving continuously
 // as they change direction between quiet snowfall and the next gust.

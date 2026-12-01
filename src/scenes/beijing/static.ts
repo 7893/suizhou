@@ -1,7 +1,7 @@
 import { seededRandom } from "../../drawing/canvas.ts";
 import type { Painting } from "../types.ts";
 import { beijingLayers } from "./painting.ts";
-import { snowProfile } from "./snow-profile.ts";
+import { snowPigment, snowProfile } from "./snow-profile.ts";
 
 function dustSnow(
 	ctx: CanvasRenderingContext2D,
@@ -15,7 +15,7 @@ function dustSnow(
 	const cell = height / grid;
 	const lean = Math.atan2(drift, fall);
 	ctx.save();
-	ctx.fillStyle = "#bfcaca";
+	ctx.fillStyle = `rgb(${snowPigment.join(",")})`;
 	for (let y = 0; y < height; y += cell) {
 		for (let x = 0; x < width; x += cell) {
 			if (random() > density) continue;

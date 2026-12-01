@@ -1,4 +1,6 @@
+import { createBrush } from "../../drawing/brush.ts";
 import { paintingLayers } from "../../drawing/layers.ts";
+import { paintPaper } from "../ink/paper.ts";
 import {
 	landscapeHeight,
 	portraitScroll,
@@ -6,13 +8,12 @@ import {
 } from "./composition.ts";
 import { foregroundAccents } from "./foreground-data.ts";
 import { texturedStrokes } from "./foreground-strokes.ts";
-import { drawingHeight, drawingWidth, inkWashes } from "./ink-data.ts";
 import {
-	nightPigments,
-	paintNightPaper,
-	roofSnow,
-	snowWash,
-} from "./night-ink.ts";
+	drawingHeight,
+	drawingWidth,
+	inkWashes,
+	paperTones,
+} from "./ink-data.ts";
 import { paintPressureStrokes } from "./pressure-strokes.ts";
 import { roofStrokes } from "./roof-data.ts";
 
@@ -86,19 +87,13 @@ function paintWashes(
 	ctx.save();
 	ctx.translate(x, y);
 	ctx.scale(width / drawingWidth, height / drawingHeight);
-	const snow = snowWash(ctx, drawingHeight);
 	for (const { color, opacity, path } of washes) {
-		ctx.fillStyle =
-			color === "#fdf5e5" ? snow : (nightPigments[color] ?? color);
+		ctx.fillStyle = color;
 		ctx.globalAlpha = opacity;
 		ctx.fill(path, "evenodd");
 	}
-	if (name === "city") {
-		paintPressureStrokes(ctx, roofStrokes, nightPigments);
-		paintPressureStrokes(ctx, roofSnow, nightPigments);
-	}
-	if (name === "foreground")
-		paintPressureStrokes(ctx, texturedStrokes, nightPigments);
+	if (name === "city") paintPressureStrokes(ctx, roofStrokes);
+	if (name === "foreground") paintPressureStrokes(ctx, texturedStrokes);
 	ctx.restore();
 }
 
@@ -141,19 +136,14 @@ export function createBeijing(width: number, height: number) {
 		height,
 		beijingLayers,
 	);
+	paintPaper(createBrush(contexts.paper, 101), W, H, false, paperTones);
+
 	const artHeight = Math.max(
 		W * landscapeHeight.min,
 		Math.min(H, W * landscapeHeight.max),
 	);
 	const landscapeFrame: Frame = [0, H - artHeight, W, artHeight];
 	const frames = portrait ? portraitFrames(W, H) : undefined;
-	const [, courtTop, , courtHeight] = frames?.city ?? landscapeFrame;
-	paintNightPaper(
-		contexts.paper,
-		W,
-		H,
-		(courtTop + courtHeight * templeAnchor.foot) / H,
-	);
 	for (const name of inkLayers)
 		paintWashes(contexts[name], name, frames?.[name] ?? landscapeFrame);
 
