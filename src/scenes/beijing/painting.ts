@@ -8,12 +8,8 @@ import {
 } from "./composition.ts";
 import { foregroundAccents } from "./foreground-data.ts";
 import { texturedStrokes } from "./foreground-strokes.ts";
-import {
-	drawingHeight,
-	drawingWidth,
-	inkWashes,
-	paperTones,
-} from "./ink-data.ts";
+import { drawingHeight, drawingWidth, inkWashes } from "./ink-data.ts";
+import { daylightPaper, daylightPigments } from "./pigments.ts";
 import { paintPressureStrokes } from "./pressure-strokes.ts";
 import { roofStrokes } from "./roof-data.ts";
 
@@ -77,7 +73,7 @@ function paintWashes(
 				: inkWashes[name];
 		washes = entries.map(([color, opacity, contours]) => ({
 			path: traceContours(contours),
-			color,
+			color: daylightPigments[color] ?? color,
 			opacity,
 		}));
 		paths.set(name, washes);
@@ -136,7 +132,7 @@ export function createBeijing(width: number, height: number) {
 		height,
 		beijingLayers,
 	);
-	paintPaper(createBrush(contexts.paper, 101), W, H, false, paperTones);
+	paintPaper(createBrush(contexts.paper, 101), W, H, false, daylightPaper);
 
 	const artHeight = Math.max(
 		W * landscapeHeight.min,

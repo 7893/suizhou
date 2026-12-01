@@ -1,3 +1,5 @@
+import { daylightPigments } from "./pigments.ts";
+
 type Stroke = readonly [
 	x0: number,
 	y0: number,
@@ -36,7 +38,7 @@ export function paintPressureStrokes(
 		for (const [x, y] of upper.slice(1)) ctx.lineTo(x, y);
 		for (const [x, y] of lower.reverse()) ctx.lineTo(x, y);
 		ctx.closePath();
-		ctx.fillStyle = ink;
+		ctx.fillStyle = daylightPigments[ink] ?? ink;
 		ctx.globalAlpha = opacity;
 		ctx.fill();
 	}
