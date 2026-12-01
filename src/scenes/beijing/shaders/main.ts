@@ -73,38 +73,52 @@ void main() {
     courtTop=${portraitScroll.temple.y}-${templeAnchor.y}*courtSpan;
   }
 
-  // Far misty hills with subtle Xuan-paper ink-bleed softening
+  // Far misty hills: softly bled into Xuan paper so the mid/foreground stay crisp by contrast.
   float hillHeight=hillTop+hillSpan*${winterMist.distance.height};
   float farWeight=smoothstep(.19,.48,p.x)*(1.0-smoothstep(.88,1.18,p.x));
-  vec3 color=over(paper,sampleLayer(u_far,inkBleed(p,.0007)));
+  vec3 color=over(paper,sampleLayer(u_far,inkBleed(p,.00075)));
   float distant=winterBand(p,hillHeight,.31,u_time*${winterMist.distance.glide},1.03,farWeight);
   color=mix(color,paper,distant*${winterMist.distance.opacity});
   color=paintWinterBirds(color,p,hillHeight);
 
-  // Temple of Heaven & winter woods with gentle daylight warmth breathing on sunlit eaves
-  vec4 city=sampleLayer(u_city,inkBleed(p,.00045));
-  color=over(color,city);
+  // Middle ground: sample u_city crisp (no UV jitter) so Temple of Heaven eaves & twigs stay razor-sharp.
+  color=over(color,texture(u_city,p));
   float templeFoot=courtTop+courtSpan*${templeAnchor.foot};
   float courtHeight=courtTop+courtSpan*${winterMist.courtyard.height};
-  float belowEaves=smoothstep(templeFoot-.006,templeFoot+.018,p.y);
+  float belowEaves=smoothstep(templeFoot-.004,templeFoot+.020,p.y);
   float nearWeight=smoothstep(.36,.63,p.x)*(1.0-smoothstep(.85,1.07,p.x));
   float travel=u_time*${winterMist.courtyard.glide}-.035*wind.y;
   float courtyard=winterBand(p,courtHeight,1.71,travel,1.24,nearWeight*belowEaves);
   color=mix(color,paper+vec3(.025,.037,.038),courtyard*(${winterMist.courtyard.opacity}+.19*wind.x));
+
+  // Low-hugging ground mist drifting gently along the foot of the marble terrace & red wall.
+  float lowMist=winterBand(p,templeFoot+.028,3.42,-u_time*.004-.025*wind.y,1.45,smoothstep(.42,.72,p.x));
+  color=mix(color,paper+vec3(.02,.03,.032),lowMist*.16);
   color=mix(color,snowInk,middleSnow(snowField,wind)*snowVisibility);
 
-  // Gentle winter sun-after-snow warmth grazing the Temple of Heaven & upper snow
-  float sunFocus=exp(-length((p-vec2(aspect<0.85?.72:.79,aspect<0.85?.45:.40))*vec2(aspect,1.0))*3.2);
-  float sunBreath=.72+.28*sin(u_time*.18);
-  color*=mix(vec3(1.0),vec3(1.022,1.006,.972),sunFocus*sunBreath*.75);
+  // Diagonal break-of-cloud winter sunlight grazing the Temple of Heaven & red wall ("雪霁破云天光").
+  float tx=aspect<0.85?.68:.79;
+  float ty=aspect<0.85?.48:.41;
+  float beamAxis=dot(p-vec2(tx,ty),normalize(vec2(.64,.77)));
+  float beamCross=dot(p-vec2(tx,ty),normalize(vec2(-.77,.64)));
+  float sunBeam=exp(-beamCross*beamCross*24.0)*smoothstep(-.38,.08,beamAxis)*(1.0-smoothstep(.14,.42,beamAxis));
+  float sunHalo=exp(-length((p-vec2(tx,ty))*vec2(aspect,1.0))*3.4);
+  float sunBreath=.68+.32*sin(u_time*.18);
+  color*=mix(vec3(1.0),vec3(1.032,1.012,.968),(sunBeam*.72+sunHalo*.55)*sunBreath);
 
-  // Foreground cypress crown sways almost imperceptibly in gusts while rocks stay anchored
+  // Foreground ancient cypress, rocks & twigs: crisp coordinates, upper crown sways gently in gusts.
   float crownMask=smoothstep(.66,.16,p.y)*(1.0-smoothstep(.42,.68,p.x));
   float sway=(wind.x*.0013+sin(u_time*.68+p.y*7.5)*.0004)*crownMask;
   color=over(color,sampleLayer(u_foreground,p+vec2(sway,0.0)));
-  color=mix(color,snowInk,nearSnow(snowField,wind)*snowVisibility);
 
-  // Subtle Xuan album-paper weave across the finished scroll
+  // Subtle wind-swept snow spindrift stream during gusts + two foreground snow depths.
+  float spindrift=fbm(vec2(p.x*4.8-u_time*.09-wind.y*.22,p.y*12.0+u_time*.03));
+  float driftBand=smoothstep(.54,.84,spindrift)*smoothstep(.16,.52,p.y)*(1.0-smoothstep(.65,.92,p.y));
+  color=mix(color,snowInk,driftBand*wind.x*.055*snowVisibility);
+  color=mix(color,snowInk,nearSnow(snowField,wind)*snowVisibility);
+  color=mix(color,snowInk,closeSnow(snowField,wind)*snowVisibility);
+
+  // Subtle Xuan album-paper weave across the finished scroll.
   color=applyAlbumPaper(color,gl_FragCoord.xy,.015);
   outColor=vec4(color,1.0);
 }

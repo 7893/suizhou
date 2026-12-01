@@ -14,4 +14,7 @@ export const daylightPigments: Readonly<Record<string, string>> = {
 	"#6a6354": "#5d6263",
 	"#dbd0bb": "#c8cdcf",
 	"#f9eed8": "#f0f3f4",
+	"#344756": "#3b4f5e",
+	"#78848c": "#76838e",
+	"#b69254": "#b08e52",
 };

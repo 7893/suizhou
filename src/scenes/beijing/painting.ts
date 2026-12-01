@@ -6,7 +6,12 @@ import {
 	portraitScroll,
 	templeAnchor,
 } from "./composition.ts";
-import { canopyStrokes, templeDetailStrokes } from "./detail-strokes.ts";
+import {
+	canopyStrokes,
+	cityClarityStrokes,
+	foregroundClarityStrokes,
+	templeDetailStrokes,
+} from "./detail-strokes.ts";
 import { foregroundAccents } from "./foreground-data.ts";
 import { texturedStrokes } from "./foreground-strokes.ts";
 import { drawingHeight, drawingWidth, inkWashes } from "./ink-data.ts";
@@ -92,10 +97,12 @@ function paintWashes(
 	if (name === "city") {
 		paintPressureStrokes(ctx, roofStrokes);
 		paintPressureStrokes(ctx, templeDetailStrokes);
+		paintPressureStrokes(ctx, cityClarityStrokes);
 	}
 	if (name === "foreground") {
 		paintPressureStrokes(ctx, texturedStrokes);
 		paintPressureStrokes(ctx, canopyStrokes);
+		paintPressureStrokes(ctx, foregroundClarityStrokes);
 	}
 	ctx.restore();
 }
@@ -141,21 +148,21 @@ function paintSkyAtmosphere(
 	H: number,
 	portrait: boolean,
 ) {
-	// Subtle cold ash-ink wash in the upper sky so snow crests glow by contrast ("借纸为雪").
-	const sky = ctx.createLinearGradient(0, 0, 0, H * (portrait ? 0.54 : 0.62));
-	sky.addColorStop(0, "rgba(182,190,192,0.22)");
-	sky.addColorStop(0.45, "rgba(202,208,208,0.10)");
+	// Cold slate-ash snow clouds resting high in the sky so snow ridges & temple roof glow ("借纸为雪").
+	const sky = ctx.createLinearGradient(0, 0, 0, H * (portrait ? 0.56 : 0.64));
+	sky.addColorStop(0, "rgba(164,174,178,0.29)");
+	sky.addColorStop(0.38, "rgba(188,196,198,0.14)");
 	sky.addColorStop(1, "rgba(216,220,219,0)");
 	ctx.fillStyle = sky;
-	ctx.fillRect(0, 0, W, H * 0.65);
+	ctx.fillRect(0, 0, W, H * 0.66);
 
 	// Delicate warm winter sunlight clearing near the Temple of Heaven & inscription.
 	const sunX = W * (portrait ? 0.72 : 0.78);
 	const sunY = H * (portrait ? 0.42 : 0.34);
 	const radius = Math.min(W, H) * (portrait ? 0.48 : 0.42);
 	const sunGlow = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, radius);
-	sunGlow.addColorStop(0, "rgba(250,245,234,0.34)");
-	sunGlow.addColorStop(0.55, "rgba(246,241,232,0.12)");
+	sunGlow.addColorStop(0, "rgba(251,246,236,0.38)");
+	sunGlow.addColorStop(0.55, "rgba(246,241,232,0.14)");
 	sunGlow.addColorStop(1, "rgba(246,241,232,0)");
 	ctx.fillStyle = sunGlow;
 	ctx.fillRect(sunX - radius, sunY - radius, radius * 2, radius * 2);

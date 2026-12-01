@@ -54,4 +54,9 @@ float middleSnow(vec2 p,vec2 wind) {
 float nearSnow(vec2 p,vec2 wind) {
   return snowLayer(p,wind,83.0,${args(snowProfile.near)});
 }
+
+// Sparse out-of-focus foreground flakes drifting gently closer to the viewer.
+float closeSnow(vec2 p,vec2 wind) {
+  return snowLayer(p,wind,149.0,14.5000,0.0140,0.0880,0.2800,0.2300,0.0520,0.0920,0.3400);
+}
 `;
