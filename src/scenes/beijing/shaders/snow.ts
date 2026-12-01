@@ -23,8 +23,6 @@ float snowLayer(vec2 p,vec2 wind,float seed,float grid,float density,float radiu
                 float opacity,float fall,float drift,float surge,float stretch) {
   vec2 settling=vec2(u_time*drift*.20+wind.y*surge*.52,u_time*fall*.50);
   vec2 air=p-settling;
-  // Bend the moving field so neighbouring flakes share a little wind, while
-  // different parts of the view can drift sideways or briefly hold their height.
   float side=dot(air,vec2(6.0,8.7))+u_time*1.28+seed*.16;
   float lift=dot(air,vec2(-8.0,4.0))+u_time*1.45+seed*.09;
   vec2 field=(air-.022*sin(vec2(side,lift)))*grid;
@@ -41,9 +39,12 @@ float snowLayer(vec2 p,vec2 wind,float seed,float grid,float density,float radiu
   float across=dot(q,vec2(direction.y,-direction.x));
   float along=dot(q,direction)/(1.0+stretch*(.3+.45*wind.x));
   float edge=length(vec2(across,along));
-  float size=radius*mix(.64,1.32,grain);
-  float feather=min(.12,.8*grid/u_size.y);
-  float ink=1.0-smoothstep(max(0.0,size-feather*.35),size+feather,edge);
+  // Subtle organic flocculent edge irregularity so flakes read as soft snow wisps, not hard ovals.
+  float ang=atan(along,across);
+  float tuft=1.0+.16*sin(ang*3.0+grain*19.0)+.09*cos(ang*5.0+jitter.x*13.0);
+  float size=radius*mix(.64,1.32,grain)*tuft;
+  float feather=min(.14,.95*grid/u_size.y);
+  float ink=1.0-smoothstep(max(0.0,size-feather*.42),size+feather,edge);
   return ink*opacity*mix(.48,1.0,grain);
 }
 
@@ -57,6 +58,6 @@ float nearSnow(vec2 p,vec2 wind) {
 
 // Sparse out-of-focus foreground flakes drifting gently closer to the viewer.
 float closeSnow(vec2 p,vec2 wind) {
-  return snowLayer(p,wind,149.0,14.5000,0.0140,0.0880,0.2800,0.2300,0.0520,0.0920,0.3400);
+  return snowLayer(p,wind,149.0,14.5000,0.0140,0.0920,0.2500,0.2300,0.0520,0.0920,0.3400);
 }
 `;

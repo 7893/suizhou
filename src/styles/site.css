@@ -83,6 +83,14 @@ h1 {
 	opacity: 0.85;
 	transform: rotate(-3deg);
 }
+body[data-view="beijing"] .inscription {
+	mix-blend-mode: multiply;
+}
+body[data-view="beijing"] .seal {
+	opacity: 0.88;
+	box-shadow: 0 0 2px rgba(156, 73, 57, 0.35);
+	filter: contrast(1.06);
+}
 .colophon {
 	position: absolute;
 	bottom: max(27px, env(safe-area-inset-bottom));
