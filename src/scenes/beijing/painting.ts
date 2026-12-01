@@ -6,12 +6,7 @@ import {
 	portraitScroll,
 	templeAnchor,
 } from "./composition.ts";
-import {
-	canopyStrokes,
-	cityClarityStrokes,
-	foregroundClarityStrokes,
-	templeDetailStrokes,
-} from "./detail-strokes.ts";
+import { canopyStrokes, foregroundClarityStrokes } from "./detail-strokes.ts";
 import { foregroundAccents } from "./foreground-data.ts";
 import { texturedStrokes } from "./foreground-strokes.ts";
 import { drawingHeight, drawingWidth, inkWashes } from "./ink-data.ts";
@@ -66,6 +61,61 @@ function traceContours(contours: string) {
 	return path;
 }
 
+function softWash(
+	ctx: CanvasRenderingContext2D,
+	cx: number,
+	cy: number,
+	rx: number,
+	ry: number,
+	rgb: string,
+	alpha: number,
+	angle = 0,
+) {
+	ctx.save();
+	ctx.translate(cx, cy);
+	if (angle) ctx.rotate(angle);
+	ctx.scale(rx, ry);
+	const g = ctx.createRadialGradient(0, 0, 0.08, 0, 0, 1);
+	g.addColorStop(0, `rgba(${rgb},${alpha})`);
+	g.addColorStop(0.55, `rgba(${rgb},${alpha * 0.45})`);
+	g.addColorStop(1, `rgba(${rgb},0)`);
+	ctx.fillStyle = g;
+	ctx.fillRect(-1, -1, 2, 2);
+	ctx.restore();
+}
+
+/**
+ * Pure tonal ink-wash shading inside existing Temple of Heaven & red-wall contours
+ * (zero outline strokes), separating glazed blue-slate eaves, gold finial, and marble steps.
+ */
+function paintTempleSoftWashes(ctx: CanvasRenderingContext2D) {
+	ctx.save();
+	ctx.globalCompositeOperation = "source-atop";
+	ctx.globalAlpha = 1;
+
+	// Deep slate-indigo glazed tile shadows tucked softly under the 3 conical eaves
+	softWash(ctx, 1020, 392, 46, 12, "46,66,84", 0.24);
+	softWash(ctx, 1020, 422, 62, 13, "46,66,84", 0.24);
+	softWash(ctx, 1020, 446, 74, 14, "46,66,84", 0.25);
+
+	// Muted antique-gold shimmer on the conical finial spire
+	softWash(ctx, 1020, 353, 8, 13, "188,150,74", 0.34);
+
+	// Warm vermilion depth on circular hall & courtyard wall
+	softWash(ctx, 1020, 464, 48, 14, "148,72,58", 0.14);
+	softWash(ctx, 1205, 485, 84, 24, "148,72,58", 0.12, -0.1);
+
+	// Soft slate-ink shadow directly under the red wall coping eaves
+	softWash(ctx, 1200, 461, 84, 8, "56,62,68", 0.18, -0.11);
+
+	// Subtle cool slate-blue shadows sculpting the triple white marble terrace tiers
+	softWash(ctx, 1004, 480, 82, 5, "96,112,126", 0.16);
+	softWash(ctx, 996, 492, 88, 5, "96,112,126", 0.16);
+	softWash(ctx, 986, 505, 86, 6, "96,112,126", 0.15);
+
+	ctx.restore();
+}
+
 function paintWashes(
 	ctx: CanvasRenderingContext2D,
 	name: InkLayer,
@@ -94,10 +144,10 @@ function paintWashes(
 		ctx.globalAlpha = opacity;
 		ctx.fill(path, "evenodd");
 	}
+	ctx.globalAlpha = 1;
 	if (name === "city") {
+		paintTempleSoftWashes(ctx);
 		paintPressureStrokes(ctx, roofStrokes);
-		paintPressureStrokes(ctx, templeDetailStrokes);
-		paintPressureStrokes(ctx, cityClarityStrokes);
 	}
 	if (name === "foreground") {
 		paintPressureStrokes(ctx, texturedStrokes);
@@ -148,21 +198,21 @@ function paintSkyAtmosphere(
 	H: number,
 	portrait: boolean,
 ) {
-	// Cold slate-ash snow clouds resting high in the sky so snow ridges & temple roof glow ("借纸为雪").
+	// Deep cold slate-ash winter cloud mass overhead so snow ridges & Temple eaves shine ("借纸为雪").
 	const sky = ctx.createLinearGradient(0, 0, 0, H * (portrait ? 0.56 : 0.64));
-	sky.addColorStop(0, "rgba(164,174,178,0.29)");
-	sky.addColorStop(0.38, "rgba(188,196,198,0.14)");
+	sky.addColorStop(0, "rgba(150,162,168,0.34)");
+	sky.addColorStop(0.36, "rgba(182,191,195,0.17)");
 	sky.addColorStop(1, "rgba(216,220,219,0)");
 	ctx.fillStyle = sky;
 	ctx.fillRect(0, 0, W, H * 0.66);
 
-	// Delicate warm winter sunlight clearing near the Temple of Heaven & inscription.
+	// Luminous winter sun-break halo warming the air around the Temple of Heaven & inscription.
 	const sunX = W * (portrait ? 0.72 : 0.78);
 	const sunY = H * (portrait ? 0.42 : 0.34);
-	const radius = Math.min(W, H) * (portrait ? 0.48 : 0.42);
+	const radius = Math.min(W, H) * (portrait ? 0.5 : 0.45);
 	const sunGlow = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, radius);
-	sunGlow.addColorStop(0, "rgba(251,246,236,0.38)");
-	sunGlow.addColorStop(0.55, "rgba(246,241,232,0.14)");
+	sunGlow.addColorStop(0, "rgba(252,247,236,0.44)");
+	sunGlow.addColorStop(0.52, "rgba(247,242,232,0.16)");
 	sunGlow.addColorStop(1, "rgba(246,241,232,0)");
 	ctx.fillStyle = sunGlow;
 	ctx.fillRect(sunX - radius, sunY - radius, radius * 2, radius * 2);

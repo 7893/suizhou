@@ -1,11 +1,11 @@
-// Bound Canvas textures and GPU targets even on large, high-density displays.
+// Scale cleanly up to 2K/Retina displays while bounding GPU targets on 4K+ screens.
 export function viewportSize(maxSize = 4096) {
 	const w = innerWidth,
 		h = innerHeight;
 	const dpr = Math.min(
 		devicePixelRatio || 1,
-		1.5,
-		Math.sqrt(1800000 / (w * h)),
+		2,
+		Math.sqrt(3800000 / (w * h)),
 		maxSize / w,
 		maxSize / h,
 	);
