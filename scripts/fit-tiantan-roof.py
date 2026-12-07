@@ -1,4 +1,4 @@
-"""Fit translucent eave and tile brush strokes on a Colab runtime.
+"""Fit translucent eave and tile brush strokes offline.
 
 Inputs: approved painting and a matching Canvas rendering without type.
 The script accepts complete frames or the matching roof crops (214 × 147).

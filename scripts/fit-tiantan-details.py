@@ -1,7 +1,7 @@
 """Fit fine cypress-canopy and Temple-of-Heaven architectural pressure strokes on CUDA.
 
 Designed to be validated locally with `--dry-run` (NumPy + OpenCV only, no GPU needed)
-and then executed on Colab GPU (`T4`/`L4`) for full batched PyTorch stroke optimization.
+and then executed on CUDA GPU (`T4`/`L4`) for full batched PyTorch stroke optimization.
 """
 
 from __future__ import annotations

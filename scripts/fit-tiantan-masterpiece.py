@@ -6,7 +6,7 @@ Three GPU-optimized targets (full 3-channel RGB loss, tapered calligraphic & dry
   2. Foreground dry-brush feibai & chisel-axe (斧劈皴) strokes on ancient cypress trunk & snow rocks.
   3. Seamless botanical portrait cypress crown (replacing geometric polygons on mobile vertical scroll).
 
-Validate locally with `--dry-run` (NumPy + OpenCV) before running on Colab CUDA GPU.
+Validate locally with `--dry-run` (NumPy + OpenCV) before running on CUDA GPU.
 """
 
 from __future__ import annotations

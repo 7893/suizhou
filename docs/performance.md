@@ -6,10 +6,10 @@ The baseline is signed revision `423c365`. At 640×400, the browser profiler
 observed these steady-state counts, including the small shared boat pass:
 
 | Scene | Total draws, before → after | Fullscreen draws, before → after |
-| --- | --- | --- |
-| Ink | 3 → 3 | 2 → 2 |
-| City | 3 → 2 | 2 → 1 |
-| Coast | 3 → 2 | 2 → 1 |
+| ----- | --------------------------- | -------------------------------- |
+| Ink   | 3 → 3                       | 2 → 2                            |
+| City  | 3 → 2                       | 2 → 1                            |
+| Coast | 3 → 2                       | 2 → 1                            |
 
 City and coast now render directly to the screen outside transitions. Ink keeps
 its paper treatment, and transitions keep both source scenes and compositing.

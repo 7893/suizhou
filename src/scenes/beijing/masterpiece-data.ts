@@ -183,7 +183,7 @@ export const portraitCrownStrokes: readonly Stroke[] = [
 	[388.45, 8.76, 384.0, 12.0, 379.55, 15.24, 2.4, 0.238, "#f8fafb"],
 ];
 
-// Stage 4: Colab Tesla T4 CUDA + VGG-16 perceptual-loss pine-soot ("焦墨点睛") accents
+// Stage 4: NVIDIA Tesla T4 CUDA + VGG-16 perceptual-loss pine-soot ("焦墨点睛") accents
 // strictly on foreground ancient cypress knots, bark fissures, and cliff rock snow-crevices.
 export const jiaomoAccentStrokes: readonly Stroke[] = [
 	[320.57, 369.86, 312.36, 374.14, 309.51, 378.19, 4.39, 0.412, "#232628"],

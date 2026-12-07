@@ -1,6 +1,6 @@
 """Fit the locally authored cypress and snow-rock washes for the Temple scroll.
 
-Run in Colab or locally with Pillow, NumPy, OpenCV and PyTorch:
+Run offline with Pillow, NumPy, OpenCV and PyTorch:
     python fit-tiantan-foreground.py approved.png canvas.png foreground-data.ts
 
 The painting and a text-free Canvas rendering can be full width or left crops.

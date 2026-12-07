@@ -1,7 +1,7 @@
 """Fit crisp focal details (blue temple eaves, gold finial, marble terrace, rock snow-shadows,
 foreground twigs, and midground tree tips) on CUDA while preserving misty atmospheric softness elsewhere.
 
-Run with `--dry-run` locally first (NumPy + OpenCV only) before executing on Colab GPU (`L4`).
+Run with `--dry-run` locally first (NumPy + OpenCV only) before executing on CUDA GPU (`L4`).
 """
 
 from __future__ import annotations

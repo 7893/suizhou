@@ -6,7 +6,7 @@ chiseled cliff rock clefts beneath snow ledges — strictly ZERO strokes on the 
 open sky, white snow highlights, or right snowfield.
 
 Supports:
-  - CUDA mode (default on Colab GPU): PyTorch differentiable tapered bristle renderer +
+  - CUDA mode (default on CUDA GPU): PyTorch differentiable tapered bristle renderer +
     pretrained VGG-16 perceptual feature loss (relu1_2 + relu2_2 + relu3_3) + directional gradient loss.
   - CPU fallback (`--cpu`): vectorized NumPy + OpenCV multi-scale Hessian/Gabor perceptual optimizer.
 """

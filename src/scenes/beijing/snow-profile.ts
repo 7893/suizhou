@@ -1,4 +1,4 @@
-// Wind profile selected from scripts/fit-tiantan-snow.py on Colab T4.
+// Wind profile selected from scripts/fit-tiantan-snow.py on NVIDIA Tesla T4.
 export const snowProfile = {
 	near: {
 		grid: 33.6419,
