@@ -26,6 +26,14 @@ main {
 	min-height: 320px;
 	isolation: isolate;
 }
+@keyframes scroll-unfurl {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}
 #landscape {
 	position: absolute;
 	inset: 0;
@@ -33,6 +41,12 @@ main {
 	height: 100%;
 	display: block;
 	touch-action: none;
+	animation: scroll-unfurl 0.8s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+	#landscape {
+		animation: none;
+	}
 }
 .inscription {
 	position: absolute;
