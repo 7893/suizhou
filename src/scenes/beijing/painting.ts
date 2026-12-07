@@ -11,6 +11,7 @@ import { foregroundAccents } from "./foreground-data.ts";
 import { texturedStrokes } from "./foreground-strokes.ts";
 import { drawingHeight, drawingWidth, inkWashes } from "./ink-data.ts";
 import {
+	jiaomoAccentStrokes,
 	portraitCrownOrigin,
 	portraitCrownStrokes,
 	portraitCrownWashes,
@@ -420,6 +421,7 @@ function paintWashes(
 		paintPressureStrokes(ctx, texturedStrokes, "dryBrush");
 		paintPressureStrokes(ctx, canopyStrokes, "bristle");
 		paintPressureStrokes(ctx, foregroundClarityStrokes, "bristle");
+		paintPressureStrokes(ctx, jiaomoAccentStrokes, "bristle");
 	}
 	ctx.restore();
 }
