@@ -100,10 +100,23 @@ h1 {
 body[data-view="beijing"] .inscription {
 	mix-blend-mode: multiply;
 }
+body[data-view="beijing"] .inscription h1 {
+	color: #26292a;
+	filter: url(#xuan-ink-bleed);
+}
+body[data-view="beijing"] .inscription p {
+	color: #4f544d;
+}
 body[data-view="beijing"] .seal {
-	opacity: 0.88;
-	box-shadow: 0 0 2px rgba(156, 73, 57, 0.35);
-	filter: contrast(1.06);
+	opacity: 0.9;
+	background: #964234;
+	border-color: #9e4536;
+	outline-color: #96423488;
+	box-shadow: 0 0 1.5px rgba(150, 66, 52, 0.3);
+	filter: url(#stone-seal-carve) contrast(1.04);
+}
+body[data-view="beijing"] .work-mark {
+	mix-blend-mode: multiply;
 }
 .colophon {
 	position: absolute;

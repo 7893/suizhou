@@ -1,4 +1,4 @@
-export const daylightPaper = ["#efeeeb", "#e3e4e4"] as const;
+export const daylightPaper = ["#f1efe9", "#e4e3de"] as const;
 
 // The contour data stores the original pigments. Apply the daylight palette
 // to both the large washes and the pressure strokes that cross their edges.
