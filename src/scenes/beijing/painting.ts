@@ -264,7 +264,7 @@ function paintPortraitCrown(ctx: CanvasRenderingContext2D, frame: Frame) {
 	}
 	ctx.restore();
 	ctx.globalAlpha = 1;
-	paintPressureStrokes(ctx, portraitCrownStrokes);
+	paintPressureStrokes(ctx, portraitCrownStrokes, "bristle");
 	ctx.restore();
 }
 
@@ -414,12 +414,12 @@ function paintWashes(
 	ctx.globalAlpha = 1;
 	if (name === "city") {
 		paintTempleSoftWashes(ctx);
-		paintPressureStrokes(ctx, roofStrokes);
+		paintPressureStrokes(ctx, roofStrokes, "wet");
 	}
 	if (name === "foreground") {
-		paintPressureStrokes(ctx, texturedStrokes);
-		paintPressureStrokes(ctx, canopyStrokes);
-		paintPressureStrokes(ctx, foregroundClarityStrokes);
+		paintPressureStrokes(ctx, texturedStrokes, "dryBrush");
+		paintPressureStrokes(ctx, canopyStrokes, "bristle");
+		paintPressureStrokes(ctx, foregroundClarityStrokes, "bristle");
 	}
 	ctx.restore();
 }
