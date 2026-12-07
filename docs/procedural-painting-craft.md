@@ -103,15 +103,29 @@ Curtis 的奠基论文拆解了水墨/水彩区别于数码平涂的四个核心
 
 ---
 
-## 四、显卡（CUDA）专项任务清单与技术细节
+## 四、显卡（CUDA）资源规格、调用统计与专项任务明细
 
-全卷创作过程中，所有重计算全部在离线 CUDA GPU（NVIDIA L4 / Tesla T4）上完成，最终只将极轻量矢量与解析参数编入前端静态产物：
+全卷从前期北京冬景探索到《天坛雪霁》最终定稿，所有重计算全部在离线按需拉起的单卡 CUDA GPU 上完成（每次单卡跑完即释放，从未并发占用多卡），最终只将极轻量矢量与解析参数编入前端静态产物。
+
+### 1. GPU 规格与调用次数汇总（总计 15 次独立单卡实例）
+
+| 阶段 | 显卡规格 | 调用次数 | 主要任务内容 |
+| :--- | :--- | :--- | :--- |
+| 前期北京题材与画风探索 | **NVIDIA A100** | 1 次 | 大底稿探索与水墨构图方向试验 |
+| 前期北京题材与画风探索 | **NVIDIA L4** | 5 次 | 北京冬景多题材筛选、水墨画风定调、风格对比与早期轮廓蒸馏实验 |
+| 前期北京题材与画风探索 | **NVIDIA Tesla T4** | 1 次 | 早期北京场景验证与离线拟合基线测试 |
+| 《天坛雪霁》本体拟合（主干与飘雪） | **NVIDIA Tesla T4** | 2 次 | 前景古柏老干与雪石多尺度残差笔触拟合（535 笔）+ 131,072 组三层飘雪物理参数并行搜索 |
+| 《天坛雪霁》本体拟合（细节与明晰度） | **NVIDIA L4** | 2 次 | 树冠针叶、近景寒枝与全画幅明晰度分区批量精修（701 笔） |
+| 《天坛雪霁》本体拟合（VGG-16 焦墨点睛） | **NVIDIA Tesla T4** | 4 次 | 可微压感渲染器联合预训练 `VGG-16` 感知损失与白雪边界保护梯度，四轮超参调优收敛出 71 笔松烟焦墨 |
+| **合计（GPU）** | **1×A100 · 7×L4 · 7×T4** | **15 次** | 前期探索 **7 次** + 《天坛雪霁》本体 **8 次**（另辅助调用 5 次离线 CPU 会话用于冬日水墨草图、屋檐与前景构图结构验证） |
+
+### 2. 核心 CUDA 拟合脚本与产出对照
 
 | 脚本 | 目标区域 | GPU / 优化算法 | 核心输入与参数化 | 最终产出 |
 | :--- | :--- | :--- | :--- | :--- |
-| [fit-tiantan-roof.py](file:///home/ubuntu/suizhou/scripts/fit-tiantan-roof.py) | 祈年殿三重瓦檐（`city`） | PyTorch CUDA 残差拟合 | 半透明压感二次贝塞尔（`x0,y0,cx,cy,x1,y1,w,α,ink`） | 42 笔柔润屋檐笔触（`roof-data.ts`） |
-| [fit-tiantan-strokes.py](file:///home/ubuntu/suizhou/scripts/fit-tiantan-strokes.py) | 前景古柏老干与覆雪山石 | PyTorch CUDA 多尺度批量候选评估 | 宽幅压感笔触（`6.25..8.8px`），按木纹/石脉方向残差匹配 | 535 笔纹理笔触（`foreground-strokes.ts`） |
-| [fit-tiantan-details.py](file:///home/ubuntu/suizhou/scripts/fit-tiantan-details.py) & [fit-tiantan-clarity.py](file:///home/ubuntu/suizhou/scripts/fit-tiantan-clarity.py) | 树冠针叶、近景雪影与寒枝 | NVIDIA L4 CUDA 分区批量精修 | 细锋笔触（`2.74..3.8px`），分区屏蔽避免破坏天坛柔晕 | 701 笔树冠与近景细节（`detail-strokes.ts`） |
+| [fit-tiantan-roof.py](file:///home/ubuntu/suizhou/scripts/fit-tiantan-roof.py) | 祈年殿三重瓦檐（`city`） | 离线残差拟合 | 半透明压感二次贝塞尔（`x0,y0,cx,cy,x1,y1,w,α,ink`） | 42 笔柔润屋檐笔触（`roof-data.ts`） |
+| [fit-tiantan-strokes.py](file:///home/ubuntu/suizhou/scripts/fit-tiantan-strokes.py) | 前景古柏老干与覆雪山石 | Tesla T4 CUDA 多尺度批量候选评估 | 宽幅压感笔触（`6.25..8.8px`），按木纹/石脉方向残差匹配 | 535 笔纹理笔触（`foreground-strokes.ts`） |
+| [fit-tiantan-details.py](file:///home/ubuntu/suizhou/scripts/fit-tiantan-details.py) & [fit-tiantan-clarity.py](file:///home/ubuntu/suizhou/scripts/fit-tiantan-clarity.py) | 树冠针叶、近景雪影与寒枝 | NVIDIA L4 CUDA（2 次）分区批量精修 | 细锋笔触（`2.74..3.8px`），分区屏蔽避免破坏天坛柔晕 | 701 笔树冠与近景细节（`detail-strokes.ts`） |
 | [fit-tiantan-masterpiece.py](file:///home/ubuntu/suizhou/scripts/fit-tiantan-masterpiece.py) | 手机竖屏古柏顶部树冠 | 轮廓打包 + 压感细锋蒸馏 | 差分编码 `Path2D` 轮廓 + 细锋笔触 | 11 层树冠轮廓 + 115 笔细锋（`masterpiece-data.ts`） |
-| [fit-tiantan-jiaomo.py](file:///home/ubuntu/suizhou/scripts/fit-tiantan-jiaomo.py) | 古柏树节、雪檐石隙、寒枝骨节 | Tesla T4 CUDA 可微渲染 + 预训练 **VGG-16**（`relu1_2/2_2/3_3`）感知损失 | 坐标/笔宽/透明度三组独立 Adam 学习率（220 轮）+ 强白雪边界惩罚梯度，严格锁死 `x <= 610` | 71 笔松烟焦墨点睛（`masterpiece-data.ts`） |
-| [fit-tiantan-snow.py](file:///home/ubuntu/suizhou/scripts/fit-tiantan-snow.py) | 中景 / 近景 / 贴镜三层飘雪 | PyTorch CUDA 全张量并行搜索 | 固定种子 `3014`，一次并行评估 **131,072 组** 8 维参数（网格、稀疏度、半径、透明度、落速、漂移、阵风加速度、拉伸比） | 三层飘雪物理参数固化进着色器（`snow-profile.ts`） |
+| [fit-tiantan-jiaomo.py](file:///home/ubuntu/suizhou/scripts/fit-tiantan-jiaomo.py) | 古柏树节、雪檐石隙、寒枝骨节 | Tesla T4 CUDA（4 次）可微渲染 + 预训练 **VGG-16**（`relu1_2/2_2/3_3`）感知损失 | 坐标/笔宽/透明度三组独立 Adam 学习率（220 轮）+ 强白雪边界惩罚梯度，严格锁死 `x <= 610` | 71 笔松烟焦墨点睛（`masterpiece-data.ts`） |
+| [fit-tiantan-snow.py](file:///home/ubuntu/suizhou/scripts/fit-tiantan-snow.py) | 中景 / 近景 / 贴镜三层飘雪 | Tesla T4 CUDA 全张量并行搜索 | 固定种子 `3014`，一次并行评估 **131,072 组** 8 维参数（网格、稀疏度、半径、透明度、落速、漂移、阵风加速度、拉伸比） | 三层飘雪物理参数固化进着色器（`snow-profile.ts`） |
