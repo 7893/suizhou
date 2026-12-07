@@ -156,7 +156,7 @@ JcPvn37z959+/cPnH/7h849/9CgnJulxch8k1n//h/5TeRx1jyPv/v6vfvO7v/nVp7/4x88//vj5
 13/9v//1Z//zt3/y6T//7dNPf3ev9Hd/9efHm/p/9nK9qzAF38XCI8Hm0aPF7dJvf/rTzz/8+29/
 +vbTDz/s4/vm/wBZTsk84NIAAA==
 SCROLL_GZ_B64
-gzip -dc "$staged_gz" | sudo -n tee "$staged" >/dev/null
+sudo -n gzip -dc "$staged_gz" | sudo -n tee "$staged" >/dev/null
 sudo -n chmod 0644 "$staged" "$staged_gz"
 sudo -n mv -f "$staged" "$scrolls/root.txt"
 sudo -n mv -f "$staged_gz" "$scrolls/root.txt.gz"
