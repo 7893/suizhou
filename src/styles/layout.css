@@ -103,13 +103,6 @@ body[data-view="city"] button:focus-visible {
 body[data-view="coast"] {
 	color: #314d45;
 }
-body[data-view="beijing"] .colophon {
-	justify-content: flex-end;
-}
-body[data-view="beijing"] .work-mark {
-	color: #5a6368;
-	opacity: 0.52;
-}
 body[data-view="coast"] .inscription p {
 	color: #4e6658;
 }

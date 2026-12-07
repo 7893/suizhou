@@ -11,17 +11,12 @@ import { foregroundAccents } from "./foreground-data.ts";
 import { texturedStrokes } from "./foreground-strokes.ts";
 import { drawingHeight, drawingWidth, inkWashes } from "./ink-data.ts";
 import {
-	feibaiStrokes,
 	portraitCrownOrigin,
 	portraitCrownStrokes,
 	portraitCrownWashes,
-	templeBoneStrokes,
 } from "./masterpiece-data.ts";
 import { daylightPaper, daylightPigments } from "./pigments.ts";
-import {
-	paintDryBrushStrokes,
-	paintPressureStrokes,
-} from "./pressure-strokes.ts";
+import { paintPressureStrokes } from "./pressure-strokes.ts";
 import { roofStrokes } from "./roof-data.ts";
 
 const inkLayers = ["far", "city", "foreground"] as const;
@@ -98,34 +93,28 @@ function softWash(
 }
 
 /**
- * Mineral ink-wash shading inside existing Temple of Heaven & red-wall contours
- * (zero harsh outline strokes), bringing out sapphire-glazed eaves, antique gold finial,
- * cool marble terrace tiers, and warm cinnabar palace walls.
+ * Pure tonal ink-wash shading inside existing Temple of Heaven & red-wall contours
+ * (zero outline strokes), separating glazed blue-slate eaves, gold finial, and marble steps.
  */
 function paintTempleSoftWashes(ctx: CanvasRenderingContext2D) {
 	ctx.save();
 	ctx.globalCompositeOperation = "source-atop";
 	ctx.globalAlpha = 1;
 
-	// Sapphire-slate glazed triple eaves
-	softWash(ctx, 1020, 392, 48, 12, "34,60,86", 0.34);
-	softWash(ctx, 1020, 422, 64, 13, "34,60,86", 0.34);
-	softWash(ctx, 1020, 446, 76, 14, "34,60,86", 0.35);
+	softWash(ctx, 1020, 392, 46, 12, "44,64,84", 0.25);
+	softWash(ctx, 1020, 422, 62, 13, "44,64,84", 0.25);
+	softWash(ctx, 1020, 446, 74, 14, "44,64,84", 0.26);
 
-	// Quiet antique-gold spire finial
-	softWash(ctx, 1020, 353, 8, 13, "198,154,66", 0.46);
+	softWash(ctx, 1020, 353, 8, 13, "190,152,74", 0.36);
 
-	// Cinnabar-terracotta hall wall & palace enclosure wall
-	softWash(ctx, 1020, 464, 48, 14, "156,72,56", 0.19);
-	softWash(ctx, 1205, 485, 86, 25, "156,72,56", 0.17, -0.1);
+	softWash(ctx, 1020, 464, 48, 14, "148,72,58", 0.14);
+	softWash(ctx, 1205, 485, 84, 24, "148,72,58", 0.13, -0.1);
 
-	// Glazed coping roof shadow along red palace wall
-	softWash(ctx, 1200, 461, 86, 8, "42,58,74", 0.24, -0.11);
+	softWash(ctx, 1200, 461, 84, 8, "56,62,68", 0.18, -0.11);
 
-	// Three-tier white marble circular altar cool blue-grey steps
-	softWash(ctx, 1004, 480, 84, 5, "88,108,126", 0.2);
-	softWash(ctx, 996, 492, 90, 5, "88,108,126", 0.2);
-	softWash(ctx, 986, 505, 88, 6, "88,108,126", 0.18);
+	softWash(ctx, 1004, 480, 82, 5, "96,112,126", 0.16);
+	softWash(ctx, 996, 492, 88, 5, "96,112,126", 0.16);
+	softWash(ctx, 986, 505, 86, 6, "96,112,126", 0.15);
 
 	ctx.restore();
 }
@@ -232,13 +221,11 @@ function paintWashes(
 	if (name === "city") {
 		paintTempleSoftWashes(ctx);
 		paintPressureStrokes(ctx, roofStrokes);
-		paintPressureStrokes(ctx, templeBoneStrokes);
 	}
 	if (name === "foreground") {
 		paintPressureStrokes(ctx, texturedStrokes);
 		paintPressureStrokes(ctx, canopyStrokes);
 		paintPressureStrokes(ctx, foregroundClarityStrokes);
-		paintDryBrushStrokes(ctx, feibaiStrokes);
 	}
 	ctx.restore();
 }

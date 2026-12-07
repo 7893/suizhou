@@ -149,17 +149,17 @@ void main() {
 
   // Slowly drifting high-altitude cloud shadow & sun-break field ("雪后初晴"云影游移).
   float cloudDrift=fbm(vec2(p.x*1.6-u_time*.022,p.y*2.4+u_time*.006));
-  float sunLight=smoothstep(.34,.74,cloudDrift);
+  float sunLight=smoothstep(.36,.72,cloudDrift);
   color=mix(color,snowInk,middleSnow(snowField,wind)*snowVisibility*(.85+.25*sunLight));
 
   float tx=aspect<0.85?.68:.79;
   float ty=aspect<0.85?.48:.41;
   float beamAxis=dot(p-vec2(tx,ty),normalize(vec2(.64,.77)));
   float beamCross=dot(p-vec2(tx,ty),normalize(vec2(-.77,.64)));
-  float sunBeam=exp(-beamCross*beamCross*20.0)*smoothstep(-.42,.08,beamAxis)*(1.0-smoothstep(.16,.48,beamAxis));
-  float sunHalo=exp(-length((p-vec2(tx,ty))*vec2(aspect,1.0))*3.0);
-  float sunStrength=(sunBeam*.82+sunHalo*.64)*(.58+.42*sunLight);
-  color*=mix(vec3(.976,.986,1.003),vec3(1.058,1.026,.962),sunStrength);
+  float sunBeam=exp(-beamCross*beamCross*22.0)*smoothstep(-.40,.08,beamAxis)*(1.0-smoothstep(.14,.44,beamAxis));
+  float sunHalo=exp(-length((p-vec2(tx,ty))*vec2(aspect,1.0))*3.2);
+  float sunStrength=(sunBeam*.76+sunHalo*.58)*(.64+.36*sunLight);
+  color*=mix(vec3(.985,.990,.998),vec3(1.038,1.015,.965),sunStrength);
 
   // Foreground ancient cypress, rocks & twigs: native-DPI crispness & subtle crown wind sway.
   float crownMask=smoothstep(.66,.16,p.y)*(1.0-smoothstep(.42,.68,p.x));
