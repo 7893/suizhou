@@ -99,3 +99,19 @@ Curtis 的奠基论文拆解了水墨/水彩区别于数码平涂的四个核心
   - **水墨渗化是光学近似，非实时多孔流体仿真**：为了秒开和 60fps 流畅运行，没有在浏览器中实时求解 LBM 水分/碳粒毛细扩散方程，而是以纤维噪声扰动和环形梯度墨边做物理启发式近似。
   - **笔触之间无连续蓄水衰减记忆**：真实毛笔蘸墨一次连画十几笔会自然由湿入枯；当前飞白算法仍是逐笔独立计算。
 - **定位总结**：这套工艺本质上是**「传统饾版木版水印（分层套色） + 局部毛笔补笔 + 物理启发式宣纸着色器」**——在网页秒开、高分屏锐度、60fps 动态克制与传世水墨气韵之间取得工程与美学的平衡。
+
+
+---
+
+## 四、显卡（CUDA）专项任务清单与技术细节
+
+全卷创作过程中，所有重计算全部在离线 CUDA GPU（NVIDIA L4 / Tesla T4）上完成，最终只将极轻量矢量与解析参数编入前端静态产物：
+
+| 脚本 | 目标区域 | GPU / 优化算法 | 核心输入与参数化 | 最终产出 |
+| :--- | :--- | :--- | :--- | :--- |
+| [fit-tiantan-roof.py](file:///home/ubuntu/suizhou/scripts/fit-tiantan-roof.py) | 祈年殿三重瓦檐（`city`） | PyTorch CUDA 残差拟合 | 半透明压感二次贝塞尔（`x0,y0,cx,cy,x1,y1,w,α,ink`） | 42 笔柔润屋檐笔触（`roof-data.ts`） |
+| [fit-tiantan-strokes.py](file:///home/ubuntu/suizhou/scripts/fit-tiantan-strokes.py) | 前景古柏老干与覆雪山石 | PyTorch CUDA 多尺度批量候选评估 | 宽幅压感笔触（`6.25..8.8px`），按木纹/石脉方向残差匹配 | 535 笔纹理笔触（`foreground-strokes.ts`） |
+| [fit-tiantan-details.py](file:///home/ubuntu/suizhou/scripts/fit-tiantan-details.py) & [fit-tiantan-clarity.py](file:///home/ubuntu/suizhou/scripts/fit-tiantan-clarity.py) | 树冠针叶、近景雪影与寒枝 | NVIDIA L4 CUDA 分区批量精修 | 细锋笔触（`2.74..3.8px`），分区屏蔽避免破坏天坛柔晕 | 701 笔树冠与近景细节（`detail-strokes.ts`） |
+| [fit-tiantan-masterpiece.py](file:///home/ubuntu/suizhou/scripts/fit-tiantan-masterpiece.py) | 手机竖屏古柏顶部树冠 | 轮廓打包 + 压感细锋蒸馏 | 差分编码 `Path2D` 轮廓 + 细锋笔触 | 11 层树冠轮廓 + 115 笔细锋（`masterpiece-data.ts`） |
+| [fit-tiantan-jiaomo.py](file:///home/ubuntu/suizhou/scripts/fit-tiantan-jiaomo.py) | 古柏树节、雪檐石隙、寒枝骨节 | Tesla T4 CUDA 可微渲染 + 预训练 **VGG-16**（`relu1_2/2_2/3_3`）感知损失 | 坐标/笔宽/透明度三组独立 Adam 学习率（220 轮）+ 强白雪边界惩罚梯度，严格锁死 `x <= 610` | 71 笔松烟焦墨点睛（`masterpiece-data.ts`） |
+| [fit-tiantan-snow.py](file:///home/ubuntu/suizhou/scripts/fit-tiantan-snow.py) | 中景 / 近景 / 贴镜三层飘雪 | PyTorch CUDA 全张量并行搜索 | 固定种子 `3014`，一次并行评估 **131,072 组** 8 维参数（网格、稀疏度、半径、透明度、落速、漂移、阵风加速度、拉伸比） | 三层飘雪物理参数固化进着色器（`snow-profile.ts`） |
