@@ -1,6 +1,6 @@
-// Single-draw-call WebGL2 Xieyi ink-wash spline renderer for the Beijing Azure-winged Magpies
-// ("北京灰喜鹊 · 写意活禽"), rendering GPU-distilled 46-slot coherent 3D brushstrokes with
-// per-frame 3D Z-sorting, soft snow-buried claws, fading footprints, and snow-dust puffs (0 images).
+// Single-draw-call WebGL2 Xieyi ink-wash spline renderer for the Traditional Chinese Ink
+// Black-and-White Double Magpies ("黑白双喜鹊"), rendering 56 GPU VGG-16 distilled coherent
+// brushstrokes with per-frame 3D Z-sorting, soft snow-buried claws, fading footprints & snow puffs.
 import type { WebGLRenderer } from "pixi.js";
 import {
 	Buffer,
@@ -56,8 +56,8 @@ void main() {
 
 // 9 floats per vertex: x, y (clip), lx, ly (-1..1), r, g, b, a, softness
 const FLOATS_PER_VERT = 9;
-// Budget: 2 birds * (46 strokes + 2 shadow/snow-lip) + 14 prints * 6 + 32 puffs = 212 max quads
-const MAX_QUADS = 240;
+// Budget: 2 birds * (56 strokes + 2 shadow/snow-lip) + 14 prints * 6 + 32 puffs = 232 max quads
+const MAX_QUADS = 260;
 
 const CORNERS: readonly (readonly [number, number])[] = [
 	[-1, -1],
@@ -66,7 +66,7 @@ const CORNERS: readonly (readonly [number, number])[] = [
 	[-1, 1],
 ];
 
-// Atmospheric winter snow-haze veil matching the painting's cool Xuan ink palette
+// Atmospheric winter snow-haze integration preserving crisp traditional ink black-and-white contrast
 function applySnowMist(
 	r255: number,
 	g255: number,
@@ -76,14 +76,14 @@ function applySnowMist(
 	visAlpha: number,
 ): [number, number, number, number] {
 	const m = Math.max(0, Math.min(0.88, mistVeil));
-	const r = (r255 / 255) * (1 - m) + 0.915 * m;
-	const g = (g255 / 255) * (1 - m) + 0.92 * m;
-	const b = (b255 / 255) * (1 - m) + 0.918 * m;
-	return [r, g, b, alpha * visAlpha * (1 - m * 0.25)];
+	const r = (r255 / 255) * (1 - m) + 0.918 * m;
+	const g = (g255 / 255) * (1 - m) + 0.922 * m;
+	const b = (b255 / 255) * (1 - m) + 0.92 * m;
+	return [r, g, b, alpha * visAlpha * (1 - m * 0.22)];
 }
 
 export function createMagpieLayer() {
-	const sim = createMagpieSimulation(9057);
+	const sim = createMagpieSimulation(9182);
 	const vertexData = new Float32Array(MAX_QUADS * 4 * FLOATS_PER_VERT);
 	const indices = new Uint32Array(MAX_QUADS * 6);
 	for (let i = 0; i < MAX_QUADS; i++) {
@@ -155,7 +155,6 @@ export function createMagpieLayer() {
 		autoGenerateMipmaps: false,
 	});
 
-	// Reusable tiny Z-sort index array (46 elements -> ~0.002ms insertion sort!)
 	const sortOrder = new Uint8Array(MAGPIE_SLOTS);
 	for (let i = 0; i < MAGPIE_SLOTS; i++) sortOrder[i] = i;
 
@@ -244,7 +243,7 @@ export function createMagpieLayer() {
 
 			const frames = sim.frames;
 
-			// 1. Delicate fading snow claw prints left on the slope
+			// 1. Fading snow claw prints left on the snow slope
 			for (const pr of sim.prints) {
 				const fade = 1 - pr.age / Math.max(0.01, pr.maxAge);
 				const a = fade * fade * 0.26;
@@ -265,9 +264,9 @@ export function createMagpieLayer() {
 							fx + Math.cos(dAng) * toeLen,
 							fy + Math.sin(dAng) * toeLen * 0.46,
 							toeW,
-							0.36,
-							0.42,
-							0.48,
+							0.34,
+							0.38,
+							0.43,
 							a,
 							0.62,
 						);
@@ -285,32 +284,34 @@ export function createMagpieLayer() {
 				if (baseX < -unitPx * 3 || baseX > width + unitPx * 3) continue;
 
 				const pose = bird.outPose;
-				// Soft cool snow contact shadow ONLY when near/on snow slope!
+				// Soft cool snow contact shadow when standing on slope or perched on snow-capped cypress bough
 				if (
 					bird.phase === "on_slope" ||
-					(bird.phase === "landing" && bird.clipTime > 0.52) ||
-					(bird.phase === "takeoff" && bird.clipTime < 0.36)
+					bird.phase === "perched" ||
+					(bird.phase === "dropping" && bird.clipTime > 0.42)
 				) {
-					// Track pelvis horizontal X (slot 8 torso center) for accurate ground shadow during hop!
-					const torsoX = pose[8 * STRIDE] * bird.dir;
 					const torsoLift = Math.max(0, -pose[8 * STRIDE + 1] - 0.36);
-					const liftFade = Math.max(0.25, 1 - torsoLift * 1.4);
-					const shAlpha = 0.15 * (1 - bird.mistVeil) * bird.visAlpha * liftFade;
+					const liftFade = Math.max(0.28, 1 - torsoLift * 1.4);
+					const shAlpha =
+						(bird.phase === "perched" ? 0.12 : 0.16) *
+						(1 - bird.mistVeil) *
+						bird.visAlpha *
+						liftFade;
 					pushQuad(
-						baseX + torsoX * unitPx,
-						baseY + unitPx * 0.01,
+						baseX,
+						baseY + unitPx * 0.012,
 						unitPx * 0.24 * liftFade,
-						unitPx * 0.055 * liftFade,
+						unitPx * 0.052 * liftFade,
 						0,
-						0.3,
-						0.36,
-						0.43,
+						0.28,
+						0.32,
+						0.38,
 						shAlpha,
-						0.88,
+						0.86,
 					);
 				}
 
-				// Insertion-sort 46 coherent slots back-to-front by live interpolated 3D Z depth!
+				// Insertion-sort 56 coherent slots back-to-front by live interpolated 3D Z depth
 				for (let i = 1; i < MAGPIE_SLOTS; i++) {
 					const idx = sortOrder[i];
 					const z = pose[idx * STRIDE + 6];
@@ -331,8 +332,7 @@ export function createMagpieLayer() {
 					const cx = pose[k] * bird.dir;
 					const cy = pose[k + 1];
 					const rxPx = Math.max(0.75, pose[k + 2] * unitPx);
-					const tailPlump = slot >= 14 && slot <= 18 ? 1.24 : 1.0;
-					const ryPx = Math.max(0.65, pose[k + 3] * unitPx * tailPlump);
+					const ryPx = Math.max(0.65, pose[k + 3] * unitPx);
 					const th = pose[k + 4] * bird.dir;
 					const [r, g, b, a] = applySnowMist(
 						style[0],
@@ -356,24 +356,28 @@ export function createMagpieLayer() {
 					);
 				}
 
-				// Whisper-soft powder snow lip right over bottommost 1.5px of toes ("踏雪没爪")
-				if (bird.phase === "on_slope" && bird.clip !== "hop") {
+				// Soft powder snow-lip feathering across bottom toe tips when standing on snow slope ("踏雪没爪")
+				if (
+					bird.phase === "on_slope" &&
+					bird.clip !== "hop_step" &&
+					bird.clip !== "hop_turn"
+				) {
 					pushQuad(
-						baseX + pose[8 * STRIDE] * bird.dir * unitPx * 0.4,
-						baseY + unitPx * 0.015,
+						baseX,
+						baseY + unitPx * 0.016,
 						unitPx * 0.2,
 						unitPx * 0.032,
 						0,
-						0.96,
-						0.965,
+						0.962,
+						0.966,
 						0.968,
-						0.45 * bird.visAlpha,
+						0.46 * bird.visAlpha,
 						0.85,
 					);
 				}
 			}
 
-			// 3. Delicate snow-dust motes shaken from cypress bough / landing / pecking / feather ruffle
+			// 3. Delicate snow-dust motes shaken from cypress bough / touchdown / snow probes
 			const dpr = Math.max(
 				1,
 				Math.min(2, width / Math.max(360, innerWidth || width)),
@@ -416,7 +420,7 @@ export function createMagpieLayer() {
 	};
 }
 
-/** Static Canvas2D fallback: renders one poised & one probing Xieyi magpie on the snow slope. */
+/** Static Canvas2D fallback: renders our traditional ink Black-and-White Double Magpies. */
 export function drawStaticMagpies(
 	ctx: CanvasRenderingContext2D,
 	width: number,
@@ -432,19 +436,19 @@ export function drawStaticMagpies(
 			u: 0.494,
 			v: 0.852,
 			dir: -1 as const,
-			unitNorm: 0.05,
-			mist: 0.26,
-			clip: "alert" as const,
-			uT: 0.35,
+			unitNorm: 0.051,
+			mist: 0.23,
+			clip: "calm_stand" as const,
+			uT: 0.55,
 		},
 		{
 			u: 0.456,
 			v: 0.865,
 			dir: 1 as const,
 			unitNorm: 0.056,
-			mist: 0.2,
-			clip: "peck" as const,
-			uT: 0.46,
+			mist: 0.18,
+			clip: "peck_calm" as const,
+			uT: 0.42,
 		},
 	];
 
@@ -458,13 +462,13 @@ export function drawStaticMagpies(
 		sampleClipPose(clips[sp.clip], sp.uT, pose);
 		order.sort((a, b) => pose[a * STRIDE + 6] - pose[b * STRIDE + 6]);
 
-		ctx.fillStyle = `rgba(76, 92, 110, ${(0.14 * (1 - sp.mist)).toFixed(3)})`;
+		ctx.fillStyle = `rgba(72, 82, 96, ${(0.14 * (1 - sp.mist)).toFixed(3)})`;
 		ctx.beginPath();
 		ctx.ellipse(
 			baseX,
 			baseY + unitPx * 0.01,
 			unitPx * 0.22,
-			unitPx * 0.05,
+			unitPx * 0.048,
 			0,
 			0,
 			Math.PI * 2,

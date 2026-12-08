@@ -245,20 +245,24 @@ void main() {
   vec4 fgPaint=sampleLayer(u_foreground,v_uv+vec2(sway,0.0));
   color=glazeOver(color,fgPaint,paperH,.68);
 
-  // GPU-distilled Xieyi Beijing Azure-winged Magpies ("来去有时"):
+  // GPU VGG-16 distilled traditional Chinese ink Black-and-White Double Magpies ("黑白双喜"):
   // Organic Xuan paper fiber-bleed UV warp + valley ink granulation + scene sun-break lighting
-  // + subtle foreground dry-twig depth interlock so birds physically inhabit the painted scroll!
-  vec2 magBleed=vec2(paperH-.5, noise(p*165.0+7.3)-.5)*.00085;
+  // + dark cypress pine-needle emergence occlusion (birds physically step OUT of the cypress crown!)
+  // + foreground dry-twig depth interlock on the recessed snow slope!
+  vec2 magBleed=vec2(paperH-.5, noise(p*165.0+7.3)-.5)*.00080;
   vec4 magSample=texture(u_magpieLayer,v_uv+magBleed);
   if(magSample.a>0.002){
     vec3 magRgb=clamp(magSample.rgb/magSample.a,0.0,1.0);
     magRgb*=mix(vec3(.985,.990,.998),vec3(1.032,1.014,.972),sunStrength);
     float magGran=.88+.24*(1.0-paperH);
-    color=glazeOver(color,vec4(magRgb,clamp(magSample.a*magGran,0.0,.94)),paperH,.82);
-    // Let crisp dark foreground dry-twig tips on the lower-right slope cross subtly in front of bird tails
+    color=glazeOver(color,vec4(magRgb,clamp(magSample.a*magGran,0.0,.95)),paperH,.82);
     float fgLum=dot(fgPaint.rgb,vec3(.299,.587,.114));
+    // 1. Dense dark cypress crown needles occlude birds as they step out onto the real snow-capped boughs
+    float boughCover=smoothstep(.41,.34,p.x)*smoothstep(.59,.45,p.y)*smoothstep(.42,.24,fgLum)*smoothstep(.65,.90,fgPaint.a);
+    // 2. Crisp dark foreground dry-twig tips cross subtly in front of bird tails on the lower snow slope
     float twigOcclude=smoothstep(.83,.88,p.y)*smoothstep(.47,.52,p.x)*smoothstep(.52,.28,fgLum)*fgPaint.a;
-    if(twigOcclude>0.02) color=mix(color,fgPaint.rgb,twigOcclude*.65);
+    float cover=max(boughCover*.92, twigOcclude*.65);
+    if(cover>0.02) color=mix(color,fgPaint.rgb,cover);
   }
 
   // Near fine snow, cypress-bough snow cascades, and surface-settled melting snow grains.

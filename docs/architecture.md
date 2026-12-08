@@ -26,9 +26,15 @@ replace an existing responsibility or implement an accepted requirement.
 composition, procedural painting, static fallback, and scene shaders. Shared
 drawing primitives belong in `src/drawing`, not in a universal scene engine.
 
-The Beijing scene paints layers of fitted ink contours over procedural paper
-grain. `scripts/fit-tiantan.py` regenerates the contour data from an approved
-local painting. The renderer needs only the contour data and color palette.
+The Beijing scene (`src/scenes/beijing/`) is organized by painting subject:
+`craft/` (brush, contour, watercolor wash primitives), `paper/` (Xuan sky &
+snowfield), `hills/`, `temple/`, `cypress/`, `magpie/` (GPU-distilled in-place
+56-stroke motion clips, foraging director, and single-draw-call WebGL2 actor),
+and `render/` (`bake.ts` one-time static GPU baking, `main-shader.ts`,
+`snow-sim.ts`, `snow-actor.ts`, `beijing-actor.ts`, and Canvas 2D `static.ts`).
+`scripts/fit-tiantan.py` regenerates the contour data from an approved local
+painting. The renderer needs only vector contour/stroke data and color palettes
+— zero bitmap images are shipped.
 
 `src/rendering` adapts the scene contract to PixiJS. It owns texture lifetime,
 render targets, uniform updates, and composition. Drawing modules neither fetch
@@ -125,7 +131,11 @@ source size alone is not evidence of equivalent visuals or better performance.
 `drawing/layers.ts` creates named painting layers in one design coordinate space.
 Scene shaders use the common sky, water, boat-light and interaction effects in
 `rendering/shaders/`; palettes and composition remain local to each scene.
-All scene fragment entry points live under `scenes/<name>/shaders/main.ts`.
+Scene fragment entry points live under `scenes/<name>/shaders/main.ts` (and
+`scenes/beijing/render/main-shader.ts` for the modularized Beijing scene).
+Scenes may also register a `SceneActor` (supporting `extraTextures`, as in
+`beijing-actor.ts` for `u_snowLayer` and `u_magpieLayer`) refreshed on the
+shared application clock without introducing external animation libraries.
 
 `actors/surface.ts` centralizes Pixi atlas rendering and disposal. The boat and
 beach actors use it with the shared application clock. Static fallback artwork
