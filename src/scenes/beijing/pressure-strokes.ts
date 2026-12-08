@@ -25,6 +25,8 @@ function isSnowPigment(hex: string) {
 		hex === "#fdf5e5" ||
 		hex === "#fcf1db" ||
 		hex === "#faf0dd" ||
+		hex === "#dbd0bb" ||
+		hex === "#c8cdcf" ||
 		hex === "#f8fafb" ||
 		hex === "#e7ecef"
 	);
@@ -200,8 +202,8 @@ export function paintPressureStrokes(
 		}
 
 		if (isSnowPigment(ink)) {
-			// Soften pale strokes on dark bark/rock so they read as delicate dry paper highlights
-			// rather than opaque oval spots.
+			// Keep pale strokes on dark bark/rock as whisper-soft organic frost highlights
+			// without split twin-bristle streaks that can read like pale scratches at 1:1 zoom.
 			const isBroad = mode === "dryBrush" && width >= 5.0;
 			paintWetRibbon(
 				ctx,
@@ -211,28 +213,12 @@ export function paintPressureStrokes(
 				cy,
 				x1,
 				y1,
-				width * (isBroad ? 0.62 : 0.85),
-				opacity * (isBroad ? 0.42 : 0.78),
+				width * (isBroad ? 0.56 : 0.8),
+				opacity * (isBroad ? 0.22 : 0.68),
 				color,
-				0.18,
+				0.14,
 				seed,
 			);
-			if (isBroad) {
-				paintContinuousBristles(
-					ctx,
-					x0,
-					y0,
-					cx,
-					cy,
-					x1,
-					y1,
-					width * 0.78,
-					opacity * 0.48,
-					color,
-					seed + 11.3,
-					[-0.24, 0.22],
-				);
-			}
 			continue;
 		}
 

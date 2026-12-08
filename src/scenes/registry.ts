@@ -3,7 +3,13 @@
  * Each scene module loads on demand so initial startup fetches only the active painting,
  * Spine beach actors load only with coast, and hidden scenes stay out of public bundles.
  */
-import type { Texture, UniformData, WebGLRenderer } from "pixi.js";
+import type {
+	Geometry,
+	Texture,
+	TextureSource,
+	UniformData,
+	WebGLRenderer,
+} from "pixi.js";
 import type { Painting, SceneName } from "./types.ts";
 
 export interface SceneActor {
@@ -15,6 +21,11 @@ export interface SceneActor {
 		width: number,
 		height: number,
 	) => void;
+	dispose: () => void;
+}
+
+export interface BakedLayers {
+	resources: Record<string, TextureSource>;
 	dispose: () => void;
 }
 
@@ -34,6 +45,13 @@ export interface SceneDefinition {
 		time: number,
 	) => void;
 	createActor?: () => SceneActor;
+	bake?: (
+		renderer: WebGLRenderer,
+		sources: Record<string, TextureSource>,
+		geometry: Geometry,
+		width: number,
+		height: number,
+	) => BakedLayers;
 }
 
 const loaders: Record<

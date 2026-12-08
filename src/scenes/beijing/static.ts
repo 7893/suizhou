@@ -35,11 +35,45 @@ function dustSnow(
 
 export function drawStaticBeijing(
 	ctx: CanvasRenderingContext2D,
-	{ layers, width, height }: Painting,
+	{ layers, width, height, portrait }: Painting,
 ) {
 	for (const name of beijingLayers) {
 		ctx.drawImage(layers[name], 0, 0);
 		if (name === "city") dustSnow(ctx, width, height, snowProfile.middle, 13);
 	}
 	dustSnow(ctx, width, height, snowProfile.near, 83);
+
+	// Match WebGL2's warm winter sun-break and antique Xuan scroll patina on Canvas2D fallback.
+	ctx.save();
+	const tx = width * (portrait ? 0.7 : 0.78);
+	const ty = height * (portrait ? 0.36 : 0.4);
+	const sun = ctx.createRadialGradient(
+		tx,
+		ty,
+		0,
+		tx,
+		ty,
+		Math.max(width, height) * 0.42,
+	);
+	sun.addColorStop(0, "rgba(255,248,232,0.16)");
+	sun.addColorStop(0.55, "rgba(254,249,238,0.06)");
+	sun.addColorStop(1, "rgba(254,249,238,0)");
+	ctx.globalCompositeOperation = "soft-light";
+	ctx.fillStyle = sun;
+	ctx.fillRect(0, 0, width, height);
+
+	const edge = ctx.createRadialGradient(
+		width * 0.5,
+		height * 0.5,
+		Math.min(width, height) * 0.34,
+		width * 0.5,
+		height * 0.5,
+		Math.hypot(width, height) * 0.58,
+	);
+	edge.addColorStop(0, "rgba(244,240,232,0)");
+	edge.addColorStop(1, "rgba(182,174,160,0.12)");
+	ctx.globalCompositeOperation = "multiply";
+	ctx.fillStyle = edge;
+	ctx.fillRect(0, 0, width, height);
+	ctx.restore();
 }

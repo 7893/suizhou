@@ -44,7 +44,7 @@ export async function createRenderer(canvas: HTMLCanvasElement) {
 	const manualEnvironment = new Set<SceneName>();
 	const geometry = createGeometry();
 	const actor = createBoat();
-	const resources = createResources(geometry, actor.texture.source);
+	const resources = createResources(renderer, geometry, actor.texture.source);
 	const targets = createTargets();
 	const compositor = createCompositor(targets.textures, geometry);
 	let scene: Scene;
@@ -106,9 +106,11 @@ export async function createRenderer(canvas: HTMLCanvasElement) {
 			wind: ArrayLike<number> = [0, 0, time, 0.65],
 		) {
 			Ticker.system.update(performance.now());
+			const usesBoat = (name: SceneName) =>
+				name !== "room" && name !== "beijing";
 			if (
-				journey.from !== "room" ||
-				(journey.transitioning && journey.to !== "room")
+				usesBoat(journey.from) ||
+				(journey.transitioning && usesBoat(journey.to))
 			)
 				actor.draw(renderer, time);
 			const composite = journey.transitioning || journey.from === "ink";

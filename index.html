@@ -40,9 +40,9 @@
             <feDisplacementMap in="SourceGraphic" in2="fibers" scale="0.6" xChannelSelector="R" yChannelSelector="G" />
           </filter>
           <filter id="stone-seal-carve" x="-12%" y="-12%" width="124%" height="124%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.24" numOctaves="3" seed="3014" result="stone" />
-            <feDisplacementMap in="SourceGraphic" in2="stone" scale="1.25" xChannelSelector="R" yChannelSelector="G" result="carved" />
-            <feColorMatrix in="stone" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.26 0.78" result="paste" />
+            <feTurbulence type="fractalNoise" baseFrequency="0.26" numOctaves="3" seed="3014" result="stone" />
+            <feDisplacementMap in="SourceGraphic" in2="stone" scale="0.62" xChannelSelector="R" yChannelSelector="G" result="carved" />
+            <feColorMatrix in="stone" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.22 0.84" result="paste" />
             <feComposite in="carved" in2="paste" operator="in" />
           </filter>
         </defs>

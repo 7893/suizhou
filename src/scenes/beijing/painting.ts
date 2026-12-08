@@ -178,16 +178,16 @@ function paintTempleSoftWashes(ctx: CanvasRenderingContext2D) {
 	ctx.globalCompositeOperation = "source-atop";
 	ctx.globalAlpha = 1;
 
-	// Triple glazed blue-slate eaves ("花青" mineral wash pooling gently beneath snow rims)
-	watercolorWash(ctx, 1020, 392, 48, 12, "42,64,86", 0.26, 1011, 0, 5, 0.22);
-	watercolorWash(ctx, 1020, 422, 64, 13, "42,64,86", 0.27, 1023, 0, 5, 0.22);
-	watercolorWash(ctx, 1020, 446, 76, 14, "40,62,84", 0.28, 1037, 0, 5, 0.22);
+	// Triple glazed blue-slate eaves ("花青" mineral wash pooling beneath snow rims)
+	watercolorWash(ctx, 1020, 392, 46, 11, "32,56,82", 0.33, 1011, 0, 5, 0.2);
+	watercolorWash(ctx, 1020, 422, 62, 12, "32,56,82", 0.34, 1023, 0, 5, 0.2);
+	watercolorWash(ctx, 1020, 446, 74, 13, "30,54,80", 0.35, 1037, 0, 5, 0.2);
 
-	// Warm mineral gold finial ("泥金" crowning the triple eaves)
-	watercolorWash(ctx, 1020, 353, 9, 14, "190,150,70", 0.38, 1049, 0, 5, 0.18);
+	// Crisp warm mineral gold finial ("泥金" crowning the triple eaves without outer yellow halo)
+	watercolorWash(ctx, 1020, 353, 6.5, 12, "198,154,62", 0.48, 1049, 0, 5, 0.14);
 
 	// Weathered cinnabar & subtle aged ochre mottling ("朱磦" + "淡赭") on pavilion columns & palace wall
-	watercolorWash(ctx, 1020, 464, 50, 14, "148,70,56", 0.16, 1061, 0, 4, 0.24);
+	watercolorWash(ctx, 1020, 464, 50, 14, "148,70,56", 0.19, 1061, 0, 4, 0.22);
 	watercolorWash(
 		ctx,
 		1205,
@@ -195,11 +195,11 @@ function paintTempleSoftWashes(ctx: CanvasRenderingContext2D) {
 		86,
 		25,
 		"146,68,54",
-		0.14,
+		0.16,
 		1073,
 		-0.1,
 		4,
-		0.28,
+		0.26,
 	);
 	watercolorWash(
 		ctx,
@@ -208,11 +208,11 @@ function paintTempleSoftWashes(ctx: CanvasRenderingContext2D) {
 		54,
 		17,
 		"134,82,58",
-		0.08,
+		0.09,
 		1087,
 		-0.08,
 		3,
-		0.3,
+		0.28,
 	);
 	watercolorWash(
 		ctx,
@@ -221,27 +221,28 @@ function paintTempleSoftWashes(ctx: CanvasRenderingContext2D) {
 		48,
 		16,
 		"152,66,52",
-		0.075,
+		0.085,
 		1099,
 		-0.12,
 		3,
-		0.3,
+		0.28,
 	);
 
 	// Subtle cool ink-slate coping shadow under the snow-draped red wall ridge
-	watercolorWash(ctx, 1200, 461, 85, 8, "54,62,70", 0.2, 1117, -0.11, 4, 0.2);
+	watercolorWash(ctx, 1200, 461, 85, 7, "48,58,68", 0.24, 1117, -0.11, 4, 0.18);
 
-	// Three-tier white marble circular altar ("汉白玉须弥座" soft cool-grey recessed shadows)
-	watercolorWash(ctx, 1004, 480, 84, 5, "92,110,126", 0.18, 1129, 0, 4, 0.2);
-	watercolorWash(ctx, 996, 492, 90, 5, "92,110,126", 0.18, 1141, 0, 4, 0.2);
-	watercolorWash(ctx, 986, 505, 88, 6, "90,108,124", 0.17, 1153, 0, 4, 0.2);
+	// Three-tier white marble circular altar ("汉白玉须弥座" clear cool-stone recessed shadows)
+	watercolorWash(ctx, 1004, 480, 82, 4.2, "78,94,110", 0.24, 1129, 0, 4, 0.16);
+	watercolorWash(ctx, 996, 492, 88, 4.4, "78,94,110", 0.25, 1141, 0, 4, 0.16);
+	watercolorWash(ctx, 986, 505, 86, 4.8, "76,92,108", 0.23, 1153, 0, 4, 0.16);
 
 	ctx.restore();
 }
 
 /**
- * Paint the botanical GPU-distilled ancient cypress crown on mobile portrait scrolls
- * using exact packed vector contours + tapered calligraphic strokes (zero geometric polygons).
+ * Paint the botanical GPU-distilled ancient cypress crown on portrait & half-screen scrolls
+ * using exact packed vector contours + tapered calligraphic strokes, plus a stepped left
+ * shoulder bough cloned from the same ink washes so y=0 never needs a blurry radial eraser.
  */
 function paintPortraitCrown(ctx: CanvasRenderingContext2D, frame: Frame) {
 	if (!crownWashPaths) {
@@ -256,6 +257,19 @@ function paintPortraitCrown(ctx: CanvasRenderingContext2D, frame: Frame) {
 	ctx.save();
 	ctx.translate(fx, fy);
 	ctx.scale(fw / drawingWidth, fh / drawingHeight);
+
+	// Stepped natural pine-needle left shoulder bridging x=22..182 across y=0 cleanly
+	ctx.save();
+	ctx.translate(212, -26);
+	ctx.scale(-0.56, 0.52);
+	for (const { color, opacity, path } of crownWashPaths) {
+		ctx.fillStyle = color;
+		ctx.globalAlpha = opacity * 0.92;
+		ctx.fill(path, "evenodd");
+	}
+	ctx.restore();
+
+	// Main botanical cypress apex crown (x=151..423, y=-61..33)
 	ctx.save();
 	ctx.translate(ox, oy);
 	for (const { color, opacity, path } of crownWashPaths) {
@@ -270,8 +284,8 @@ function paintPortraitCrown(ctx: CanvasRenderingContext2D, frame: Frame) {
 }
 
 /**
- * Organic watercolor snowdrift undulations & winter-afternoon cool cast shadows across the
- * lower-right snowfield, linking the warm upper-right sun-break with spatial depth.
+ * Whisper-light warm-neutral snowdrift contours across the lower-right snowfield,
+ * keeping open Xuan paper snow clean and luminous ("雪后初晴") without cool-purple mud.
  */
 function paintRightSnowfieldContour(
 	ctx: CanvasRenderingContext2D,
@@ -282,72 +296,70 @@ function paintRightSnowfieldContour(
 	const drifts = portrait
 		? [
 				{
-					x: 0.76,
-					y: 0.565,
-					rx: 0.3,
-					ry: 0.022,
-					a: 0.08,
-					rot: -0.05,
+					x: 0.78,
+					y: 0.545,
+					rx: 0.26,
+					ry: 0.018,
+					a: 0.048,
+					rot: -0.04,
 					s: 2101,
 				},
 				{
-					x: 0.62,
-					y: 0.655,
-					rx: 0.36,
-					ry: 0.028,
-					a: 0.065,
-					rot: 0.04,
+					x: 0.64,
+					y: 0.645,
+					rx: 0.3,
+					ry: 0.022,
+					a: 0.036,
+					rot: 0.03,
 					s: 2113,
 				},
-				{ x: 0.72, y: 0.77, rx: 0.32, ry: 0.032, a: 0.06, rot: -0.04, s: 2129 },
-				{ x: 0.68, y: 0.895, rx: 0.3, ry: 0.028, a: 0.055, rot: 0.03, s: 2141 },
+				{
+					x: 0.74,
+					y: 0.875,
+					rx: 0.28,
+					ry: 0.024,
+					a: 0.034,
+					rot: -0.03,
+					s: 2141,
+				},
 			]
 		: [
-				// Whisper-soft cool shadow cast below palace red wall & marble terrace
+				// Soft cool-ash shadow tucked gently beneath palace red wall & marble terrace
 				{
 					x: 0.86,
-					y: 0.745,
-					rx: 0.23,
-					ry: 0.025,
-					a: 0.09,
-					rot: -0.05,
+					y: 0.742,
+					rx: 0.22,
+					ry: 0.021,
+					a: 0.058,
+					rot: -0.04,
 					s: 2203,
 				},
-				// Gentle winter-afternoon snow-slope undulations sweeping from foreground rocks
+				// Gentle snow-slope undulations near foreground rock toe & lower margin
 				{
-					x: 0.53,
-					y: 0.855,
-					rx: 0.24,
-					ry: 0.034,
-					a: 0.075,
-					rot: 0.06,
+					x: 0.52,
+					y: 0.865,
+					rx: 0.22,
+					ry: 0.028,
+					a: 0.042,
+					rot: 0.05,
 					s: 2219,
 				},
 				{
-					x: 0.71,
-					y: 0.815,
-					rx: 0.26,
-					ry: 0.028,
-					a: 0.06,
-					rot: -0.04,
-					s: 2237,
-				},
-				{
-					x: 0.88,
-					y: 0.885,
-					rx: 0.25,
-					ry: 0.032,
-					a: 0.07,
-					rot: -0.06,
+					x: 0.86,
+					y: 0.89,
+					rx: 0.22,
+					ry: 0.026,
+					a: 0.04,
+					rot: -0.05,
 					s: 2251,
 				},
 				{
-					x: 0.61,
-					y: 0.935,
-					rx: 0.28,
-					ry: 0.028,
-					a: 0.055,
-					rot: 0.03,
+					x: 0.64,
+					y: 0.94,
+					rx: 0.25,
+					ry: 0.024,
+					a: 0.034,
+					rot: 0.02,
 					s: 2269,
 				},
 			];
@@ -359,28 +371,28 @@ function paintRightSnowfieldContour(
 			H * d.y,
 			W * d.rx,
 			H * d.ry,
-			"146,156,164",
+			"170,173,174",
 			d.a,
 			d.s,
 			d.rot,
 			9,
-			0.26,
+			0.24,
 		);
 	}
 
-	// Whisper-soft warm snow-crest highlight catching the winter sun-break
+	// Luminous warm snow-crest clearing catching the winter sun-break
 	watercolorWash(
 		ctx,
-		W * (portrait ? 0.66 : 0.7),
-		H * (portrait ? 0.605 : 0.775),
-		W * (portrait ? 0.3 : 0.24),
-		H * 0.034,
-		"252,249,242",
-		0.14,
+		W * (portrait ? 0.65 : 0.68),
+		H * (portrait ? 0.6 : 0.78),
+		W * (portrait ? 0.34 : 0.28),
+		H * 0.04,
+		"253,250,244",
+		0.2,
 		2293,
-		-0.03,
+		-0.02,
 		8,
-		0.24,
+		0.22,
 	);
 }
 
@@ -439,11 +451,11 @@ function portraitFrames(W: number, H: number): Record<InkLayer, Frame> {
 		cityWidth,
 		cityHeight,
 	];
-	const fgWidth = Math.min(W * cypress.width, H * 0.96);
-	const fgHeight = fgWidth * ratio * 1.06;
+	const fgWidth = Math.min(W * cypress.width, H * 0.92);
+	const fgHeight = fgWidth * ratio * 1.05;
 	const fgFrame: Frame = [
 		-W * cypress.crop,
-		H - fgHeight * 0.96,
+		H - fgHeight * 0.925,
 		fgWidth,
 		fgHeight,
 	];
@@ -578,29 +590,29 @@ function extendPortraitDistantHorizon(
 	// 1. Continue the soft misty Western Hills ridge smoothly toward the left scroll margin
 	watercolorWash(
 		ctx,
-		seamX * 0.62,
-		fy + fh * 0.505,
-		Math.max(seamX * 0.72, fw * 0.12),
-		fh * 0.062,
-		"154,160,164",
-		0.17,
+		seamX * 0.58,
+		fy + fh * 0.525,
+		Math.max(seamX * 0.68, fw * 0.12),
+		fh * 0.056,
+		"158,163,166",
+		0.13,
 		4101,
-		-0.05,
+		-0.06,
 		9,
-		0.26,
+		0.28,
 	);
 	watercolorWash(
 		ctx,
 		seamX * 0.14,
-		fy + fh * 0.535,
-		Math.max(seamX * 0.52, fw * 0.11),
-		fh * 0.054,
-		"162,167,170",
-		0.11,
+		fy + fh * 0.555,
+		Math.max(seamX * 0.48, fw * 0.11),
+		fh * 0.048,
+		"166,170,172",
+		0.085,
 		4117,
-		0.04,
+		0.05,
 		8,
-		0.26,
+		0.28,
 	);
 
 	// 2. Stamp 3 organically stepped, mirrored, progressively smaller & mistier groves
@@ -656,25 +668,6 @@ function extendPortraitDistantHorizon(
 	ctx.globalCompositeOperation = "destination-out";
 	ctx.fillStyle = footMist;
 	ctx.fillRect(0, horizonY - fh * 0.025, seamX * 1.12, fh * 0.06);
-	ctx.restore();
-}
-
-/**
- * Gently round the far-left cypress shoulder where the original 16:9 crop touches y=0
- * to the left of the central botanical crown, removing any flat shelf on half-screen viewports.
- */
-function roundLeftCrownShoulder(ctx: CanvasRenderingContext2D, frame: Frame) {
-	const [fx, fy, fw, fh] = frame;
-	ctx.save();
-	ctx.globalCompositeOperation = "destination-out";
-	ctx.translate(fx + fw * 0.045, fy + fh * 0.005);
-	ctx.scale(fw * 0.115, fh * 0.095);
-	const g = ctx.createRadialGradient(0, 0, 0.18, 0, 0, 1);
-	g.addColorStop(0, "rgba(0,0,0,1)");
-	g.addColorStop(0.55, "rgba(0,0,0,0.82)");
-	g.addColorStop(1, "rgba(0,0,0,0)");
-	ctx.fillStyle = g;
-	ctx.fillRect(-1, -1, 2, 2);
 	ctx.restore();
 }
 
@@ -785,23 +778,21 @@ export function createBeijing(width: number, height: number) {
 	if (frames) {
 		// Distant hills dissolve seamlessly into the tall sky; extend distant Western Hills
 		// and bare winter woods continuously to the left margin before crowning foreground.
-		softenTop(contexts.far, W, frames.far[1], frames.far[3] * 0.28);
+		softenTop(contexts.far, W, frames.far[1], frames.far[3] * 0.24);
 		extendPortraitDistantHorizon(contexts.far, frames.far, W, H);
 		clearPortraitFloatingTrees(contexts.foreground, frames.foreground);
 		softenTop(
 			contexts.foreground,
 			W,
-			frames.foreground[1] - 2,
-			frames.foreground[3] * 0.042,
+			frames.foreground[1] - 1,
+			frames.foreground[3] * 0.018,
 		);
-		roundLeftCrownShoulder(contexts.foreground, frames.foreground);
 		paintPortraitCrown(contexts.foreground, frames.foreground);
 	} else if (landscapeFrame[1] > 2) {
 		// Half-screen desktop / square / 4:3 viewports where the 16:9 scroll sits below y=0:
-		// seamlessly crown the ancient cypress and dissolve far's top seam so nothing is ever cut flat.
-		softenTop(contexts.far, W, landscapeFrame[1] - 2, artHeight * 0.26);
-		softenTop(contexts.foreground, W, landscapeFrame[1] - 2, artHeight * 0.042);
-		roundLeftCrownShoulder(contexts.foreground, landscapeFrame);
+		// seamlessly crown the ancient cypress and dissolve far's top seam without any eraser hole.
+		softenTop(contexts.far, W, landscapeFrame[1] - 2, artHeight * 0.24);
+		softenTop(contexts.foreground, W, landscapeFrame[1] - 1, artHeight * 0.018);
 		paintPortraitCrown(contexts.foreground, landscapeFrame);
 	} else {
 		// Dissolve faint upper-sky contour blotches on u_far while preserving the Western Hills ridges.

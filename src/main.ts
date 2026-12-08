@@ -107,8 +107,10 @@ const preparation = createPreparation(async (name) => {
 		console.warn("Deferring scene preparation.", error);
 	}
 });
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const animation = createAnimation({
-	active: () => !lost && !document.hidden && !!renderer,
+	active: () =>
+		!lost && !document.hidden && !!renderer && !reducedMotion.matches,
 	advance: (dt: number) => {
 		time += dt;
 		journey.advance(dt);
@@ -273,6 +275,10 @@ function sync() {
 	else preparation.start(pendingScenes());
 }
 document.addEventListener("visibilitychange", sync);
+reducedMotion.addEventListener("change", () => {
+	draw();
+	sync();
+});
 window.addEventListener("pagehide", (event) => {
 	clearTimeout(resizeTimer);
 	animation.stop();

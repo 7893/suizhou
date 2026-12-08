@@ -13,7 +13,11 @@
 	.seal {
 		width: 21px;
 		font-size: 12px;
-		margin-top: 98px;
+		margin-top: 68px;
+		margin-right: -22px;
+	}
+	body[data-view="beijing"] .seal {
+		margin-top: 68px;
 		margin-right: -22px;
 	}
 	.colophon {
@@ -37,8 +41,22 @@
 	.inscription p {
 		font-size: 11px;
 	}
-	.seal {
-		margin-top: 75px;
+	.seal,
+	body[data-view="beijing"] .seal {
+		margin-top: 64px;
+	}
+}
+@media (min-aspect-ratio: 19 / 10) and (min-width: 900px) {
+	body[data-view="beijing"] .inscription {
+		top: 7.5%;
+		right: 6.5%;
+		gap: 16px;
+	}
+	body[data-view="beijing"] h1 {
+		font-size: clamp(25px, 2.3vw, 39px);
+	}
+	body[data-view="beijing"] .seal {
+		margin-top: 70px;
 	}
 }
 @media (prefers-reduced-motion: reduce) {

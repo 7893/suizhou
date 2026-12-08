@@ -33,9 +33,14 @@ function shared(): Record<string, UniformData> {
 	};
 }
 
-export function createResources(geometry: Geometry, boat: TextureSource) {
+export function createResources(
+	renderer: WebGLRenderer,
+	geometry: Geometry,
+	boat: TextureSource,
+) {
 	const passes = new Map<SceneName, Pass>();
 	const textures = new Map<SceneName, Record<string, CanvasSource>>();
+	const baked = new Map<SceneName, { keys: string[]; dispose: () => void }>();
 	const actors = new Map<SceneName, SceneActor>();
 	let painting: Scene;
 
@@ -48,6 +53,15 @@ export function createResources(geometry: Geometry, boat: TextureSource) {
 			}
 		});
 		textures.clear();
+		baked.forEach((entry, name) => {
+			const pass = passes.get(name);
+			if (pass) {
+				for (const key of entry.keys)
+					pass.shader.resources[key] = Texture.EMPTY.source;
+			}
+			entry.dispose();
+		});
+		baked.clear();
 	}
 
 	function upload(next: Scene) {
@@ -56,7 +70,7 @@ export function createResources(geometry: Geometry, boat: TextureSource) {
 	}
 
 	function prepare(name: SceneName) {
-		if (textures.has(name)) return passes.get(name)!;
+		if (textures.has(name) || baked.has(name)) return passes.get(name)!;
 		const definition = getDefinition(name);
 		const sources: Record<string, TextureSource> = { u_boatLayer: boat };
 		let sceneActor = actors.get(name);
@@ -75,6 +89,23 @@ export function createResources(geometry: Geometry, boat: TextureSource) {
 				sources[uniformKey] = source;
 				owned[uniformKey] = source;
 			}
+			let bakedEntry: { keys: string[]; dispose: () => void } | undefined;
+			if (definition.bake) {
+				const result = definition.bake(
+					renderer,
+					sources,
+					geometry,
+					painting.width,
+					painting.height,
+				);
+				Object.assign(sources, result.resources);
+				bakedEntry = {
+					keys: Object.keys(result.resources),
+					dispose: result.dispose,
+				};
+				// Raw CanvasSources are only needed for the one-time bake; free their GPU memory now.
+				for (const source of Object.values(owned)) source.destroy();
+			}
 			let pass = passes.get(name);
 			if (!pass) {
 				pass = createPass(
@@ -90,7 +121,8 @@ export function createResources(geometry: Geometry, boat: TextureSource) {
 			} else {
 				Object.assign(pass.shader.resources, sources);
 			}
-			textures.set(name, owned);
+			if (bakedEntry) baked.set(name, bakedEntry);
+			else textures.set(name, owned);
 			return pass;
 		} catch (error) {
 			Object.values(owned).forEach((source) => source.destroy());
@@ -100,12 +132,12 @@ export function createResources(geometry: Geometry, boat: TextureSource) {
 
 	function drawActor(
 		name: SceneName,
-		renderer: WebGLRenderer,
+		activeRenderer: WebGLRenderer,
 		time: number,
 		width: number,
 		height: number,
 	) {
-		actors.get(name)?.draw(renderer, time, width, height);
+		actors.get(name)?.draw(activeRenderer, time, width, height);
 	}
 
 	return {
@@ -120,7 +152,7 @@ export function createResources(geometry: Geometry, boat: TextureSource) {
 			actors.clear();
 		},
 		get preparedScenes() {
-			return [...textures.keys()];
+			return [...new Set([...textures.keys(), ...baked.keys()])];
 		},
 	};
 }

@@ -108,14 +108,23 @@ body[data-view="beijing"] .inscription p {
 	color: #4f544d;
 }
 body[data-view="beijing"] .seal {
+	margin-top: 76px;
+	margin-right: -28px;
 	opacity: 0.9;
 	background: #964234;
 	border-color: #9e4536;
 	outline-color: #96423488;
-	box-shadow: 0 0 1.5px rgba(150, 66, 52, 0.3);
-	filter: url(#stone-seal-carve) contrast(1.04);
+	box-shadow: 0 0 1.5px rgba(150, 66, 52, 0.25);
+	filter: url(#stone-seal-carve) contrast(1.03);
+}
+body[data-view="beijing"] .colophon {
+	justify-content: flex-end;
 }
 body[data-view="beijing"] .work-mark {
+	font-size: 11px;
+	letter-spacing: 0.24em;
+	color: #5b6258;
+	opacity: 0.72;
 	mix-blend-mode: multiply;
 }
 .colophon {
