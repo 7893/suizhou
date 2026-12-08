@@ -78,8 +78,14 @@ export function createResources(
 			sceneActor = definition.createActor();
 			actors.set(name, sceneActor);
 		}
-		if (sceneActor)
+		if (sceneActor) {
 			sources[sceneActor.resourceName] = sceneActor.texture.source;
+			if (sceneActor.extraTextures) {
+				for (const [k, tex] of Object.entries(sceneActor.extraTextures)) {
+					sources[k] = tex.source;
+				}
+			}
+		}
 
 		const owned: Record<string, CanvasSource> = {};
 		try {

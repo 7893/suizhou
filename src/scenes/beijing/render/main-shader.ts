@@ -13,7 +13,7 @@ precision highp float;
 in vec2 v_uv;
 out vec4 outColor;
 
-uniform sampler2D u_paper,u_far,u_city,u_foreground;
+uniform sampler2D u_paper,u_far,u_city,u_foreground,u_snowLayer,u_magpieLayer;
 uniform vec2 u_size;
 uniform float u_time;
 uniform vec3 u_environment;
@@ -37,30 +37,131 @@ vec3 glazeOver(vec3 base, vec4 paint, float paperH, float glazeStrength) {
   if(a<=0.001) return base;
   float lum=dot(paint.rgb,vec3(.299,.587,.114));
   float isSnow=smoothstep(.74,.90,lum);
-  // Normalize ink/mineral pigment against warm Xuan paper reference so light reflects through ink.
   vec3 transmittance=clamp(paint.rgb/vec3(.935,.928,.908),vec3(.04),vec3(1.04));
-  // Subtle paper-valley optical path lengthening: pigment settles richer in paper valleys.
   float valleyDepth=1.0+(.48-paperH)*.22*(1.0-isSnow);
   vec3 glazed=base*pow(transmittance,vec3(a*valleyDepth));
-  // Blend subtractive optical glaze with standard cover; opaque snow stays crisp and bright.
   vec3 linear=mix(base,paint.rgb,a);
   return mix(linear,glazed,glazeStrength*(1.0-isSnow));
 }
 
-vec3 paintWinterBirds(vec3 color, vec2 p, float hillHeight) {
-  float passage=mod(u_time+7.0,44.0);
-  if(passage>26.0 || p.y<hillHeight-.24 || p.y>hillHeight+.05) return color;
+// Calligraphic tapered brush stroke along a 3-point curve ("按笔顿挫 -> 行笔转折 -> 提锋收尖").
+// Returns vec2(strokeMask, tipFade) so ink naturally lightens toward the brush tip ("墨分浓淡/微飞白").
+vec2 brushWing(vec2 q, vec2 p0, vec2 p1, vec2 p2, float w0, float w1, float w2, float bleed) {
+  vec2 a=p0;
+  float wa=w0;
+  float bestMask=0.0;
+  float bestFade=1.0;
+  for(int s=1;s<=3;s++){
+    float t=float(s)/3.0;
+    float it=1.0-t;
+    vec2 b=it*it*p0 + 2.0*it*t*p1 + t*t*p2;
+    float wb=mix(mix(w0,w1,min(1.0,t*1.8)), w2, smoothstep(.35,1.0,t));
+    vec2 ab=b-a;
+    float h=clamp(dot(q-a,ab)/max(1e-5,dot(ab,ab)), 0.0, 1.0);
+    float d=length(q-a-ab*h);
+    float w=mix(wa,wb,h);
+    float segT=(float(s-1)+h)/3.0;
+    float mask=1.0-smoothstep(w*.32, w+bleed, d);
+    // Natural brush ink tapering: rich wet press near root, lighter wispy dry-brush at tip
+    float fade=mix(1.0, .58, pow(segT, 1.35));
+    if(mask>bestMask){
+      bestMask=mask;
+      bestFade=fade;
+    }
+    a=b;
+    wa=wb;
+  }
+  return vec2(bestMask, bestFade);
+}
+
+// Traditional Chinese landscape "远禽点景" ("远鸟无形，豆粒画鸟"):
+// Built from genuine calligraphic strokes (center 点厾 + asymmetric 撇/捺), never anatomical silhouettes.
+float calligraphicInkBird(vec2 q, float flap, float farness, float seed, float paperH) {
+  // Subtle organic rotation into the gentle ascending wind-line
+  float rot=-.10 - farness*.05 + flap*.05;
+  float cs=cos(rot), sn=sin(rot);
+  q=vec2(q.x*cs-q.y*sn, q.x*sn+q.y*cs);
+
+  // Subtle Xuan paper fiber edge modulation so brush strokes sit IN the paper grain
+  float fiber=(noise(q*5.2 + vec2(seed*13.7, paperH*4.0)) - .5) * .045;
+  float bleed=.055 + farness*.045 + (1.0-paperH)*.025;
+
+  // 1. Center calligraphic "点厾" (oblique ink press where brush meets Xuan paper)
+  vec2 dA=vec2(-.22, .035), dB=vec2(.19, -.035);
+  vec2 dAB=dB-dA;
+  float dh=clamp(dot(q-dA,dAB)/dot(dAB,dAB), 0.0, 1.0);
+  float dDist=length(q-dA-dAB*dh) + fiber;
+  float dRad=mix(.115, .075, farness) * mix(.75, 1.0, sin(dh*3.14159));
+  float dotInk=(1.0-smoothstep(dRad*.28, dRad+bleed, dDist)) * mix(.96, .78, farness);
+
+  // 2. Near/left wing ("撇": crisp press at root, slight shoulder bend, sleek calligraphic point)
+  // Smoothly flattens toward a poetic "一字点" brush dash for distant birds (farness -> 1).
+  float flatK=1.0 - farness*.52;
+  float lift=flap * flatK;
+  vec2 l0=vec2(.02, 0.0);
+  vec2 l1=vec2(-.44, (-.12 - lift*.36) * flatK);
+  vec2 l2=vec2(-1.02 + farness*.10, (.04 - lift*.62) * flatK);
+  vec2 leftStroke=brushWing(q + vec2(0.0, fiber), l0, l1, l2, .118, .078, .016, bleed);
+
+  // 3. Far/right wing ("捺": foreshortened oblique perspective, subtly shorter & lighter)
+  vec2 r0=vec2(.04, -.01);
+  vec2 r1=vec2(.34, (-.15 - lift*.30) * flatK);
+  vec2 r2=vec2(.76 - farness*.06, (-.03 - lift*.48) * flatK);
+  vec2 rightStroke=brushWing(q + vec2(0.0, fiber), r0, r1, r2, .098, .064, .014, bleed);
+
+  float ink=max(dotInk, max(leftStroke.x*leftStroke.y, rightStroke.x*rightStroke.y*.88));
+  return clamp(ink, 0.0, 1.0);
+}
+
+vec3 paintWinterBirds(vec3 color, vec2 p, float hillHeight, float paperH) {
+  float cycle=46.0;
+  float cycleId=floor((u_time+13.0)/cycle);
+  float passage=mod(u_time+13.0,cycle);
+  if(passage>32.0 || p.y<hillHeight-.38 || p.y>hillHeight-.02) return color;
   float aspect=u_size.x/max(1.0,u_size.y);
-  for(int i=0;i<3;i++){
+  float seed=hash(vec2(cycleId*1.37, 7.13));
+
+  // Song-dynasty "2 + 1 + 1" loose poetic scattering ("聚散疏密，远小近大", never uniform spacing):
+  // 0 & 1: loose front pair conversing in flight; 2: lagging lone companion; 3: faint far ink-dot in haze.
+  for(int i=0;i<4;i++){
     float f=float(i);
-    float x=.18+passage*.032-f*.026;
-    float y=hillHeight-.09+sin(x*5.2+f*.7)*.022+f*.011;
+    float delay=(i==0 ? 0.0 : (i==1 ? 1.15 : (i==2 ? 4.2 : 6.4)));
+    float t=(passage-delay)/24.5;
+    if(t<=0.0 || t>=1.0) continue;
+
+    // Gentle diagonal drift from misty Western Hills across serene open sky, dissolving before calligraphy
+    float x=mix(.27,.73,t) + (i==1 ? -.012 : (i==2 ? .018 : (i==3 ? -.024 : 0.0))) + sin(t*3.2+f*1.9)*.007;
+    float rise=mix(-.085,-.245,pow(t,.88)) + (seed-.5)*.022;
+    float yOff=(i==0 ? 0.0 : (i==1 ? .022 : (i==2 ? -.026 : -.054)));
+    float y=hillHeight + rise + yOff + sin(t*5.4+f*2.1)*.005;
+
+    // True Song-painting scale ("豆粒画鸟"): delicate 6-14px specks that preserve vast imperial emptiness
+    float arcDepth=sin(t*3.14159);
+    float farness=(i==0 ? 0.08 : (i==1 ? 0.24 : (i==2 ? 0.56 : 0.88)));
+    float tierScale=mix(1.05, 0.54, farness);
+    float persp=mix(.62, 1.0, pow(arcDepth,.60)) * tierScale;
+
+    // Unhurried poetic cadence: mostly serene poised glide, with a rare soft single beat (never frantic!)
+    float cadence=mod(u_time*.68 + f*2.17 + seed*6.0, 6.2);
+    float beatWindow=smoothstep(0.0, 0.35, cadence) * (1.0 - smoothstep(1.45, 2.05, cadence));
+    float strokeWave=sin(cadence * 3.4) - .18 * sin(cadence * 6.8);
+    float glideTilt=.16 + .06 * sin(u_time*.55 + f*1.4);
+    float flap=mix(glideTilt, strokeWave * .56, beatWindow);
+    y -= flap * .0010 * persp;
+
     vec2 q=(p-vec2(x,y))*vec2(aspect,1.0);
-    q/=max(.62,min(aspect,1.0))*(.0072-f*.0008);
-    float flap=sin(u_time*4.8+f*1.9)*.48;
-    float wingY=-abs(q.x)*flap+.20*q.x*q.x;
-    float stroke=(1.0-smoothstep(.10,.26,abs(q.y-wingY)))*(1.0-smoothstep(.65,1.05,abs(q.x)));
-    color=mix(color,vec3(.24,.26,.27),stroke*(.42-f*.07));
+    float baseScale=max(.68,min(aspect,1.0))*.0096*persp;
+    q/=baseScale;
+    if(abs(q.x)>1.28 || abs(q.y)>1.05) continue;
+
+    float ink=calligraphicInkBird(q, flap, farness, seed + f*.31, paperH);
+    if(ink<=0.002) continue;
+
+    // "墨分五色": closer lead pair in warm-cool pine-soot ink, far birds softly dissolved into winter haze
+    float mistFade=smoothstep(0.0,.20,t)*(1.0-smoothstep(.70,1.0,t));
+    float density=mix(.54, .22, farness) * mistFade * (.80 + .38*(1.0-paperH));
+    vec3 crowInk=mix(vec3(.20,.22,.25), vec3(.40,.43,.45), farness*.75 + (1.0-arcDepth)*.25);
+    color=mix(color, crowInk, ink*density);
   }
   return color;
 }
@@ -85,9 +186,6 @@ void main() {
   float aspect = u_size.x / u_size.y;
 
   vec2 wind=.78*windPulse(u_time,.91,-.85)+.22*windPulse(u_time,.37,1.20);
-  vec2 snowField=vec2(p.x*aspect,p.y);
-  float inscription=smoothstep(.46,.77,p.x)*(1.0-smoothstep(.22,.48,p.y));
-  float snowVisibility=(1.0-.72*inscription)*(1.0-.65*smoothstep(.73,1.0,p.y));
   float scrollHeight = max(${landscapeHeight.min}*aspect,min(1.0,${landscapeHeight.max}*aspect));
   float hillTop = 1.0-scrollHeight;
   float hillSpan = scrollHeight;
@@ -107,14 +205,13 @@ void main() {
   vec3 color=glazeOver(paper,farPaint,paperH,.82);
   float distant=winterBand(p,hillHeight,.31,u_time*${winterMist.distance.glide},1.03,farWeight);
   color=mix(color,paper,distant*${winterMist.distance.opacity});
-  color=paintWinterBirds(color,p,hillHeight);
+  color=paintWinterBirds(color,p,hillHeight,paperH);
 
   // Middle ground: pre-baked crisp Temple of Heaven & weathered cinnabar wall.
   vec4 cityPaint=texture(u_city,v_uv);
   color=glazeOver(color,cityPaint,paperH,.78);
   float templeFoot=courtTop+courtSpan*${templeAnchor.foot};
   float courtHeight=courtTop+courtSpan*${winterMist.courtyard.height};
-  // Keep courtyard mist hugging the base below the three-tier marble altar so balustrade tiers stay clear.
   float belowAltar=smoothstep(templeFoot+.010,templeFoot+.032,p.y);
   float nearWeight=smoothstep(.36,.63,p.x)*(1.0-smoothstep(.85,1.07,p.x));
   float travel=u_time*${winterMist.courtyard.glide}-.035*wind.y;
@@ -128,7 +225,10 @@ void main() {
   // Slowly drifting high-altitude cloud shadow & sun-break field ("雪后初晴"云影游移).
   float cloudDrift=fbm(vec2(p.x*1.6-u_time*.022,p.y*2.4+u_time*.006));
   float sunLight=smoothstep(.36,.72,cloudDrift);
-  color=mix(color,snowInk,middleSnow(snowField,wind)*snowVisibility*(.85+.25*sunLight));
+
+  // 2.5D stateful particle snow sampled in exact depth layers (R=mid, G=near/shed, B=settled melt).
+  vec4 snowSample=texture(u_snowLayer,v_uv);
+  color=mix(color,snowInk,clamp(snowSample.r*(.86+.26*sunLight),0.0,.64));
 
   float tx=aspect<0.85?.70:.79;
   float ty=aspect<0.85?.37:.41;
@@ -145,13 +245,23 @@ void main() {
   vec4 fgPaint=sampleLayer(u_foreground,v_uv+vec2(sway,0.0));
   color=glazeOver(color,fgPaint,paperH,.68);
 
-  // Wind-swept snow spindrift stream during gusts + two foreground flocculent snow depths.
-  float spindrift=fbm(vec2(p.x*4.8-u_time*.09-wind.y*.22,p.y*12.0+u_time*.03));
-  float driftBand=smoothstep(.54,.84,spindrift)*smoothstep(.16,.52,p.y)*(1.0-smoothstep(.65,.92,p.y));
-  color=mix(color,snowInk,driftBand*wind.x*.055*snowVisibility);
-  float flakeGlow=.86+.26*sunStrength;
-  color=mix(color,snowInk,nearSnow(snowField,wind)*snowVisibility*flakeGlow);
-  color=mix(color,snowInk,closeSnow(snowField,wind)*snowVisibility*flakeGlow);
+  // Articulated GPU-fitted Beijing Azure-winged Magpies foraging on the recessed snow slope (A1-甲),
+  // glazed softly into Xuan paper grain right behind falling foreground snow.
+  vec4 magSample=texture(u_magpieLayer,v_uv);
+  if(magSample.a>0.002){
+    vec3 magRgb=clamp(magSample.rgb/magSample.a,0.0,1.0);
+    color=glazeOver(color,vec4(magRgb,magSample.a),paperH,.42);
+  }
+
+  // Near fine snow, cypress-bough snow cascades, and surface-settled melting snow grains.
+  float flakeGlow=.90+.26*sunStrength;
+  color=mix(color,snowInk,clamp(snowSample.g*flakeGlow,0.0,.84));
+  color=mix(color,vec3(.992,.992,.986),clamp(snowSample.b*(.92+.24*sunStrength),0.0,.82));
+
+  // Whisper-light low spindrift skimming across left snow ledges & snowfield during gusts.
+  float spindrift=fbm(vec2(p.x*5.5-u_time*.11-wind.y*.20,p.y*16.0+u_time*.02));
+  float groundSkim=smoothstep(.68,.84,p.y)*(1.0-smoothstep(.90,1.0,p.y))*smoothstep(.58,.88,spindrift);
+  color=mix(color,snowInk,groundSkim*wind.x*.038);
 
   // Unified physical Xuan paper finish & museum scroll edge patina.
   color=applyXuanPatina(color,p,paperH);

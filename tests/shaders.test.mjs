@@ -16,8 +16,17 @@ test("Beijing snow has no water hit target or touch-driven shader effect", () =>
 	assert.doesNotMatch(beijingFragment, /u_touch|ripples?|reflections?/i);
 	assert.doesNotMatch(
 		beijingFragment,
-		/xuanPaperHeight|sampleFarSmooth|sampleInkPhysical/,
+		/xuanPaperHeight|sampleFarSmooth|sampleInkPhysical|closeSnow/,
 	);
+	const mainBody = beijingFragment.slice(
+		beijingFragment.indexOf("void main()"),
+	);
+	const midSnowIdx = mainBody.indexOf("snowSample.r");
+	const fgIdx = mainBody.indexOf("sampleLayer(u_foreground");
+	const nearSnowIdx = mainBody.indexOf("snowSample.g");
+	const settledSnowIdx = mainBody.indexOf("snowSample.b");
+	assert(midSnowIdx > 0 && fgIdx > midSnowIdx);
+	assert(nearSnowIdx > fgIdx && settledSnowIdx > nearSnowIdx);
 });
 
 test("ink shader composites boat and its reflection behind foreground shore and foliage", () => {

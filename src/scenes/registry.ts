@@ -15,6 +15,7 @@ import type { Painting, SceneName } from "./types.ts";
 export interface SceneActor {
 	resourceName: string;
 	texture: Texture;
+	extraTextures?: Record<string, Texture>;
 	draw: (
 		renderer: WebGLRenderer,
 		time: number,

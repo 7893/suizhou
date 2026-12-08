@@ -49,3 +49,65 @@ export function portraitFrames(W: number, H: number) {
 		foreground: fgFrame,
 	};
 }
+
+export interface NormalizedFrames {
+	fx: number;
+	fy: number;
+	fw: number;
+	fh: number;
+	cx: number;
+	cy: number;
+	cw: number;
+	ch: number;
+	horizonY: number;
+	portrait: boolean;
+}
+
+export function computeNormalizedFrames(
+	width: number,
+	height: number,
+): NormalizedFrames {
+	const aspect = width / Math.max(1, height);
+	const portrait = aspect < 0.85;
+	if (!portrait) {
+		const artH = Math.max(
+			landscapeHeight.min * aspect,
+			Math.min(1, landscapeHeight.max * aspect),
+		);
+		const top = 1 - artH;
+		return {
+			fx: 0,
+			fy: top,
+			fw: 1,
+			fh: artH,
+			cx: 0,
+			cy: top,
+			cw: 1,
+			ch: artH,
+			horizonY: top + artH * 0.705,
+			portrait: false,
+		};
+	}
+	const ratio = drawingHeight / drawingWidth;
+	const cw = Math.min(portraitScroll.temple.width, 1.08 / aspect);
+	const ch = cw * aspect * ratio;
+	const cx = portraitScroll.temple.x - cw * templeAnchor.x;
+	const cy = portraitScroll.temple.y - ch * templeAnchor.y;
+
+	const fw = Math.min(portraitScroll.cypress.width, 0.92 / aspect);
+	const fh = fw * aspect * ratio * 1.05;
+	const fx = -portraitScroll.cypress.crop;
+	const fy = 1 - fh * 0.925;
+	return {
+		fx,
+		fy,
+		fw,
+		fh,
+		cx,
+		cy,
+		cw,
+		ch,
+		horizonY: cy + ch * 0.705,
+		portrait: true,
+	};
+}
