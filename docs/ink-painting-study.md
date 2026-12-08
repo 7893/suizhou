@@ -71,7 +71,7 @@
 
 ## 三、对照名家标尺：当前《天坛雪霁》诊断与改造方向
 
-审视当前版本（[painting.ts](file:///home/ubuntu/suizhou/src/scenes/beijing/painting.ts) 与 [shaders/main.ts](file:///home/ubuntu/suizhou/src/scenes/beijing/shaders/main.ts)）：
+审视当前版本（[painting.ts](file:///home/ubuntu/suizhou/src/scenes/beijing/painting.ts) 与 [render/main-shader.ts](file:///home/ubuntu/suizhou/src/scenes/beijing/render/main-shader.ts)）：
 
 ### 已经做对、必须守住的部分
 

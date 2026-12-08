@@ -1,7 +1,7 @@
 import type { Geometry, TextureSource, WebGLRenderer } from "pixi.js";
 import { RenderTexture, Texture } from "pixi.js";
-import { createPass } from "../../rendering/pass.ts";
-import { noise } from "../../rendering/shaders/common.ts";
+import { createPass } from "../../../rendering/pass.ts";
+import { noise } from "../../../rendering/shaders/common.ts";
 
 // Shared Xuan paper heightfield evaluated once per resize during offscreen GPU bake.
 const xuanHeight = `

@@ -26,14 +26,6 @@ main {
 	min-height: 320px;
 	isolation: isolate;
 }
-@keyframes scroll-unfurl {
-	from {
-		opacity: 0;
-	}
-	to {
-		opacity: 1;
-	}
-}
 #landscape {
 	position: absolute;
 	inset: 0;
@@ -41,11 +33,15 @@ main {
 	height: 100%;
 	display: block;
 	touch-action: none;
-	animation: scroll-unfurl 0.8s ease-out;
+	opacity: 0;
+	transition: opacity 0.3s ease-out;
+}
+#landscape[data-ready="true"] {
+	opacity: 1;
 }
 @media (prefers-reduced-motion: reduce) {
 	#landscape {
-		animation: none;
+		transition: none;
 	}
 }
 .inscription {
@@ -117,14 +113,7 @@ body[data-view="beijing"] .seal {
 	box-shadow: 0 0 1.5px rgba(150, 66, 52, 0.25);
 	filter: url(#stone-seal-carve) contrast(1.03);
 }
-body[data-view="beijing"] .colophon {
-	justify-content: flex-end;
-}
 body[data-view="beijing"] .work-mark {
-	font-size: 11px;
-	letter-spacing: 0.24em;
-	color: #5b6258;
-	opacity: 0.72;
 	mix-blend-mode: multiply;
 }
 .colophon {

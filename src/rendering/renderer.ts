@@ -18,6 +18,9 @@ export async function createRenderer(canvas: HTMLCanvasElement) {
 		powerPreference: "low-power",
 	});
 	if (!gl) return null;
+	// Initialize the opaque WebGL2 buffer to Xuan paper tone immediately so no black frame ever flashes.
+	gl.clearColor(231 / 255, 231 / 255, 228 / 255, 1);
+	gl.clear(gl.COLOR_BUFFER_BIT);
 	// Pixi maintenance shares the application clock, including hidden-tab pauses.
 	Ticker.system.autoStart = false;
 	Ticker.system.stop();
@@ -31,6 +34,7 @@ export async function createRenderer(canvas: HTMLCanvasElement) {
 			resolution: 1,
 			autoDensity: false,
 			antialias: false,
+			backgroundColor: 0xe7e7e4,
 			backgroundAlpha: 1,
 			clearBeforeRender: true,
 			manageImports: false,

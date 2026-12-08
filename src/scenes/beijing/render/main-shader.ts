@@ -6,7 +6,7 @@ import {
 	templeAnchor,
 	winterMist,
 } from "../composition.ts";
-import { snow } from "./snow.ts";
+import { snow } from "./snow-shader.ts";
 
 export const fragment = `#version 300 es
 precision highp float;

@@ -1,8 +1,8 @@
 import type { SceneDefinition } from "../registry.ts";
-import { bakeBeijingLayers } from "./bake.ts";
 import { createBeijing } from "./painting.ts";
-import { fragment } from "./shaders/main.ts";
-import { drawStaticBeijing } from "./static.ts";
+import { bakeBeijingLayers } from "./render/bake.ts";
+import { fragment } from "./render/main-shader.ts";
+import { drawStaticBeijing } from "./render/static.ts";
 
 let reducedMotion: MediaQueryList | undefined;
 

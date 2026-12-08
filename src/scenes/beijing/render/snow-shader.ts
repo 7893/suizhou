@@ -1,4 +1,4 @@
-import { snowPigment, snowProfile } from "../snow-profile.ts";
+import { snowPigment, snowProfile } from "./snow-profile.ts";
 
 function args(layer: (typeof snowProfile)[keyof typeof snowProfile]) {
 	const { grid, density, radius, opacity, fall, drift, surge, stretch } = layer;

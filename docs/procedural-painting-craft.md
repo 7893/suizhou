@@ -33,7 +33,7 @@ Curtis 的奠基论文拆解了水墨/水彩区别于数码平涂的四个核心
 
 ### 4. 多毫毛笔模型与“渴笔飞白”程序化算法（Strassmann / Lingdong Huang `{Shan, Shui}*`）
 
-- **核心痛点**：当前 [pressure-strokes.ts](file:///home/ubuntu/suizhou/src/scenes/beijing/pressure-strokes.ts) 将每笔渲染为单条实心饱满多边形，所有笔触都像饱蘸水的“湿笔”，缺少古柏苍皮与寒岩应有的**干笔皴擦与飞白（Feibai）**。
+- **核心痛点**：早期 [brush.ts](file:///home/ubuntu/suizhou/src/scenes/beijing/craft/brush.ts) 将每笔渲染为单条实心饱满多边形，所有笔触都像饱蘸水的“湿笔”，缺少古柏苍皮与寒岩应有的**干笔皴擦与飞白（Feibai）**。
 - **程序化飞白与皴法工艺**：
   1. **沿法向分叉微毫（Bristle Splitting）**：在枯笔模式下将单条骨架分裂为 3–5 根平行错落的微丝路径，按压力、行笔速度和含墨衰减动态开关；
   2. **纸齿阈值镂空（Paper-Tooth Skipping）**：笔墨越干、越靠近笔锋边缘，受宣纸高度场凸起纤维阻断越强，在深墨笔痕中自然露出丝丝宣纸底白；
@@ -62,7 +62,7 @@ Curtis 的奠基论文拆解了水墨/水彩区别于数码平涂的四个核心
 
 ### 第一阶段：纸墨物理底座升级（立竿见影去除“数码平涂感”，零构图风险）
 
-- **统一宣纸高度场（Heightfield Xuan）**：在 [shaders/main.ts](file:///home/ubuntu/suizhou/src/scenes/beijing/shaders/main.ts) 与 [paper.ts](file:///home/ubuntu/suizhou/src/scenes/ink/paper.ts) 建立真实青檀纤维 + 竹帘纹 + 细微纸尘高度场，让所有墨层与纸底共享同一张“纸”。
+- **统一宣纸高度场（Heightfield Xuan）**：在 [render/bake.ts](file:///home/ubuntu/suizhou/src/scenes/beijing/render/bake.ts)、[render/main-shader.ts](file:///home/ubuntu/suizhou/src/scenes/beijing/render/main-shader.ts) 与 [paper.ts](file:///home/ubuntu/suizhou/src/scenes/ink/paper.ts) 建立真实青檀纤维 + 竹帘纹 + 细微纸尘高度场，让所有墨层与纸底共享同一张“纸”。
 - **光学减色罩染（Beer-Lambert Glazing）+ 纸谷宿墨沉淀**：升级片元着色器中的层叠混合，让淡墨透纸底、重墨“黑里透亮”，花青/朱磦/泥金呈矿物旧色古韵。
 - **柔和毛细墨边（Capillary Ink Edge）+ 远山纤维破墨渗化**：用多向环形梯度给淡中墨层加极克制的纸面渗化与柔和墨边（**严禁黑线勾边**），让远山呈湿润烟岚。
 
@@ -74,7 +74,7 @@ Curtis 的奠基论文拆解了水墨/水彩区别于数码平涂的四个核心
 
 ### 第三阶段：多毫“渴笔飞白”笔刷内核（赋予前景古柏与山石真正“骨力”）
 
-- 升级 [pressure-strokes.ts](file:///home/ubuntu/suizhou/src/scenes/beijing/pressure-strokes.ts)，新增可控的**渴笔飞白（Split-Bristle Dry Brush）**与**宿墨提按顿挫**模式。
+- 升级 [craft/brush.ts](file:///home/ubuntu/suizhou/src/scenes/beijing/craft/brush.ts)，新增可控的**渴笔飞白（Split-Bristle Dry Brush）**与**宿墨提按顿挫**模式。
 - 先在古柏老干（鱼鳞皴）和前景雪石裂隙（斧劈皴）做小范围定向试画与局部裁切对比，确保“苍老劲挺、毫不脏乱”。
 
 ### 第四阶段：GPU 感知损失定向精修（点睛提神）
@@ -91,7 +91,7 @@ Curtis 的奠基论文拆解了水墨/水彩区别于数码平涂的四个核心
 截至提交 `a68bde4`，上述四个阶段已全部实现、目检并上线：
 
 - **阶段 1 + 2（`8c7e833`）**：统一宣纸高度场（竹帘纹、青檀长纤维、纸谷凹凸）+ Beer-Lambert 减色光学罩染 + 柔和毛细墨边 + 远山纤维渗化 + Tyler Hobbs 递归水彩烘染（染天留雪、浅绛祈年殿与旧朱磦宫墙、雪原冷暖阴影）+ DOM 题字与石刻朱印入纸；同步重做手机宋元立轴三远构图（原画同源寒林镜像渐远续接至左画边）并修复半屏桌面古柏树冠横切。
-- **阶段 3（`43aab7b`）**：升级 [pressure-strokes.ts](file:///home/ubuntu/suizhou/src/scenes/beijing/pressure-strokes.ts)，引入连续分叉微毫「渴笔飞白」与「狼毫点厾」模式，前景古柏老干与雪石走干笔飞白、祈年殿屋檐保持纯湿笔柔润，同时柔化了深色树干与暗石上的浅色椭圆斑点。
+- **阶段 3（`43aab7b`）**：升级 [craft/brush.ts](file:///home/ubuntu/suizhou/src/scenes/beijing/craft/brush.ts)，引入连续分叉微毫「渴笔飞白」与「狼毫点厾」模式，前景古柏老干与雪石走干笔飞白、祈年殿屋檐保持纯湿笔柔润，同时柔化了深色树干与暗石上的浅色椭圆斑点。
 - **阶段 4（`a68bde4`）**：在 NVIDIA Tesla T4 GPU 上运行 [fit-tiantan-jiaomo.py](file:///home/ubuntu/suizhou/scripts/fit-tiantan-jiaomo.py)（PyTorch CUDA + 预训练 VGG-16 `relu1_2 + relu2_2 + relu3_3` 感知损失 + 白雪边界保护梯度，220 轮收敛），严格在 `x <= 497` 的前景古柏树节、雪檐下方石隙与寒枝主干上筛出 **71 笔松烟焦墨（`#232628`）**点睛。
 - **累计优化规模**：围绕《天坛雪霁》先后构建并运行了 **8 套**专项离线与 CUDA 拟合管线（[scripts/](file:///home/ubuntu/suizhou/scripts/)），经历数十轮全画幅与 1:1 局部目检重绘，累计执行**上千步可微梯度优化**、**131,072 组双层气流飘雪并行搜索**，并从数万条候选笔触中精选沉淀出最终的 **1,400 余笔**多毫飞白与松烟焦墨笔触。
 
@@ -102,8 +102,8 @@ Curtis 的奠基论文拆解了水墨/水彩区别于数码平涂的四个核心
 3. **飞白不能切碎成虚线点**：在短笔触上用高频阈值通断会把飞白画成机械虚线斑点；改用**连续平滑分叉微毫**，让外侧微毫起收稍短、尾段自然收干，才能呈现真宣纸飞白丝痕。
 4. **竖屏远林续接忌画“火柴棍”**：纯程序递归线条难以匹配原画远林的湿墨柔晕；直接从 `u_far` 自身采样原画寒林做羽化、镜像与渐小渐淡叠接，能做到完全同源无接缝。
 5. **可微渲染稀疏惩罚与学习率分组**：80 笔焦墨仅占画幅约 2%，若对坐标、笔宽、透明度共用大学习率且稀疏惩罚偏重，所有笔触会被迅速压成 0；拆开三组学习率并按显著度加权感知/L1 损失，白雪惩罚梯度即可把笔触自然推入雪檐正下方石隙。
-6. **静态纸墨显存一次烘焙（28 采样 → 4 采样）与真实停帧**：将宣纸高度场（`fbm` + 帘纹/纤维）、远山 9 采样破墨、祈年殿与前景 9 采样微锐化/焦墨全部抽离到 [bake.ts](file:///home/ubuntu/suizhou/src/scenes/beijing/bake.ts)，仅在首屏和 `resize` 时一次性烘焙至离屏 `RenderTexture` 并立即释放临时源纹理；主循环同时跳过未使用的船只骨架渲染，并在 `prefers-reduced-motion: reduce` 下真正停止 `Ticker` 渲染循环。
-7. **顶冠零擦痕与暗石飞白洁净化**：清理 `portraitCrownWashes` 中 14 处脱离主树冠的悬空碎岛，用同源缩放错落的次级树冠取代圆形 `destination-out` 软擦肩部；同步收敛暗石上浅灰/浅白雪笔的双毫分叉，消除 1:1 放大下的细碎划痕感。
+6. **静态纸墨显存一次烘焙（28 采样 → 4 采样）与真实停帧**：将宣纸高度场（`fbm` + 帘纹/纤维）、远山 9 采样破墨、祈年殿与前景 9 采样微锐化/焦墨全部抽离到 [render/bake.ts](file:///home/ubuntu/suizhou/src/scenes/beijing/render/bake.ts)，仅在首屏和 `resize` 时一次性烘焙至离屏 `RenderTexture` 并立即释放临时源纹理；主循环同时跳过未使用的船只骨架渲染，并在 `prefers-reduced-motion: reduce` 下真正停止 `Ticker` 渲染循环。
+7. **顶冠零擦痕、暗石飞白洁净化与零黑屏首帧**：清理 `portraitCrownWashes` 中 14 处脱离主树冠的悬空碎岛，用同源缩放错落的次级树冠取代圆形 `destination-out` 软擦肩部；同步收敛暗石上浅灰/浅白雪笔的双毫分叉；WebGL2 上下文初始化即以宣纸底色 `#e7e7e4` 清屏，画布挂 `data-ready="true"` 后才淡入，彻底消除开屏黑闪；全场景代码同步按「工艺 `craft/`、纸天雪 `paper/`、远山 `hills/`、天坛 `temple/`、古柏 `cypress/`、渲染 `render/`」拆分为独立小模块。
 
 ### 3. 工艺边界：与传统 AI 文生图及真实水墨画的异同
 

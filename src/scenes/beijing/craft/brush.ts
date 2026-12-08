@@ -1,4 +1,4 @@
-import { daylightPigments } from "./pigments.ts";
+import { daylightPigments } from "../pigments.ts";
 
 export type Stroke = readonly [
 	x0: number,

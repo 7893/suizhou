@@ -1,4 +1,14 @@
-// Positions in the original ink layers used to align the temple and its mist.
+// Drawing space dimensions & spatial anchors shared across all Beijing painting modules.
+export const drawingWidth = 1280;
+export const drawingHeight = 720;
+
+export type Frame = readonly [
+	x: number,
+	y: number,
+	width: number,
+	height: number,
+];
+
 export const templeAnchor = { x: 0.8, y: 0.64, foot: 0.683 };
 export const landscapeHeight = { min: 0.49, max: 0.755 };
 
@@ -12,3 +22,30 @@ export const winterMist = {
 	distance: { height: 0.642, opacity: 0.18, glide: -0.004 },
 	courtyard: { height: 0.716, opacity: 0.15, glide: 0.002 },
 };
+
+export function portraitFrames(W: number, H: number) {
+	const { temple, cypress } = portraitScroll;
+	const ratio = drawingHeight / drawingWidth;
+	// Preserve true 16:9 proportions across layers and align far & city onto one continuous horizon.
+	const cityWidth = Math.min(W * temple.width, H * 1.08);
+	const cityHeight = cityWidth * ratio;
+	const cityFrame: Frame = [
+		W * temple.x - cityWidth * templeAnchor.x,
+		H * temple.y - cityHeight * templeAnchor.y,
+		cityWidth,
+		cityHeight,
+	];
+	const fgWidth = Math.min(W * cypress.width, H * 0.92);
+	const fgHeight = fgWidth * ratio * 1.05;
+	const fgFrame: Frame = [
+		-W * cypress.crop,
+		H - fgHeight * 0.925,
+		fgWidth,
+		fgHeight,
+	];
+	return {
+		far: cityFrame,
+		city: cityFrame,
+		foreground: fgFrame,
+	};
+}

@@ -1,6 +1,6 @@
-import { seededRandom } from "../../drawing/canvas.ts";
-import type { Painting } from "../types.ts";
-import { beijingLayers } from "./painting.ts";
+import { seededRandom } from "../../../drawing/canvas.ts";
+import type { Painting } from "../../types.ts";
+import { beijingLayers } from "../painting.ts";
 import { snowPigment, snowProfile } from "./snow-profile.ts";
 
 function dustSnow(

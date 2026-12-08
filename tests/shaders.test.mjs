@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { fragment as beijingFragment } from "../src/scenes/beijing/shaders/main.ts";
+import { fragment as beijingFragment } from "../src/scenes/beijing/render/main-shader.ts";
 import { skyline } from "../src/scenes/city/composition.ts";
 import { lights as cityLights } from "../src/scenes/city/shaders/lights.ts";
 import { fragment as cityFragment } from "../src/scenes/city/shaders/main.ts";
