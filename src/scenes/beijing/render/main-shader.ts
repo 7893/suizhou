@@ -245,12 +245,20 @@ void main() {
   vec4 fgPaint=sampleLayer(u_foreground,v_uv+vec2(sway,0.0));
   color=glazeOver(color,fgPaint,paperH,.68);
 
-  // Articulated GPU-fitted Beijing Azure-winged Magpies foraging on the recessed snow slope (A1-甲),
-  // glazed softly into Xuan paper grain right behind falling foreground snow.
-  vec4 magSample=texture(u_magpieLayer,v_uv);
+  // GPU-distilled Xieyi Beijing Azure-winged Magpies ("来去有时"):
+  // Organic Xuan paper fiber-bleed UV warp + valley ink granulation + scene sun-break lighting
+  // + subtle foreground dry-twig depth interlock so birds physically inhabit the painted scroll!
+  vec2 magBleed=vec2(paperH-.5, noise(p*165.0+7.3)-.5)*.00085;
+  vec4 magSample=texture(u_magpieLayer,v_uv+magBleed);
   if(magSample.a>0.002){
     vec3 magRgb=clamp(magSample.rgb/magSample.a,0.0,1.0);
-    color=glazeOver(color,vec4(magRgb,magSample.a),paperH,.42);
+    magRgb*=mix(vec3(.985,.990,.998),vec3(1.032,1.014,.972),sunStrength);
+    float magGran=.88+.24*(1.0-paperH);
+    color=glazeOver(color,vec4(magRgb,clamp(magSample.a*magGran,0.0,.94)),paperH,.82);
+    // Let crisp dark foreground dry-twig tips on the lower-right slope cross subtly in front of bird tails
+    float fgLum=dot(fgPaint.rgb,vec3(.299,.587,.114));
+    float twigOcclude=smoothstep(.83,.88,p.y)*smoothstep(.47,.52,p.x)*smoothstep(.52,.28,fgLum)*fgPaint.a;
+    if(twigOcclude>0.02) color=mix(color,fgPaint.rgb,twigOcclude*.65);
   }
 
   // Near fine snow, cypress-bough snow cascades, and surface-settled melting snow grains.

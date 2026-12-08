@@ -1,62 +1,77 @@
-// Autonomous winter foraging simulation for the two Beijing Azure-winged Magpies
-// ("灰喜鹊 · 雪坡觅食") positioned on the recessed mid-near snow slope beside foreground twigs.
+// Poetic "来去有时" winter foraging director for Beijing Azure-winged Magpies (北京灰喜鹊).
+// Orchestrates natural arrival swoops from the ancient cypress boughs -> landing flare onto
+// the recessed snow slope -> snappy wild-bird alertness, knee-bending snow probing, winter
+// feather-ruffle snow shedding, true 3D mid-air turn hops -> explosive 3D takeoff receding
+// into the distant winter forest mist, returning the snow slope to serene emptiness.
 import {
 	computeNormalizedFrames,
 	type NormalizedFrames,
 } from "../composition.ts";
+import {
+	type ClipName,
+	getMagpieClips,
+	MAGPIE_SLOTS,
+	STRIDE,
+	sampleClipPose,
+} from "./clips.ts";
 
-// Canonical anatomical pivots in normalized [0..1] square fitting box (bird facing LEFT: +1).
-export const FOOT_ANCHOR = [88 / 256, 166 / 256] as const;
-export const HIP_PIVOT = [106 / 256, 134 / 256] as const;
-export const NECK_PIVOT = [66 / 256, 56 / 256] as const;
-export const TAIL_PIVOT = [138 / 256, 128 / 256] as const;
-export const BEAK_TIP = [18 / 256, 44 / 256] as const;
+export type VisitPhase =
+	| "away"
+	| "approach"
+	| "landing"
+	| "on_slope"
+	| "takeoff"
+	| "departing";
 
-export type MagpieAction = "watch" | "peck" | "hop";
-
-export interface MagpieState {
+export interface MagpieAgent {
 	id: number;
-	// Position in foreground drawing-space coordinates (uFg, vFg) on the bright snow slope
+	phase: VisitPhase;
+	phaseAge: number;
+	phaseDur: number;
+	// World anchor in foreground drawing-space (u, v) where ground contact y=0 sits
 	u: number;
 	v: number;
 	uMin: number;
 	uMax: number;
 	baseV: number;
-	// Normalized screen coordinates updated from frames
+	// Approach / departure flight path endpoints in foreground drawing-space
+	pathStartU: number;
+	pathStartV: number;
+	pathEndU: number;
+	pathEndV: number;
+	// Base scale (1 bird-unit as fraction of foreground frame height) & live perspective multiplier
+	unitNorm: number;
+	scaleMul: number;
+	baseMist: number;
+	mistVeil: number;
+	visAlpha: number;
+	// Horizontal facing (+1 = canonical clip facing right, -1 = mirrored facing left)
+	dir: 1 | -1;
+	// Active clip & smooth cross-blend state across all 46 coherent stroke slots
+	clip: ClipName;
+	clipTime: number;
+	clipSpeed: number;
+	blendTime: number;
+	blendDur: number;
+	prevPose: Float32Array;
+	currPose: Float32Array;
+	outPose: Float32Array;
+	// Visit remaining dwell budget on snow slope before flying away into distant forest
+	slopeStayLeft: number;
+	// One-shot cue flags for snow puffs & footprints synchronized to exact clip contact frames
+	cueMask: number;
+	// Screen coordinates updated every frame
 	screenX: number;
 	screenY: number;
-	boxHeightNorm: number; // Full [0..1] square box height as fraction of foreground frame height
-	mistVeil: number; // Atmospheric haze integration (recessed foreground slope)
-	facing: 1 | -1; // +1 = facing left (canonical), -1 = facing right (mirrored)
-	action: MagpieAction;
-	actionAge: number;
-	actionDur: number;
-	doublePeck: boolean;
-	peckStruck1: boolean;
-	peckStruck2: boolean;
-	// Articulated angles in canonical left-facing radians (counter-clockwise negative tilts forward/down)
-	bodyPitch: number;
-	headPitch: number;
-	tailPitch: number;
-	headTarget: number;
-	nextGlanceAge: number;
-	hopFromU: number;
-	hopToU: number;
-	hopFromV: number;
-	hopToV: number;
-	hopLift: number; // Vertical lift in screen-normalized units during snow hop
-	tailBobVel: number;
-	tailBobOffset: number;
-	breathPhase: number;
 }
 
 export interface SnowPrint {
 	u: number;
 	v: number;
-	facing: 1 | -1;
+	dir: 1 | -1;
 	age: number;
 	maxAge: number;
-	scale: number;
+	unitNorm: number;
 }
 
 export interface SnowPuff {
@@ -69,8 +84,8 @@ export interface SnowPuff {
 	radiusPx: number;
 }
 
-const MAX_PRINTS = 12;
-const MAX_PUFFS = 20;
+const MAX_PRINTS = 14;
+const MAX_PUFFS = 32;
 
 function makeRng(seed: number) {
 	let s = seed | 0;
@@ -82,196 +97,225 @@ function makeRng(seed: number) {
 	};
 }
 
-function easeInOut(t: number) {
+function slopeVForU(u: number, offset: number) {
+	return 0.858 + (u - 0.475) * -0.18 + offset;
+}
+
+// Smooth cubic ease for flight curve paths
+function smoothstep01(t: number) {
 	const c = Math.max(0, Math.min(1, t));
 	return c * c * (3 - 2 * c);
 }
 
-// Gentle recessed snow slope surface profile right beside foreground dry twigs
-function slopeVForU(u: number, baseOffset: number) {
-	return 0.858 + (u - 0.475) * -0.18 + baseOffset;
-}
-
-export function createMagpieSimulation(seed = 8042) {
+export function createMagpieSimulation(seed = 9057) {
 	const rng = makeRng(seed);
+	const clips = getMagpieClips();
 	let frames: NormalizedFrames = computeNormalizedFrames(1440, 900);
 	let lastInputTime = -1;
-	let simTime = 0;
 
 	const prints: SnowPrint[] = [];
 	const puffs: SnowPuff[] = [];
 
-	// Two A1-甲 Beijing Azure-winged Magpies:
-	// Bird 0 (left, slightly nearer): opens mid-peck facing right toward companion
-	// Bird 1 (right, step farther back & slightly softer mist): alertly watching left
-	const birds: MagpieState[] = [
-		{
-			id: 0,
-			u: 0.456,
-			v: 0.865,
-			uMin: 0.44,
-			uMax: 0.474,
-			baseV: 0.004,
-			screenX: 0.456,
-			screenY: 0.865,
-			boxHeightNorm: 0.0535,
-			mistVeil: 0.16,
-			facing: -1,
-			action: "peck",
-			actionAge: 0.36,
-			actionDur: 1.15,
-			doublePeck: true,
-			peckStruck1: true,
-			peckStruck2: false,
-			bodyPitch: -0.8,
-			headPitch: -0.34,
-			tailPitch: -0.38,
-			headTarget: 0.02,
-			nextGlanceAge: 1.1,
-			hopFromU: 0.456,
-			hopToU: 0.456,
-			hopFromV: 0.865,
-			hopToV: 0.865,
-			hopLift: 0,
-			tailBobVel: 0,
-			tailBobOffset: 0,
-			breathPhase: 0.4,
-		},
-		{
-			id: 1,
-			u: 0.494,
-			v: 0.852,
-			uMin: 0.482,
-			uMax: 0.512,
-			baseV: -0.005,
-			screenX: 0.494,
-			screenY: 0.852,
-			boxHeightNorm: 0.0485,
-			mistVeil: 0.22,
-			facing: 1,
-			action: "watch",
-			actionAge: 0.6,
-			actionDur: 3.1,
-			doublePeck: false,
-			peckStruck1: false,
-			peckStruck2: false,
-			bodyPitch: 0,
-			headPitch: 0.03,
-			tailPitch: -0.5,
-			headTarget: -0.05,
-			nextGlanceAge: 1.4,
-			hopFromU: 0.494,
-			hopToU: 0.494,
-			hopFromV: 0.852,
-			hopToV: 0.852,
-			hopLift: 0,
-			tailBobVel: 0,
-			tailBobOffset: 0,
-			breathPhase: 2.1,
-		},
+	function makeAgent(
+		id: number,
+		uMin: number,
+		uMax: number,
+		baseV: number,
+		unitNorm: number,
+		baseMist: number,
+		initialAwayDur: number,
+	): MagpieAgent {
+		const n = MAGPIE_SLOTS * STRIDE;
+		return {
+			id,
+			phase: "away",
+			phaseAge: 0,
+			phaseDur: initialAwayDur,
+			u: (uMin + uMax) * 0.5,
+			v: slopeVForU((uMin + uMax) * 0.5, baseV),
+			uMin,
+			uMax,
+			baseV,
+			pathStartU: 0.3,
+			pathStartV: 0.54,
+			pathEndU: 0.46,
+			pathEndV: 0.86,
+			unitNorm,
+			scaleMul: 1,
+			baseMist,
+			mistVeil: baseMist,
+			visAlpha: 0,
+			dir: 1,
+			clip: "alert",
+			clipTime: 0,
+			clipSpeed: 1,
+			blendTime: 1,
+			blendDur: 0.1,
+			prevPose: new Float32Array(n),
+			currPose: new Float32Array(n),
+			outPose: new Float32Array(n),
+			slopeStayLeft: 12,
+			cueMask: 0,
+			screenX: 0.46,
+			screenY: 0.86,
+		};
+	}
+
+	// Bird 0 arrives ~1.2s after load (immediate poetic delight);
+	// Bird 1 swoops down ~3.4s later to join briefly, then both depart into distant winter forest!
+	const birds: MagpieAgent[] = [
+		makeAgent(0, 0.436, 0.474, 0.005, 0.056, 0.2, 1.2),
+		makeAgent(1, 0.482, 0.514, -0.006, 0.05, 0.26, 4.6),
 	];
 
-	function updateScreenCoords() {
-		for (const b of birds) {
-			b.screenX = frames.fx + frames.fw * b.u;
-			b.screenY = frames.fy + frames.fh * b.v - b.hopLift;
-		}
+	function unitToFgU(unitNorm: number) {
+		const aspect = Math.max(0.45, frames.fw / Math.max(0.01, frames.fh));
+		return (unitNorm / aspect) * (frames.portrait ? 1.0 : 1.0);
 	}
 
-	function addFootprint(b: MagpieState) {
-		if (prints.length >= MAX_PRINTS) prints.shift();
-		prints.push({
-			u: b.u,
-			v: b.v,
-			facing: b.facing,
-			age: 0,
-			maxAge: 5.8 + rng() * 1.6,
-			scale: b.boxHeightNorm,
-		});
+	function fgToScreen(u: number, v: number): [number, number] {
+		return [frames.fx + frames.fw * u, frames.fy + frames.fh * v];
 	}
 
-	function emitBeakPuff(b: MagpieState) {
-		// Snow dust pops right where beak meets snow slightly ahead of foot anchor
-		const aspect = Math.max(0.4, frames.fw / Math.max(0.01, frames.fh));
-		const offsetNorm = b.boxHeightNorm * frames.fh * 0.42;
-		const px = b.screenX + (-b.facing * offsetNorm) / Math.max(0.55, aspect);
-		const py = b.screenY - 0.002;
-		const count = 3 + Math.floor(rng() * 3);
+	function emitSnowBurst(
+		fgU: number,
+		fgV: number,
+		dirX: number,
+		count: number,
+		spread = 0.006,
+	) {
+		const [sx, sy] = fgToScreen(fgU, fgV);
 		for (let i = 0; i < count; i++) {
 			if (puffs.length >= MAX_PUFFS) puffs.shift();
 			puffs.push({
-				x: px + (rng() - 0.5) * 0.004,
-				y: py + (rng() - 0.5) * 0.002,
-				vx: -b.facing * (0.004 + rng() * 0.012) + (rng() - 0.5) * 0.012,
-				vy: -(0.014 + rng() * 0.018),
+				x: sx + (rng() - 0.5) * spread,
+				y: sy + (rng() - 0.5) * spread * 0.5,
+				vx: dirX * (0.005 + rng() * 0.012) + (rng() - 0.5) * 0.014,
+				vy: -(0.011 + rng() * 0.018),
 				age: 0,
-				maxAge: 0.45 + rng() * 0.3,
-				radiusPx: 0.95 + rng() * 1.15,
+				maxAge: 0.44 + rng() * 0.34,
+				radiusPx: 0.85 + rng() * 1.1,
 			});
 		}
 	}
 
-	function chooseNextAction(b: MagpieState, other: MagpieState) {
-		b.actionAge = 0;
-		b.hopLift = 0;
-		const roll = rng();
+	function dropFootprint(b: MagpieAgent) {
+		if (prints.length >= MAX_PRINTS) prints.shift();
+		prints.push({
+			u: b.u,
+			v: b.v,
+			dir: b.dir,
+			age: 0,
+			maxAge: 6.8 + rng() * 2.0,
+			unitNorm: b.unitNorm,
+		});
+	}
 
-		// Prefer calm poise & foraging; occasional gentle hop to fresh snow
-		if (b.action === "peck" || b.action === "hop") {
-			b.action = "watch";
-			b.actionDur = 2.4 + rng() * 3.0;
-			b.nextGlanceAge = 0.7 + rng() * 1.1;
-			b.headTarget = (rng() - 0.45) * 0.22;
-			// Subtly glance toward companion if it is currently pecking
-			if (other.action === "peck" && rng() < 0.72) {
-				b.facing = other.u < b.u ? 1 : -1;
-				b.headTarget = -0.08;
+	function startClip(
+		b: MagpieAgent,
+		nextClip: ClipName,
+		blendDur = 0.1,
+		speed = 1,
+	) {
+		b.prevPose.set(b.outPose);
+		b.clip = nextClip;
+		b.clipTime = 0;
+		b.clipSpeed = speed;
+		b.blendTime = 0;
+		b.blendDur = blendDur;
+		b.cueMask = 0;
+	}
+
+	function launchArrival(b: MagpieAgent, other: MagpieAgent) {
+		// Pick clean bright snow-slope touchdown spot well clear of companion
+		let targetU = b.uMin + rng() * (b.uMax - b.uMin);
+		if (other.phase !== "away" && Math.abs(targetU - other.u) < 0.03) {
+			targetU = b.id === 0 ? b.uMin + 0.008 : b.uMax - 0.008;
+		}
+		const targetV = slopeVForU(targetU, b.baseV + (rng() - 0.5) * 0.005);
+
+		// Start from snow-laden ancient cypress bough on the upper-left!
+		const boughU = 0.25 + rng() * 0.08;
+		const boughV = 0.49 + rng() * 0.08;
+		// Hand-off point matches land clip entry (-1.95, +2.05 bird units)
+		const uUnit = unitToFgU(b.unitNorm);
+		const landEntryU = targetU - 1.95 * uUnit;
+		const landEntryV = targetV - 2.05 * b.unitNorm;
+
+		b.phase = "approach";
+		b.phaseAge = 0;
+		b.phaseDur = 0.56 + rng() * 0.12;
+		b.pathStartU = boughU;
+		b.pathStartV = boughV;
+		b.pathEndU = landEntryU;
+		b.pathEndV = landEntryV;
+		b.u = boughU;
+		b.v = boughV;
+		b.dir = 1;
+		b.scaleMul = 0.88;
+		b.mistVeil = b.baseMist + 0.1;
+		b.visAlpha = 0;
+		b.slopeStayLeft = 7.5 + rng() * 5.0;
+		startClip(b, "fly", 0, 0.92);
+		// Shake a small puff of fine snow dust off the cypress bough on liftoff!
+		emitSnowBurst(boughU, boughV, 0.4, 5, 0.014);
+		// Store intended touchdown anchor in pathStart? No, keep clean target right on pathEnd + offset:
+		// Recompute exact landing target cleanly when entering "landing":
+		b.pathStartU = boughU;
+		b.pathStartV = boughV;
+		b.pathEndU = targetU;
+		b.pathEndV = targetV;
+	}
+
+	function chooseSlopeClip(b: MagpieAgent, other: MagpieAgent) {
+		// Ready to leave into the distant winter forest mist?
+		if (b.slopeStayLeft <= 0) {
+			// If facing left, do one snappy 3D turn-hop first so takeoff flows naturally rightward toward distant grove!
+			if (b.dir < 0) {
+				startClip(b, "hop", 0.08, 1.05);
+				return;
 			}
+			b.phase = "takeoff";
+			b.phaseAge = 0;
+			b.phaseDur = clips.takeoff.dur;
+			startClip(b, "takeoff", 0.08, 1.0);
 			return;
 		}
 
-		// Coming out of "watch": either peck snow (64%) or short snow-hop (36%)
-		if (roll < 0.64) {
-			b.action = "peck";
-			b.doublePeck = rng() < 0.48;
-			b.actionDur = b.doublePeck ? 1.25 + rng() * 0.25 : 0.78 + rng() * 0.18;
-			b.peckStruck1 = false;
-			b.peckStruck2 = false;
-			// Occasionally turn gently before pecking while keeping birds sociable
-			if (rng() < 0.25) {
-				b.facing = other.u < b.u ? 1 : -1;
+		// After any energetic burst (peck / ruffle / hop), return briefly to crisp attentive stillness
+		if (b.clip !== "alert" && rng() < 0.72) {
+			startClip(b, "alert", 0.1, 0.9 + rng() * 0.28);
+			return;
+		}
+
+		const roll = rng();
+		if (roll < 0.46) {
+			startClip(b, "peck", 0.09, 0.94 + rng() * 0.18);
+		} else if (roll < 0.78) {
+			// Check hop direction stays safely inside the bright snow corridor!
+			const uStep = 0.34 * unitToFgU(b.unitNorm) * b.dir;
+			const nextU = b.u + uStep;
+			const safeBounds = nextU >= b.uMin - 0.004 && nextU <= b.uMax + 0.004;
+			const safeSpace =
+				other.phase !== "on_slope" || Math.abs(nextU - other.u) > 0.026;
+			if (safeBounds && safeSpace) {
+				startClip(b, "hop", 0.08, 0.96 + rng() * 0.12);
+			} else {
+				startClip(b, "peck", 0.09, 1.0);
 			}
 		} else {
-			addFootprint(b);
-			b.action = "hop";
-			b.actionDur = 0.36 + rng() * 0.08;
-			b.hopFromU = b.u;
-			b.hopFromV = b.v;
-			// Pick a nearby bright-snow landing spot strictly within safe snow pocket
-			const deltaU = (rng() < 0.5 ? -1 : 1) * (0.008 + rng() * 0.013);
-			let nextU = b.u + deltaU;
-			if (nextU < b.uMin) nextU = b.uMin + rng() * 0.012;
-			if (nextU > b.uMax) nextU = b.uMax - rng() * 0.012;
-			// Keep courteous spacing between the pair
-			if (Math.abs(nextU - other.u) < 0.026) {
-				nextU = b.id === 0 ? b.uMin + 0.006 : b.uMax - 0.006;
-			}
-			b.hopToU = nextU;
-			b.hopToV = slopeVForU(nextU, b.baseV + (rng() - 0.5) * 0.006);
-			b.facing = b.hopToU < b.hopFromU ? 1 : -1;
+			startClip(b, "ruffle", 0.09, 0.95 + rng() * 0.14);
 		}
 	}
 
 	function step(dt: number) {
-		simTime += dt;
-
-		// Age and remove expired snow footprints
+		// Age snow claw prints
 		for (let i = prints.length - 1; i >= 0; i--) {
 			prints[i].age += dt;
 			if (prints[i].age >= prints[i].maxAge) prints.splice(i, 1);
 		}
 
-		// Step snow-dust beak puffs (light ballistic drift)
+		// Step snow puffs kicked up from bough / landing / pecking / ruffling
 		for (let i = puffs.length - 1; i >= 0; i--) {
 			const pf = puffs[i];
 			pf.age += dt;
@@ -279,8 +323,8 @@ export function createMagpieSimulation(seed = 8042) {
 				puffs.splice(i, 1);
 				continue;
 			}
-			pf.vy += 0.055 * dt; // soft snow gravity
-			pf.vx *= Math.max(0, 1 - 1.8 * dt);
+			pf.vy += 0.056 * dt;
+			pf.vx *= Math.max(0, 1 - 2.2 * dt);
 			pf.x += pf.vx * dt;
 			pf.y += pf.vy * dt;
 		}
@@ -288,101 +332,191 @@ export function createMagpieSimulation(seed = 8042) {
 		for (let i = 0; i < birds.length; i++) {
 			const b = birds[i];
 			const other = birds[1 - i];
-			b.actionAge += dt;
+			b.phaseAge += dt;
 
-			// Damped tail-bob spring physics (authentic magpie balance oscillation after hop/peck)
-			const springK = 38;
-			const damp = 7.5;
-			b.tailBobVel += (-springK * b.tailBobOffset - damp * b.tailBobVel) * dt;
-			b.tailBobOffset += b.tailBobVel * dt;
-
-			const breath = Math.sin(simTime * 2.1 + b.breathPhase) * 0.014;
-			const p = Math.min(1, b.actionAge / Math.max(0.01, b.actionDur));
-
-			let targetBody = breath;
-			let targetHead = b.headTarget;
-			let targetTail = -0.5 + breath * 1.4;
-
-			if (b.action === "watch") {
-				b.hopLift = 0;
-				if (b.actionAge >= b.nextGlanceAge) {
-					b.nextGlanceAge = b.actionAge + 0.85 + rng() * 1.35;
-					b.headTarget = (rng() - 0.45) * 0.26;
-					if (rng() < 0.24) b.tailBobVel += (rng() - 0.5) * 1.2;
-				}
-			} else if (b.action === "peck") {
-				b.hopLift = 0;
-				let dip = 0;
-				if (!b.doublePeck) {
-					if (p < 0.28) dip = easeInOut(p / 0.28);
-					else if (p < 0.46) {
-						dip = 1;
-						if (!b.peckStruck1 && p >= 0.34) {
-							b.peckStruck1 = true;
-							emitBeakPuff(b);
-						}
+			if (b.phase === "away") {
+				b.visAlpha = 0;
+				if (b.phaseAge >= b.phaseDur) {
+					// Bird 1 joins ~62% of the time when Bird 0 is active, or arrives solo occasionally
+					if (b.id === 1 && other.phase === "away" && rng() < 0.55) {
+						b.phaseAge = 0;
+						b.phaseDur = 6.0 + rng() * 10.0;
 					} else {
-						dip = 1 - easeInOut((p - 0.46) / 0.54);
-					}
-				} else {
-					// Realistic quick double-peck ("点-微抬-再点-回望")
-					if (p < 0.18) dip = easeInOut(p / 0.18);
-					else if (p < 0.28) {
-						dip = 1;
-						if (!b.peckStruck1 && p >= 0.22) {
-							b.peckStruck1 = true;
-							emitBeakPuff(b);
-						}
-					} else if (p < 0.42) dip = 1 - 0.36 * easeInOut((p - 0.28) / 0.14);
-					else if (p < 0.54) dip = 0.64 + 0.36 * easeInOut((p - 0.42) / 0.12);
-					else if (p < 0.64) {
-						dip = 1;
-						if (!b.peckStruck2 && p >= 0.58) {
-							b.peckStruck2 = true;
-							emitBeakPuff(b);
-						}
-					} else {
-						dip = 1 - easeInOut((p - 0.64) / 0.36);
+						launchArrival(b, other);
 					}
 				}
-				targetBody = -0.8 * dip + breath * (1 - dip);
-				targetHead = -0.34 * dip + b.headTarget * (1 - dip);
-				// Counter-balance long pale-azure tail gracefully high during forward pitch
-				targetTail = -0.5 * (1 - dip) - 0.38 * dip;
-			} else if (b.action === "hop") {
-				const h = easeInOut(p);
-				b.u = b.hopFromU + (b.hopToU - b.hopFromU) * h;
-				b.v = b.hopFromV + (b.hopToV - b.hopFromV) * h;
-				const arc = Math.sin(p * Math.PI);
-				b.hopLift = arc * 0.011 * frames.fh;
-				targetBody = -0.22 * arc;
-				targetHead = 0.1 * arc;
-				targetTail = -0.56 - 0.16 * arc;
+				continue;
 			}
 
-			// Brisk responsive avian joint easing (birds snap their heads crisply!)
-			const bodyRate = Math.min(1, dt * 13);
-			const headRate = Math.min(1, dt * 18);
-			const tailRate = Math.min(1, dt * 11);
-			b.bodyPitch += (targetBody - b.bodyPitch) * bodyRate;
-			b.headPitch += (targetHead - b.headPitch) * headRate;
-			b.tailPitch += (targetTail + b.tailBobOffset - b.tailPitch) * tailRate;
+			// Advance active clip time
+			const clipDef = clips[b.clip];
+			b.clipTime += dt * b.clipSpeed;
+			const clipU = clipDef.cyclic
+				? (b.clipTime / clipDef.dur) % 1
+				: Math.min(1, b.clipTime / clipDef.dur);
 
-			if (b.actionAge >= b.actionDur) {
-				if (b.action === "hop") {
-					b.u = b.hopToU;
-					b.v = b.hopToV;
-					b.hopLift = 0;
-					b.tailBobVel -= 2.2; // crisp upward-then-settle magpie landing tail-bob!
+			if (b.phase === "approach") {
+				const p = Math.min(1, b.phaseAge / Math.max(0.01, b.phaseDur));
+				const e = smoothstep01(p);
+				const uUnit = unitToFgU(b.unitNorm);
+				const entryU = b.pathEndU - 1.95 * uUnit;
+				const entryV = b.pathEndV - 2.05 * b.unitNorm;
+				b.u = b.pathStartU + (entryU - b.pathStartU) * e;
+				b.v =
+					b.pathStartV +
+					(entryV - b.pathStartV) * e -
+					Math.sin(p * Math.PI) * 0.025;
+				b.scaleMul = 0.86 + 0.14 * e;
+				b.visAlpha = Math.min(1, p / 0.24);
+				b.mistVeil = b.baseMist + 0.08 * (1 - e);
+
+				if (p >= 1) {
+					b.phase = "landing";
+					b.phaseAge = 0;
+					b.phaseDur = clips.land.dur;
+					b.u = b.pathEndU;
+					b.v = b.pathEndV;
+					b.scaleMul = 1;
+					b.visAlpha = 1;
+					b.mistVeil = b.baseMist;
+					startClip(b, "land", 0.06, 1.0);
 				}
-				chooseNextAction(b, other);
+			} else if (b.phase === "landing") {
+				b.visAlpha = 1;
+				// Touchdown snow puff right at t=0.69 of landing flare!
+				if (clipU >= 0.69 && (b.cueMask & 1) === 0) {
+					b.cueMask |= 1;
+					emitSnowBurst(b.u, b.v, 0.35, 4, 0.008);
+				}
+				if (b.clipTime >= clipDef.dur) {
+					b.phase = "on_slope";
+					b.phaseAge = 0;
+					startClip(b, "alert", 0.08, 0.95);
+				}
+			} else if (b.phase === "on_slope") {
+				b.visAlpha = 1;
+				b.scaleMul = 1;
+				b.mistVeil = b.baseMist;
+				b.slopeStayLeft -= dt;
+
+				// Social cue: if companion just took off, cut stay short so pair departs naturally together!
+				if (other.phase === "takeoff" && b.slopeStayLeft > 1.2) {
+					b.slopeStayLeft = 0.6 + rng() * 0.9;
+				}
+
+				// Exact clip-synchronized snow effects
+				if (b.clip === "peck") {
+					const uUnit = unitToFgU(b.unitNorm);
+					const beakU = b.u + b.dir * 0.48 * uUnit;
+					if (clipU >= 0.24 && (b.cueMask & 1) === 0) {
+						b.cueMask |= 1;
+						emitSnowBurst(beakU, b.v, b.dir, 3, 0.005);
+					}
+					if (clipU >= 0.46 && (b.cueMask & 2) === 0) {
+						b.cueMask |= 2;
+						emitSnowBurst(beakU, b.v, b.dir, 3, 0.006);
+					}
+					if (clipU >= 0.68 && (b.cueMask & 4) === 0) {
+						b.cueMask |= 4;
+						emitSnowBurst(beakU, b.v, b.dir, 3, 0.005);
+					}
+				} else if (b.clip === "ruffle") {
+					if (clipU >= 0.38 && (b.cueMask & 1) === 0) {
+						b.cueMask |= 1;
+						emitSnowBurst(b.u, b.v - b.unitNorm * 0.35, 0, 7, 0.012);
+					}
+				} else if (b.clip === "hop") {
+					if (clipU >= 0.24 && (b.cueMask & 1) === 0) {
+						b.cueMask |= 1;
+						dropFootprint(b);
+					}
+				}
+
+				if (b.clipTime >= clipDef.dur) {
+					if (b.clip === "hop") {
+						// Seamlessly commit the 3D mid-air turn & horizontal advance (ZERO 2D flip jump!)
+						const uStep = 0.34 * unitToFgU(b.unitNorm) * b.dir;
+						b.u = Math.max(
+							b.uMin - 0.005,
+							Math.min(b.uMax + 0.005, b.u + uStep),
+						);
+						b.v = slopeVForU(b.u, b.baseV);
+						b.dir = b.dir === 1 ? -1 : 1;
+						// Mirror prevPose so cross-blend after committed 180-deg turn starts seamlessly aligned!
+						for (let s = 0; s < MAGPIE_SLOTS; s++) {
+							const k = s * STRIDE;
+							b.outPose[k] = -(b.outPose[k] - 0.34);
+							b.outPose[k + 4] = -b.outPose[k + 4];
+						}
+					}
+					chooseSlopeClip(b, other);
+				}
+			} else if (b.phase === "takeoff") {
+				b.visAlpha = 1;
+				if (clipU >= 0.22 && (b.cueMask & 1) === 0) {
+					b.cueMask |= 1;
+					dropFootprint(b);
+					emitSnowBurst(b.u, b.v, -0.4, 5, 0.009);
+				}
+				if (b.clipTime >= clipDef.dur) {
+					// Hand off cleanly from takeoff endpoint (+2.05, +1.65 bird units) to distant forest flight!
+					const uUnit = unitToFgU(b.unitNorm);
+					b.pathStartU = b.u + 2.05 * uUnit * b.dir;
+					b.pathStartV = b.v - 1.65 * b.unitNorm;
+					// Fly gracefully diagonally across open snowfield into distant winter grove mist!
+					b.pathEndU = 0.65 + rng() * 0.09;
+					b.pathEndV = 0.67 + rng() * 0.04;
+					b.u = b.pathStartU;
+					b.v = b.pathStartV;
+					b.phase = "departing";
+					b.phaseAge = 0;
+					b.phaseDur = 3.2 + rng() * 0.9;
+					startClip(b, "fly", 0.1, 1.05);
+				}
+			} else if (b.phase === "departing") {
+				const p = Math.min(1, b.phaseAge / Math.max(0.01, b.phaseDur));
+				// Undulating corvid flight path receding into misty distant grove
+				const travel = p ** 0.92;
+				const bob = Math.sin(p * Math.PI * 3.0) * 0.007 * (1 - p);
+				b.u = b.pathStartU + (b.pathEndU - b.pathStartU) * travel;
+				b.v =
+					b.pathStartV +
+					(b.pathEndV - b.pathStartV) * travel -
+					Math.sin(p * Math.PI) * 0.032 +
+					bob;
+				// Perspective shrink & atmospheric dissolution into the distant winter tree mist!
+				b.scaleMul = 1.0 - 0.66 * travel;
+				b.mistVeil = b.baseMist + 0.58 * travel;
+				b.visAlpha = p < 0.58 ? 1 : 1 - smoothstep01((p - 0.58) / 0.42);
+
+				if (p >= 1) {
+					b.phase = "away";
+					b.phaseAge = 0;
+					b.visAlpha = 0;
+					// Serene rest interval ("来去有时"): 22..38s quiet snow slope before next organic visit!
+					b.phaseDur = b.id === 0 ? 22.0 + rng() * 14.0 : 25.0 + rng() * 16.0;
+				}
 			}
+
+			// Sample current clip pose & smoothly cross-blend from previous clip pose!
+			sampleClipPose(clips[b.clip], clipU, b.currPose);
+			if (b.blendDur > 0 && b.blendTime < b.blendDur) {
+				b.blendTime += dt;
+				const alphaB = smoothstep01(b.blendTime / b.blendDur);
+				const n = MAGPIE_SLOTS * STRIDE;
+				for (let k = 0; k < n; k++) {
+					b.outPose[k] =
+						b.prevPose[k] + (b.currPose[k] - b.prevPose[k]) * alphaB;
+				}
+			} else {
+				b.outPose.set(b.currPose);
+			}
+
+			const [sx, sy] = fgToScreen(b.u, b.v);
+			b.screenX = sx;
+			b.screenY = sy;
 		}
-
-		updateScreenCoords();
 	}
-
-	updateScreenCoords();
 
 	return {
 		birds,
@@ -393,7 +527,11 @@ export function createMagpieSimulation(seed = 8042) {
 		},
 		resize(width: number, height: number) {
 			frames = computeNormalizedFrames(width, height);
-			updateScreenCoords();
+			for (const b of birds) {
+				const [sx, sy] = fgToScreen(b.u, b.v);
+				b.screenX = sx;
+				b.screenY = sy;
+			}
 		},
 		advanceTo(time: number) {
 			if (lastInputTime < 0) {
