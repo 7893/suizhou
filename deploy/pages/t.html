@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex, notranslate, noai, noimageai">
+<meta name="tdm-reservation" content="1">
+<meta name="color-scheme" content="light dark">
+<title>天坛雪霁 · 实现笔记</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --bg:#f6f4ef;
+  --fg:#1c1a17;
+  --fg2:#46423c;
+  --muted:#847d73;
+  --line:#e3ded4;
+  --surf:#ede9e0;
+  --seal:#9c4939;
+  --serif:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC",Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#121210;
+    --fg:#eae6de;
+    --fg2:#bab4aa;
+    --muted:#7d776e;
+    --line:#25231f;
+    --surf:#1b1a17;
+    --seal:#c46958;
+  }
+}
+*,*::before,*::after{box-sizing:border-box}
+html{
+  background:var(--bg);
+  color:var(--fg);
+  scroll-behavior:smooth;
+  -webkit-text-size-adjust:100%;
+}
+body{
+  margin:0;
+  font:16px/1.95 var(--sans);
+  letter-spacing:.015em;
+  text-rendering:optimizeLegibility;
+  -webkit-font-smoothing:antialiased;
+}
+.page{
+  max-width:820px;
+  margin:0 auto;
+  padding:max(60px,env(safe-area-inset-top)) max(32px,env(safe-area-inset-right)) max(108px,env(safe-area-inset-bottom)) max(32px,env(safe-area-inset-left));
+}
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding-bottom:18px;
+  margin-bottom:44px;
+  border-bottom:1px solid var(--line);
+}
+.back{
+  font-size:13.5px;
+  color:var(--fg2);
+  text-decoration:none;
+  transition:color .15s;
+}
+.back:hover{color:var(--fg);text-decoration:underline;text-underline-offset:4px}
+.kicker{
+  font:12px/1 var(--mono);
+  letter-spacing:.16em;
+  color:var(--seal);
+}
+header{
+  margin-bottom:48px;
+  padding-bottom:28px;
+  border-bottom:1px solid var(--line);
+}
+h1{
+  margin:0 0 14px;
+  font:600 34px/1.25 var(--serif);
+  letter-spacing:.06em;
+  color:var(--fg);
+}
+.sub{
+  margin:0;
+  font-size:15px;
+  line-height:1.75;
+  color:var(--muted);
+}
+.toc{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px 20px;
+  margin-top:22px;
+}
+.toc a{
+  font-size:13px;
+  color:var(--muted);
+  text-decoration:none;
+  transition:color .15s;
+}
+.toc a:hover{color:var(--seal)}
+
+article{
+  min-width:0;
+}
+section{
+  margin-bottom:52px;
+}
+section:last-of-type{
+  margin-bottom:0;
+}
+h2{
+  margin:0 0 18px;
+  font:600 19px/1.4 var(--serif);
+  letter-spacing:.04em;
+  color:var(--fg);
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+h2::before{
+  content:"";
+  width:14px;
+  height:1.5px;
+  background:var(--seal);
+  opacity:.72;
+  flex:none;
+}
+p{
+  margin:0 0 17px;
+  color:var(--fg2);
+}
+p:last-child{margin-bottom:0}
+code{
+  font:13px/1.4 var(--mono);
+  background:var(--surf);
+  padding:1px 5px;
+  border-radius:3px;
+  color:var(--fg);
+  word-break:break-word;
+}
+.placard-wrap{
+  margin-top:56px;
+  padding-top:34px;
+  border-top:1px solid var(--line);
+}
+.placard{
+  padding:2px 0 2px 22px;
+  border-left:1.5px solid var(--seal);
+}
+.placard-head{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:8px 16px;
+  margin-bottom:16px;
+}
+.placard-title{
+  margin:0;
+  text-indent:-.42em;
+  font:600 18px/1.4 var(--serif);
+  letter-spacing:.06em;
+  color:var(--fg);
+}
+.placard-meta{
+  font:12.5px/1 var(--serif);
+  letter-spacing:.18em;
+  color:var(--muted);
+}
+.placard-list{
+  margin:0;
+  display:grid;
+  gap:10px;
+}
+.placard-list .item{
+  display:grid;
+  grid-template-columns:52px minmax(0,1fr);
+  gap:16px;
+  font-size:14.5px;
+  line-height:1.75;
+}
+.placard-list dt{
+  font-family:var(--serif);
+  font-size:14px;
+  letter-spacing:.14em;
+  color:var(--muted);
+  white-space:nowrap;
+}
+.placard-list dd{
+  margin:0;
+  color:var(--fg2);
+}
+.colophon{
+  margin-top:52px;
+  padding-top:20px;
+  border-top:1px solid var(--line);
+  font-size:12.5px;
+  color:var(--muted);
+  display:flex;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:8px;
+}
+
+@media (max-width:640px){
+  .page{
+    padding:max(24px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(56px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));
+  }
+  .topbar{
+    padding-bottom:14px;
+    margin-bottom:26px;
+  }
+  header{
+    margin-bottom:32px;
+    padding-bottom:22px;
+  }
+  .toc{display:none}
+  h1{font-size:25px;margin-bottom:10px}
+  .sub{font-size:14px}
+  section{margin-bottom:38px}
+  h2{font-size:17px;margin-bottom:14px}
+  body{font-size:15px;line-height:1.85}
+  .placard-wrap{margin-top:40px;padding-top:26px}
+  .placard{padding:2px 0 2px 16px}
+  .placard-head{margin-bottom:14px}
+  .placard-title{font-size:16.5px}
+  .placard-list{gap:9px}
+  .placard-list .item{
+    grid-template-columns:44px minmax(0,1fr);
+    gap:12px;
+    font-size:13.5px;
+    line-height:1.7;
+  }
+  .placard-list dt{font-size:13px;letter-spacing:.1em}
+  .colophon{margin-top:38px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="topbar">
+    <a class="back" href="/">← 返回画卷</a>
+    <span class="kicker">3014</span>
+  </div>
+
+  <header>
+    <h1>天坛雪霁</h1>
+    <p class="sub">首页那幅冬日水墨是怎么画出来的，又怎么在浏览器里跑起来的一份记录。</p>
+    <nav class="toc" aria-label="章节">
+      <a href="#painting">画是怎么出来的</a>
+      <a href="#strokes">笔触与显卡优化</a>
+      <a href="#motion">雪、雾和宣纸</a>
+      <a href="#detours">走过的弯路</a>
+      <a href="#hosting">构建与部署</a>
+    </nav>
+  </header>
+
+  <article>
+    <section id="painting">
+      <h2>画是怎么出来的</h2>
+      <p>打开首页时，浏览器没有下载任何一张 PNG、JPEG 或 WebP 风景图。这幅画是每次打开页面后，按当前屏幕尺寸在离屏 Canvas 上现场画完的。</p>
+      <p>很多人会发现页面上右键依然能点「图片另存为」，容易误以为它是一张图片——其实那是浏览器对 <code>&lt;canvas&gt;</code> 画布自带的导出功能，保存的是当下那一帧的屏幕渲染结果。要验证它真的没有用图片很简单：打开浏览器开发者工具（F12）切到「网络 / Network」并筛选「图片 / Img」刷新页面，列表里会是空的（0 个图片请求），下载的只有入口 HTML、脚本、样式和两个精简字库；审查页面元素也能看到全屏只有一个 <code>&lt;canvas&gt;</code>，没有任何 <code>&lt;img&gt;</code> 或背景图链接。把窗口在宽屏、半屏和竖屏之间来回拖拽，整幅画还会按新比例现场重排构图，放大也不会出现位图锯齿。</p>
+      <p>这也决定了它和传统 AI 作画走的是完全不同的路。常见的文生图是只提需求，把控制权交给黑盒模型，从噪声里直接赌出一张静态位图——哪根枝干画僵了、竖屏比例挤了都拆不开，放到网页里也只是一张死图。我们把 AI 和显卡留在画室里当工具：前期用来探构图、定气韵，后期用来算笔触坐标和落墨位置；至于底画怎么分版、哪一层该留白、哪几笔走干笔飞白、宣纸怎么吃墨，全部按真实水墨画的工序拆解成可控的程序——底层接近传统饾版木版水印的分层套色，表层叠加毛笔补笔与宣纸物理着色器。最后交到浏览器里的不是一张成品图，而是一套随时能从空白画布重新起笔的画法。</p>
+      <p>具体到画面结构，整幅画分成四层：最底是程序生成的宣纸底纹 <code>paper</code>，往上是远山寒雾 <code>far</code>，中间是祈年殿和红墙 <code>city</code>，最前面是古柏与覆雪山石 <code>foreground</code>。离线阶段用 Python 把审定好的水墨底稿拆成了 20 层墨色、9 层积雪和 7 层淡朱红，一共 36 道轮廓，像木版水印一样从极淡的灰墨一层层叠到焦墨。底稿图片本身从不放进网页构建产物里。</p>
+      <p>这 36 层轮廓没有存成庞大的坐标数组，而是记录相邻点之间的微小位移，大部分点只占 1 个字节，再用 base64 塞进静态模块。浏览器拿到后即时解成原生 <code>Path2D</code> 路径填色，所以在 2K 屏或者手机高分屏上怎么放大都不会起锯齿。</p>
+      <p>祈年殿和红墙的色彩处理很克制：没有去勾死黑边，只是用 <code>source-atop</code> 限制在原有轮廓内部，用多层随机微变形的水彩薄洗扫出旧花青瓦影、泥金宝顶、淡红宫墙和汉白玉台阶的灰影，把建筑和远山拉开层次；天空与雪原的明暗过渡也同样用多层有机水洗代替机械渐变。</p>
+    </section>
+
+    <section id="strokes">
+      <h2>笔触与显卡优化</h2>
+      <p>光靠 36 层等高线一样的套色，远看有气氛，凑近看树干、树冠和屋檐还是发平。为了在不引入位图贴图的前提下找回笔意，整个创作与精修过程先后调用了 19 次独立 GPU 计算环境，涵盖 1 次 NVIDIA A100、7 次 NVIDIA L4 和 11 次 NVIDIA Tesla T4：定稿前用 1 次 A100 做大底稿与构图方向探索，5 次 L4 做北京冬景题材筛选、水墨画风定调与早期轮廓蒸馏实验，1 次 T4 做早期场景与管线验证；锁定《天坛雪霁》后又调用了 12 次 GPU（2 次 L4、10 次 T4），在 PyTorch CUDA 上把“怎么下笔”“雪怎么落”和“双鹊怎么活起来”彻底算透，再把极轻的矢量与物理参数固化回前端代码。</p>
+      <p>本体制作阶段先在 Tesla T4 和 NVIDIA L4 上跑多尺度残差笔触拟合（1 次 T4 负责前景老干与雪石批量评估，2 次 L4 负责树冠细锋、近景寒枝与全画幅明晰度分区精修）。先把浏览器实际画出来的离屏画面截下来，和审定底稿逐像素算残差，再把每条矢量笔触参数化成二次贝塞尔起止点、控制点、压感笔宽、透明度和墨色。显卡按由粗到细的尺度并行光栅化并评估数万条候选笔触：屋檐补了 42 笔，古柏老干与雪石补了 535 笔，树冠针叶与近景枯枝又补了 701 笔。手机竖屏因为构图更长，古柏最顶上多露出一截树冠，最初试过用程序化随机多边形直接生成，放大看满是三角碎片，后来也同样离线蒸馏出和树身同源的 11 层矢量轮廓加 115 笔细锋点厾，才算接得自然。</p>
+      <p>只靠像素均方误差拟合容易把画拉平，很难长出国画「焦、浓、重、淡、清」的筋骨。后来又连续调起 4 次 Tesla T4 搭起一套可微压感笔刷渲染器，把预训练 <code>VGG-16</code>（<code>relu1_2</code>、<code>relu2_2</code>、<code>relu3_3</code> 三层特征）的感知损失、暗谷显著度加权误差和白雪边界保护惩罚联合反向传播，经四轮超参调优，把坐标、笔宽和透明度拆成三组学习率跑了 220 轮 Adam 优化。白雪惩罚梯度会自动把笔触从亮雪上推开，精准压进古柏树节、雪檐正下方石隙和寒枝主干，最后收敛出 71 笔松烟焦墨（祈年殿区域全程锁死隔离）。前端绘制内核也同步改成连续分叉微毫，古柏与山石走干笔飞白，屋檐保持湿笔柔润。</p>
+      <p>前景古柏与雪坡间的两只黑白喜鹊，同样坚持不进一张位图、也不塞进沉重的 3D 或动画引擎。离线端先后经历三轮迭代（共调用 4 次 Tesla T4）：先用真 3D 鸟类生物力学骨骼（含二段后弯鸟腿 IK、三节可伸展颈椎、可折叠展开双翼与硬朗黑长尾）按传统国画黑白喜鹊特征（松烟浓墨头背长尾、雪白大肩斑与雪白腹、飞行时黑白闪翼）生成 8 段严格原地重心归一化的动作（122 个关键帧 × 56 笔连贯写意笔触，涵盖枝头静栖、紧凑刹停、从容静立、同向轻跳、3D 半空转身、从容啄雪、6.45 次/秒短促疾拍与收翼波浪滑行），再用 2 台 Tesla T4 并行跑全批量 <code>VGG-16</code> 感知损失、双背景透明监督与 <code>mod-π</code> 椭圆角度解缠时序蒸馏，最后压成通道差分变长编码固化进前端——浏览器只需约 150 行纯原生插值与单批次绘制即可 60fps 流畅播放。</p>
+      <p>飘雪也历经两轮迭代：初版曾用 1 次 Tesla T4 在种子 <code>3014</code> 上并行搜过 131,072 组 8 维解析网格参数，后来为彻底消除近景大雪片与循环贴片感，又重做成 172 粒 2.5D 有状态物理落雪粒子系统，让细琼屑真正随阵风旋涡飘落并在岩石与雪面停驻融化。</p>
+    </section>
+
+    <section id="motion">
+      <h2>雪、雾和宣纸</h2>
+      <p>四层底画铺好后交给 <code>PixiJS v8</code>，由手写的 GLSL 300 es 着色器做纸墨物理合成。为了不把显卡浪费在重复计算静止画面上，整张画的宣纸高度场（竹帘纹、青檀长纤维和纸面微谷）、远山纤维破墨渗化、祈年殿微锐化与前景松烟焦墨颗粒都在加载或改尺寸时一次性在显存里烘焙完成；进入每帧绘制后，着色器只做四次轻采样，叠加中淡墨 Beer-Lambert 减色罩染、飘雪、寒雾、远鸦与古柏树梢的微摆。右上题字与「雪霁」朱印也通过正片叠底与细微石刻滤镜吃进纸纹，不再像浮在画上的网页文字。</p>
+      <p>画面里的细雪按景深拆成中景（古柏之后）、近景（古柏之前）和落地融雪三通道，由单个 WebGL2 粒子批次实时推进。雪粒精确映射左侧覆雪山石、老柏脚下雪台、祈年殿瓦檐与远近雪原：接近岩面时柔和减速、贴面微平停留约两秒再渐融，阵风起时老柏枝头还会偶发轻抖细雪。远山雾霭上方，四只以「点厾 + 撇捺」毛笔笔法写就的极淡远禽按宋画「2 + 1 + 1」聚散错落缓行，极远者化为一线淡墨隐入冬岚。前景古柏与雪坡则采用「双喜来去有时」的呼吸节律：两只传统国画黑白喜鹊先从古柏深墨松针掩体后步上两根真实的覆雪枝梢、静停俯看片刻，再蹬枝抖落雪粉轻捷扑落雪坡；在雪地从容停驻十余秒，穿插稳健同向轻跳、歪头打量、轻啄雪面与偶发 3D 转身，随后先后以 6.45 Hz 短促疾拍交替收翼波浪滑行低掠雪原、干脆扎入远方冬林树梢，只余数秒后渐平的雪地淡爪印；着色器同时叠加古柏松针遮罩、宣纸纤维毛边渗化与前景枯枝微遮挡，让活禽真正长进纸墨之中。</p>
+      <p>为兼顾不同尺寸屏幕的帧率与渲染细腻度，内部画布上限设为 380 万像素，切到后台标签页或系统开启减少动态效果时都会真正暂停渲染循环，只留一帧静画；遇到不支持 WebGL 的环境，则自动退回带暖光与纸韵兜底的纯 Canvas 2D 静态画幅。</p>
+    </section>
+
+    <section id="detours">
+      <h2>走过的弯路</h2>
+      <p>这幅画前前后后推倒过好几次。最早试过纯靠几何和噪声函数硬写一座冬日天坛，出来的画面太像工程制图，缺少笔墨的松弛感，只好全部推掉重来。</p>
+      <p>中途还完整画过一版「天坛雪夜」，把天空压暗、给屋檐和宫墙打上暖光。做完挂着看了一会儿，总觉得太沉，少了雪后放晴那种透亮劲，又退回了白天的淡纸天光，把全卷的墨色和纸底明度重新校了一遍。</p>
+      <p>手机竖屏、半屏桌面和祈年殿也折腾过几轮：竖屏起初构图挤压、远林错位，后来按传统立轴三远重排——远山与祈年殿对齐到同一条上中远雪线，寒林从原画自身采样渐远续接到左侧画边，中段留出大片雪原，古柏按自然比例压在左下；桌面半屏时也会自动补齐古柏树冠，不再在画幅顶边切出平口。此前还试过给祈年殿加重硬笔骨线，结果反而把屋檐画僵了，最后果断撤回硬线条，留回柔润的水墨晕染。</p>
+      <p>画里的雪和鸟也推倒重来过几轮。早期飘雪靠三层解析网格平铺循环，近景偶尔滚出过大的白雪团、也没有落到岩石上停留融化的实感，后来整个换成 2.5D 物理落雪与柏枝抖雪系统。远景飞鸟曾试过画齐身首尾翼，放大看反倒像生硬的卡通海鸥，直到回归国画「远鸟无形、豆粒画鸟」的点厾撇捺才融进远岚。近景喜鹊更是折腾了三轮：初版工笔拟合逼真却浮在画外、摆动如饮水鸟；二版改写意灰喜鹊后起飞拍翅偏慢、长尾飘逸飞出了“凤凰感”，进场又差点落在枝头外的空处；最终实景逐像素标定古柏覆雪实枝，改走传统国画黑白双喜鹊，把全部 8 段动作严格原地归一化并改成 6.45 Hz 疾拍与收翼波浪飞，才算真正有了天坛冬日生灵的稳重与机敏。</p>
+      <p>整幅画前后经历了数十轮整幅目检与推翻重画，跑过 11 套离线与显卡拟合蒸馏管线、数千步可微梯度优化和十余万组飘雪参数搜索，从数万条候选笔触里筛出了如今的 1,470 余笔静态飞白焦墨与 56 笔时序双喜鹊笔触。落到代码里的每一步，其实都在照着真实画水墨山水的方式走：先铺带青檀纤维与竹帘纹的宣纸底，再「染天留雪、借地为雪」；由远及近，远山顺着纸纹破墨渗化进寒雾，中景祈年殿和红墙用浅绛旧花青、泥金与朱磦薄染托白、绝不勾死黑边；前景古柏与雪石先以传统饾版木版水印的思路层层积墨打底，再落多毫干笔飞白拉出树皮与岩骨，最后用松烟焦墨在树节、石隙和寒枝上点睛提神，添上从古柏实枝跃落雪坡复入远林的传统黑白双喜鹊与远天点墨孤禽，连题跋与「雪霁」朱印都压进纸纹里收尾——用代码在浏览器里把一幅画从宣纸到落款一步步画出来。</p>
+    </section>
+
+    <section id="hosting">
+      <h2>构建与部署</h2>
+      <p>前端没用 React 或 Vue，纯原生 TypeScript 加 Vite 8 打包。画面里出现的几个汉字用工具按字表单独裁了 WOFF2 字体子集，校验脚本每次构建都会检查有没有缺字，也不从外部拉字体。命令行直接 <code>curl</code> 首页时，服务端会返回一小段纯文本题诗，不吐网页源码。</p>
+      <p>代码签名提交后，CI 先跑格式检查、类型检查、单元测试，再拉起无头浏览器分别测桌面和手机端的渲染与降级，产物核对文件白名单和 <code>sha384</code> 完整性校验后，预压缩 gzip 原子切换软链接上线。</p>
+      <p>线上跑在一台 FreeBSD 主机上。源站只负责吐出约 2 KB 的入口页，带哈希的脚本、样式和字体全走边缘 CDN 分发并挂了 WAF 限速和恶意 IP 拦截；源站回源口单独隔离并校验自定义令牌，绕过 CDN 探测会直接断开。主机层由 FreeBSD PF 防火墙配合 Nginx 限流和自动封禁脚本守门，另外加了 <code>robots.txt</code>、<code>X-Robots-Tag</code>、<code>TDM-Reservation</code> 和爬虫拦截，不做搜索引擎收录。</p>
+
+    </section>
+
+    <aside class="placard-wrap" aria-label="作品展签">
+      <div class="placard">
+        <div class="placard-head">
+          <p class="placard-title">《天坛雪霁》</p>
+          <span class="placard-meta">数字水墨</span>
+        </div>
+        <dl class="placard-list">
+          <div class="item">
+            <dt>媒材</dt>
+            <dd>离屏 Canvas、PixiJS v8 与手写 GLSL 300 es 着色器，无任何位图图片</dd>
+          </div>
+          <div class="item">
+            <dt>笔法</dt>
+            <dd>36 层墨雪朱红套色，1,470 余笔飞白焦墨，56 笔时序黑白双喜鹊，2.5D 物理落雪</dd>
+          </div>
+          <div class="item">
+            <dt>算力</dt>
+            <dd>19 次离线 GPU 拟合与时序蒸馏（NVIDIA A100 × 1、L4 × 7、Tesla T4 × 11）</dd>
+          </div>
+          <div class="item">
+            <dt>体量</dt>
+            <dd>入口页约 2 KB，全卷静态资源约 685 KB（gzip），渲染上限 380 万像素</dd>
+          </div>
+        </dl>
+      </div>
+    </aside>
+
+    <footer class="colophon">
+      <span>无脚本静态页</span>
+      <span>三零一四</span>
+    </footer>
+  </article>
+</div>
+</body>
+</html>
