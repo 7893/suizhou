@@ -239,10 +239,8 @@ void main() {
   float sunStrength=(sunBeam*.76+sunHalo*.58)*(.64+.36*sunLight);
   color*=mix(vec3(.984,.989,.997),vec3(1.036,1.015,.968),sunStrength);
 
-  // Foreground ancient cypress, rocks & twigs: pre-baked granulation, capillary rim & pine-soot jiaomo.
-  float crownMask=smoothstep(.66,.16,p.y)*(1.0-smoothstep(.42,.68,p.x));
-  float sway=(wind.x*.0013+sin(u_time*.68+p.y*7.5)*.0004)*crownMask;
-  vec4 fgPaint=sampleLayer(u_foreground,v_uv+vec2(sway,0.0));
+  // Foreground ancient cypress, rocks & twigs: rooted steady like ancient Song cypress ("古柏凝重如磐").
+  vec4 fgPaint=sampleLayer(u_foreground,v_uv);
   color=glazeOver(color,fgPaint,paperH,.68);
 
   // GPU VGG-16 distilled traditional Chinese ink Black-and-White Double Magpies ("黑白双喜"):

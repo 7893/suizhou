@@ -70,7 +70,7 @@ void main() {
   }
   float w = clamp(1.0 - dot(res.rgb, vec3(.299, .587, .114)), 0.0, 1.0);
   res.rgb = clamp(res.rgb - vec3((.50 - paperH) * (hazeZone < .02 ? .045 : .04) * w), 0.0, 1.0);
-  res.a = clamp(pow(res.a, .90) * 1.12, 0.0, 1.0);
+  res.a = clamp(pow(res.a, 1.04) * 1.06 * smoothstep(.008, .042, res.a), 0.0, 1.0);
   res.rgb = mix(res.rgb, vec3(.41, .46, .50), .13 * res.a);
   outColor = res;
 }

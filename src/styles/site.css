@@ -94,24 +94,15 @@ h1 {
 	transform: rotate(-3deg);
 }
 body[data-view="beijing"] .inscription {
-	mix-blend-mode: multiply;
-}
-body[data-view="beijing"] .inscription h1 {
-	color: #26292a;
-	filter: url(#xuan-ink-bleed);
-}
-body[data-view="beijing"] .inscription p {
-	color: #4f544d;
-}
-body[data-view="beijing"] .seal {
-	margin-top: 76px;
-	margin-right: -28px;
-	opacity: 0.9;
-	background: #964234;
-	border-color: #9e4536;
-	outline-color: #96423488;
-	box-shadow: 0 0 1.5px rgba(150, 66, 52, 0.25);
-	filter: url(#stone-seal-carve) contrast(1.03);
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	clip-path: inset(50%);
+	white-space: nowrap;
 }
 body[data-view="beijing"] .work-mark {
 	mix-blend-mode: multiply;

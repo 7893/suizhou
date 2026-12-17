@@ -14,6 +14,7 @@ import {
 	paintFarHills,
 	softenTop,
 } from "./hills/paint.ts";
+import { paintBeijingInscription } from "./paper/inscription.ts";
 import { paintSkyAtmosphere } from "./paper/sky.ts";
 import { paintRightSnowfieldContour } from "./paper/snowfield.ts";
 import { daylightPaper } from "./pigments.ts";
@@ -28,10 +29,11 @@ export function createBeijing(width: number, height: number) {
 		beijingLayers,
 	);
 
-	// 1. Xuan paper ground, winter cloud sky ("染天留雪"), and open snowfield contours.
+	// 1. Xuan paper ground, winter cloud sky ("染天留雪"), snowfield contours & scroll inscription.
 	paintPaper(createBrush(contexts.paper, 101), W, H, false, daylightPaper);
 	paintSkyAtmosphere(contexts.paper, W, H, portrait);
 	paintRightSnowfieldContour(contexts.paper, W, H, portrait);
+	paintBeijingInscription(contexts.paper, W, H, portrait);
 
 	// 2. Depth layers in traditional far-to-near ink order: Western Hills -> Temple -> Ancient Cypress.
 	const artHeight = Math.max(

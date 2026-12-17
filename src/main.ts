@@ -6,7 +6,7 @@ import { createPreparation } from "./app/preparation.ts";
 import { createRoomControls } from "./app/room-controls.ts";
 import { createSceneLoader } from "./app/scene-loader.ts";
 import { viewportSize } from "./app/viewport.ts";
-import { arrivalText } from "./config/copy.ts";
+import { arrivalText, copy } from "./config/copy.ts";
 import { hiddenScenes } from "./config/scenes.ts";
 import { createJourney, scenes } from "./motion/journey.ts";
 import { createWind } from "./motion/wind.ts";
@@ -41,6 +41,7 @@ let [renderer] = await Promise.all([
 let context: CanvasRenderingContext2D | null = null,
 	painting: Scene | undefined;
 let lost = false,
+	disposed = false,
 	time = 0,
 	selectionToken = 0,
 	resizeTimer: number | undefined;
@@ -284,6 +285,7 @@ window.addEventListener("pagehide", (event) => {
 	animation.stop();
 	preparation.stop();
 	if (!event.persisted) {
+		disposed = true;
 		roomControls.dispose();
 		journey.dispose();
 		animation.dispose();
@@ -351,3 +353,23 @@ canvas.addEventListener("webglcontextrestored", (event) => {
 });
 resize();
 animation.sync();
+if (document.fonts) {
+	const titleReady = document.fonts.check(
+		'400 32px "Scene Title"',
+		copy.scenes.beijing.title,
+	);
+	const poemSample = copy.site.signature + copy.scenes.beijing.poem.join("");
+	const poemReady = document.fonts.check('400 16px "Scene Poem"', poemSample);
+	if (!titleReady || !poemReady) {
+		void Promise.all([
+			document.fonts.load('400 32px "Scene Title"', copy.scenes.beijing.title),
+			document.fonts.load('400 16px "Scene Poem"', poemSample),
+		])
+			.then(() => {
+				if (lost || disposed) return;
+				dimensions = "";
+				resize();
+			})
+			.catch(() => {});
+	}
+}

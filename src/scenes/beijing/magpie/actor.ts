@@ -26,13 +26,16 @@ in vec2 aPos;
 in vec2 aLocal;
 in vec4 aColor;
 in float aSoft;
+in float aTaper;
 out vec2 vLocal;
 out vec4 vColor;
 out float vSoft;
+out float vTaper;
 void main() {
   vLocal = aLocal;
   vColor = aColor;
   vSoft = aSoft;
+  vTaper = aTaper;
   gl_Position = vec4(aPos, 0.0, 1.0);
 }
 `;
@@ -42,20 +45,31 @@ precision highp float;
 in vec2 vLocal;
 in vec4 vColor;
 in float vSoft;
+in float vTaper;
 out vec4 outColor;
 void main() {
-  float d2 = dot(vLocal, vLocal);
+  float ax = abs(vLocal.x);
+  if (ax >= 1.0) discard;
+  float yScale = vTaper > 0.001 ? pow(max(1e-4, 1.0 - ax * ax), 0.42 * vTaper) : 1.0;
+  vec2 q = vec2(vLocal.x, vLocal.y / max(0.08, yScale));
+  float d2 = dot(q, q);
   if (d2 >= 1.0) discard;
   float d = sqrt(d2 + 1e-6);
-  float t = clamp((d - (1.0 - vSoft)) / max(0.03, vSoft), 0.0, 1.0);
+  float tooth = vTaper > 0.05
+    ? sin(gl_FragCoord.x * 1.37 + gl_FragCoord.y * 0.91) *
+      sin(gl_FragCoord.x * 0.43 - gl_FragCoord.y * 1.63) *
+      0.075 * vTaper * smoothstep(0.32, 0.96, d)
+    : 0.0;
+  float t = clamp((d + tooth - (1.0 - vSoft)) / max(0.03, vSoft), 0.0, 1.0);
   float mask = 1.0 - t * t * (3.0 - 2.0 * t);
-  float a = vColor.a * mask;
+  float tipFade = 1.0 - 0.16 * vTaper * ax * ax;
+  float a = vColor.a * mask * tipFade;
   outColor = vec4(vColor.rgb * a, a);
 }
 `;
 
-// 9 floats per vertex: x, y (clip), lx, ly (-1..1), r, g, b, a, softness
-const FLOATS_PER_VERT = 9;
+// 10 floats per vertex: x, y (clip), lx, ly (-1..1), r, g, b, a, softness, taper
+const FLOATS_PER_VERT = 10;
 // Budget: 2 birds * (56 strokes + 2 shadow/snow-lip) + 14 prints * 6 + 32 puffs = 232 max quads
 const MAX_QUADS = 260;
 
@@ -128,6 +142,12 @@ export function createMagpieLayer() {
 				stride: FLOATS_PER_VERT * 4,
 				offset: 8 * 4,
 			},
+			aTaper: {
+				buffer: vertexBuffer,
+				format: "float32",
+				stride: FLOATS_PER_VERT * 4,
+				offset: 9 * 4,
+			},
 		},
 		indexBuffer: indices,
 	});
@@ -189,16 +209,25 @@ export function createMagpieLayer() {
 				b: number,
 				a: number,
 				soft: number,
+				taper = 0,
 			) {
 				if (quadCount >= MAX_QUADS || a <= 0.003) return;
 				quadCount++;
-				const cs = Math.cos(theta);
-				const sn = Math.sin(theta);
+				let rx = rxPx;
+				let ry = ryPx;
+				let ang = theta;
+				if (taper > 0 && ry > rx) {
+					rx = ryPx;
+					ry = rxPx;
+					ang += Math.PI * 0.5;
+				}
+				const cs = Math.cos(ang);
+				const sn = Math.sin(ang);
 				for (let k = 0; k < 4; k++) {
 					const lx = CORNERS[k][0];
 					const ly = CORNERS[k][1];
-					const dx = lx * rxPx * cs - ly * ryPx * sn;
-					const dy = lx * rxPx * sn + ly * ryPx * cs;
+					const dx = lx * rx * cs - ly * ry * sn;
+					const dy = lx * rx * sn + ly * ry * cs;
 					vertexData[ptr++] = (px + dx) * invW - 1;
 					vertexData[ptr++] = 1 - (py + dy) * invH;
 					vertexData[ptr++] = lx;
@@ -208,6 +237,7 @@ export function createMagpieLayer() {
 					vertexData[ptr++] = b;
 					vertexData[ptr++] = a;
 					vertexData[ptr++] = soft;
+					vertexData[ptr++] = taper;
 				}
 			}
 
@@ -222,6 +252,7 @@ export function createMagpieLayer() {
 				b: number,
 				a: number,
 				soft = 0.5,
+				taper = 0.45,
 			) {
 				const dx = x1 - x0;
 				const dy = y1 - y0;
@@ -238,6 +269,7 @@ export function createMagpieLayer() {
 					b,
 					a,
 					soft,
+					taper,
 				);
 			}
 
@@ -342,6 +374,10 @@ export function createMagpieLayer() {
 						bird.mistVeil,
 						bird.visAlpha,
 					);
+					const elongation =
+						Math.max(rxPx, ryPx) / Math.max(0.5, Math.min(rxPx, ryPx));
+					const taper =
+						elongation > 1.85 ? Math.min(0.76, (elongation - 1.85) * 0.24) : 0;
 					pushQuad(
 						baseX + cx * unitPx,
 						baseY + cy * unitPx,
@@ -353,6 +389,7 @@ export function createMagpieLayer() {
 						b,
 						a,
 						style[3],
+						taper,
 					);
 				}
 
@@ -494,17 +531,21 @@ export function drawStaticMagpies(
 				baseY + pose[k + 1] * unitPx,
 			);
 			ctx.rotate(pose[k + 4] * sp.dir);
+			const rx = Math.max(0.75, pose[k + 2] * unitPx);
+			const ry = Math.max(0.65, pose[k + 3] * unitPx);
 			ctx.fillStyle = `rgba(${Math.round(r * 255)},${Math.round(g * 255)},${Math.round(b * 255)},${a.toFixed(3)})`;
 			ctx.beginPath();
-			ctx.ellipse(
-				0,
-				0,
-				Math.max(0.75, pose[k + 2] * unitPx),
-				Math.max(0.65, pose[k + 3] * unitPx),
-				0,
-				0,
-				Math.PI * 2,
-			);
+			if (Math.max(rx, ry) / Math.max(0.5, Math.min(rx, ry)) > 2.0) {
+				const maj = Math.max(rx, ry);
+				const min = Math.min(rx, ry);
+				if (ry > rx) ctx.rotate(Math.PI * 0.5);
+				ctx.moveTo(-maj, 0);
+				ctx.quadraticCurveTo(0, -min * 1.28, maj, 0);
+				ctx.quadraticCurveTo(0, min * 1.28, -maj, 0);
+				ctx.closePath();
+			} else {
+				ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+			}
 			ctx.fill();
 			ctx.restore();
 		}

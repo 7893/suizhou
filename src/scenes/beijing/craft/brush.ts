@@ -59,11 +59,14 @@ function paintWetRibbon(
 		const invLen = 1 / Math.max(0.001, Math.hypot(dx, dy));
 		const nx = -dy * invLen;
 		const ny = dx * invLen;
-		// Subtle cangfeng (藏锋) entry weight & smooth calligraphic pressure taper
+		// Subtle cangfeng (藏锋) entry weight & calligraphic "提锋收尖" trailing tip taper
+		const arch = Math.sin(Math.PI * t);
 		const entry = 1 + 0.12 * Math.exp(-((t - 0.12) * (t - 0.12)) / 0.01);
+		const tipLift = 1 - 0.86 * t ** 2.6;
 		const pressure =
-			(0.29 + 0.71 * Math.sqrt(Math.sin(Math.PI * t))) *
-			(roughness > 0 ? entry : 1);
+			roughness > 0
+				? (0.22 * (1 - t) + 0.82 * arch ** 0.58) * entry * tipLift
+				: 0.29 + 0.71 * Math.sqrt(arch);
 		const half = width * pressure * 0.5;
 		// Smooth low-frequency organic edge contour (zero harsh jagged spikes)
 		const waveU =
@@ -117,8 +120,9 @@ function paintContinuousBristles(
 ) {
 	const len = Math.hypot(x1 - x0, y1 - y0);
 	const steps = Math.max(7, Math.ceil(len / 2.2));
+	const isFine = width < 5.0;
 	ctx.strokeStyle = color;
-	ctx.lineCap = "round";
+	ctx.lineCap = "butt";
 	ctx.lineJoin = "round";
 
 	for (let b = 0; b < bristles.length; b++) {
@@ -126,18 +130,17 @@ function paintContinuousBristles(
 		const h0 = strokeHash(seed + b * 19.1, x0 * 0.11);
 		const h1 = strokeHash(seed + b * 27.3, y0 * 0.13);
 		// Each outer bristle starts slightly later and finishes dry earlier, leaving natural
-		// white Xuan-paper hair streaks ("飞白") running continuously along the stroke spine.
+		// white Xuan-paper hair streaks ("飞白") while letting the fine ribbon tip taper cleanly.
 		const edgeFactor = Math.abs(offsetFrac);
-		const tStart = edgeFactor * 0.18 * h0;
-		const tEnd = 1 - edgeFactor * (0.28 + 0.32 * h1);
+		const tStart = edgeFactor * 0.18 * h0 + (isFine ? 0.05 : 0);
+		const tEnd = (isFine ? 0.84 : 0.96) - edgeFactor * (0.26 + 0.3 * h1);
 		if (tEnd <= tStart + 0.15) continue;
 
 		const bristleW = Math.max(
-			0.55,
-			(width / (bristles.length + 0.8)) * (0.95 - edgeFactor * 0.35),
+			0.45,
+			(width / (bristles.length + 0.85)) * (0.92 - edgeFactor * 0.36),
 		);
-		ctx.beginPath();
-		let started = false;
+		const pts: [number, number][] = [];
 		for (let step = 0; step <= steps; step++) {
 			const t = tStart + (step / steps) * (tEnd - tStart);
 			const u = 1 - t;
@@ -149,25 +152,34 @@ function paintContinuousBristles(
 			const nx = -dy * invLen;
 			const ny = dx * invLen;
 
-			const pressure = 0.29 + 0.71 * Math.sqrt(Math.sin(Math.PI * t));
+			const arch = Math.sin(Math.PI * t);
+			const tipLift = 1 - 0.82 * t ** 2.4;
+			const pressure = (0.2 * (1 - t) + 0.8 * arch ** 0.58) * tipLift;
 			// Gentle bristle splay toward the drier trailing half
-			const splay = 1 + t * 0.22;
-			const drift = Math.sin(t * 5.2 + seed + b * 2.1) * 0.06;
+			const splay = 1 + t * (isFine ? 0.12 : 0.22);
+			const drift = Math.sin(t * 5.2 + seed + b * 2.1) * 0.05;
 			const dist = (offsetFrac * splay + drift) * width * pressure;
-			const px = x + nx * dist;
-			const py = y + ny * dist;
-			if (!started) {
-				ctx.moveTo(px, py);
-				started = true;
-			} else {
-				ctx.lineTo(px, py);
-			}
+			pts.push([x + nx * dist, y + ny * dist]);
 		}
-		ctx.lineWidth = bristleW;
-		ctx.globalAlpha = Math.min(
+
+		// Two-stage tapered hair stroke: rooted body transitioning to a fine dry trailing wisp.
+		const mid = Math.max(2, Math.floor(pts.length * 0.62));
+		const baseAlpha = Math.min(
 			0.92,
-			opacity * (0.85 - edgeFactor * 0.35) * (0.78 + 0.34 * h0),
+			opacity * (0.84 - edgeFactor * 0.35) * (0.78 + 0.34 * h0),
 		);
+		ctx.beginPath();
+		ctx.moveTo(pts[0][0], pts[0][1]);
+		for (let i = 1; i <= mid; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+		ctx.lineWidth = bristleW;
+		ctx.globalAlpha = baseAlpha;
+		ctx.stroke();
+
+		ctx.beginPath();
+		ctx.moveTo(pts[mid][0], pts[mid][1]);
+		for (let i = mid + 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+		ctx.lineWidth = Math.max(0.35, bristleW * 0.52);
+		ctx.globalAlpha = baseAlpha * 0.62;
 		ctx.stroke();
 	}
 }
