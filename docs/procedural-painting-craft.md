@@ -1,5 +1,7 @@
 # 程序作画（水墨与水彩）核心技术、算法与工艺沉淀
 
+[文档目录](README.md) · [天坛雪霁研究](research/README.md) · [论文原件与中文精读](research/references/README.md)
+
 > 本文档与 [ink-painting-study.md](./ink-painting-study.md) 配套：前者解决**“真名画该长什么样”**（审美与笔墨法度），本文档解决**“如何用代码、着色器与 GPU 把它画出来”**（图形学原理、工程算法与《天坛雪霁》升级路线图）。
 
 ---

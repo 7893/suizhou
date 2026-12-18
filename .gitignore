@@ -36,3 +36,6 @@ test-results/
 # Temporary files
 *.tmp
 *.temp
+
+# Local reference PDFs (retained locally; cited via source links in docs)
+docs/research/references/pdf/*.pdf

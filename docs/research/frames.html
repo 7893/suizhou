@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>天坛雪霁 · 画幅定位示意</title><style>
+*{box-sizing:border-box}html{scroll-padding-top:15px}body{background:#f8f6f0;color:#26383b;margin:0;font:17px/1.85 system-ui,"PingFang SC",sans-serif}
+header,article,.panel{width:min(94%,990px);margin:auto;padding:36px 2%}
+header{padding-bottom:10px}header b,h1,h2{font-family:"Songti SC",STSong,serif}
+header b{font-size:clamp(32px,5vw,58px);font-weight:500;display:block;line-height:1.35;margin:10px 0}
+h1{line-height:1.45;margin:12px 0;font-size:clamp(27px,4vw,39px)}h2{font-size:1.38em;line-height:1.5;margin:1.8em 0 .6em}
+article,.panel{border-bottom:1px solid #c9cec5}
+small,a{color:#924631}small{font-size:14px;letter-spacing:.08em}
+a{text-underline-offset:4px}nav{display:flex;flex-wrap:wrap;gap:3px 18px;font-size:15px}
+p,li,td{overflow-wrap:anywhere}li+li{margin-top:9px}ul,ol{padding-left:1.45em}
+.scroll,pre{overflow:auto}table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.65;min-width:590px}
+td,th{padding:11px;text-align:left;vertical-align:top;border-bottom:1px solid #d6dbd6}th,pre{background:#e8ece7}
+code{font-size:.9em;color:#315255;background:#e9ece7;padding:.1em .24em;border-radius:3px}pre{padding:16px}
+.panel{padding-top:20px}input{accent-color:#93452d;margin:0 5px 0 0}label{font-size:15px;margin-right:14px;cursor:pointer;display:inline-block}
+input:checked+label{color:#90381d;font-weight:650}.view{display:none;margin:15px 0 0}
+#v0:checked~.v0,#v1:checked~.v1,#v2:checked~.v2,#v3:checked~.v3{display:block}
+.stage{position:relative;margin:auto;max-width:100%}
+.layer{pointer-events:none;position:absolute;inset:0}
+.dot{position:absolute;transform:translate(-50%,-50%);height:20px;width:20px;text-align:center;border:1px solid white;border-radius:100%;font:600 12px/18px sans-serif;color:white;background:#9b4228;box-shadow:0 1px 3px #0006}
+.fg{background:#165b62}.exit{background:#665276}.horizon{position:absolute;left:0;right:0;border-top:1.5px dashed #9b4228;box-shadow:0 1px 0 #fff9}
+.caption{color:#526365;font-size:14px;margin:12px 0}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;text-align:center;font-size:14px}
+.model{background:linear-gradient(#e5eae8,#f6f6f2);border:1px solid #c5cdc7;position:relative}
+@media(max-width:620px){body{font-size:16px}header,article,.panel{padding:23px 2%}label{font-size:14px;margin-right:7px}.dot{height:16px;width:16px;font:11px/14px sans-serif}.grid{gap:4px;font-size:12px}.caption{font-size:13px}td,th{padding:8px}h2{font-size:1.28em}}
+@media print{article{break-before:page}.view{display:block}.stage{max-width:72%}table{min-width:0;font-size:11px}nav,input,label{display:none}}
+</style>
+<body id="top">
+<header><small>随舟　 /　 北京　　2026.12.18</small><b>天坛雪霁 · 画幅定位示意</b>
+<nav><a href="README.md">研究目录</a><a href="beijing/README.md">手记</a><a href="beijing/01-looking.md">中檐</a><a href="beijing/02-strokes.md">焦墨</a><a href="beijing/03-frames.md">画框</a><a href="beijing/04-dependencies.md">鸟与雪</a><a href="beijing/05-fitting.md">算稿</a></nav></header>
+<section class="panel" id="frames">
+<input checked="" id="v0" name="view" type="radio"/>
+<label for="v0">横屏</label>
+<input id="v1" name="view" type="radio"/>
+<label for="v1">近方窗</label>
+<input id="v2" name="view" type="radio"/>
+<label for="v2">手机</label>
+<input id="v3" name="view" type="radio"/>
+<label for="v3">分界推算</label>
+<p class="caption">示意图仅显示按源码计算的定位点和地平线。选择画幅可比较相对位置。</p>
+<div class="view v0">
+<div class="stage model" style="width:970px;aspect-ratio:1440/900">
+<div class="layer">
+<span class="horizon" style="top:70.5%"></span>
+<span class="dot" style="left:80.0%;top:64.0%">殿</span>
+<span class="dot fg" style="left:37.8000%;top:49.6%">甲</span>
+<span class="dot fg" style="left:43.6%;top:57.6%">乙</span>
+<span class="dot exit" style="left:61.8%;top:62.5%">离</span>
+<span class="dot" style="left:79.9080%;top:58.3128%">檐</span></div></div>
+<div class="caption">1440 × 900　·　殿为城景定位点，檐为中檐暗笔中点，甲乙为两只鹊的栖点，离为甲的名义离场目标。虚线标出模拟地平线。<br/>名义离场目标比地平线高 72.0 个 CSS 像素。到达目标时鸟已完全淡出。</div></div>
+<div class="view v1">
+<div class="stage model" style="width:610px;aspect-ratio:860/940">
+<div class="layer">
+<span class="horizon" style="top:79.6230%"></span>
+<span class="dot" style="left:80.0%;top:75.1331%">殿</span>
+<span class="dot fg" style="left:37.8%;top:65.1864%">甲</span>
+<span class="dot fg" style="left:43.6%;top:70.7124%">乙</span>
+<span class="dot exit" style="left:61.8%;top:74.0970%">离</span>
+<span class="dot" style="left:79.9080%;top:71.2048%">檐</span></div></div>
+<div class="caption">860 × 940　·　殿为城景定位点，檐为中檐暗笔中点，甲乙为两只鹊的栖点，离为甲的名义离场目标。虚线标出模拟地平线。<br/>名义离场目标比地平线高 51.9 个 CSS 像素。到达目标时鸟已完全淡出。</div></div>
+<div class="view v2">
+<div class="stage model" style="width:360px;aspect-ratio:390/844">
+<div class="layer">
+<span class="horizon" style="top:48.6776%"></span>
+<span class="dot" style="left:69.4999%;top:45.4%">殿</span>
+<span class="dot fg" style="left:48.3699%;top:80.6814%">甲</span>
+<span class="dot fg" style="left:57.94%;top:84.2839%">乙</span>
+<span class="dot exit" style="left:87.9699%;top:86.4905%">离</span>
+<span class="dot" style="left:69.3215%;top:42.5322%">檐</span></div></div>
+<div class="caption">390 × 844　·　殿为城景定位点，檐为中檐暗笔中点，甲乙为两只鹊的栖点，离为甲的名义离场目标。虚线标出模拟地平线。<br/>名义离场目标比地平线低 319.1 个 CSS 像素。到达目标时鸟已完全淡出。</div></div>
+<div class="view v3">
+<div class="grid"><div><b>849 × 1000</b>
+<div class="model" style="aspect-ratio:849/1000">
+<div class="layer">
+<span class="horizon" style="top:49.3487%"></span>
+<span class="dot" style="left:69.4999%;top:45.4%">殿</span>
+<span class="dot fg" style="left:26.9611%;top:76.6892%">甲</span></div></div>殿定位点 y 454.0<br/>栖点 y 766.9</div><div><b>850 × 1000</b>
+<div class="model" style="aspect-ratio:850/1000">
+<div class="layer">
+<span class="horizon" style="top:81.0683%"></span>
+<span class="dot" style="left:80.0%;top:76.897%">殿</span>
+<span class="dot fg" style="left:37.8%;top:67.6558%">甲</span></div></div>殿定位点 y 769.0<br/>栖点 y 676.6</div><div><b>851 × 1000</b>
+<div class="model" style="aspect-ratio:851/1000">
+<div class="layer">
+<span class="horizon" style="top:81.0461%"></span>
+<span class="dot" style="left:80.0%;top:76.8698%">殿</span>
+<span class="dot fg" style="left:37.8%;top:67.6177%">甲</span></div></div>殿定位点 y 768.7<br/>栖点 y 676.2</div></div><p class="caption">几何示意，未渲染这三种画幅。殿为城景定位点，甲为第一只鹊的栖点，虚线为模拟地平线。坐标向下增大。849 到 850 之间两点的上下关系交换。</p></div>
+<div class="caption">计算依据见<a href="beijing/03-frames.md">画框与落点</a>。</div>
+</section></body></html>
