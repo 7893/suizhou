@@ -1,16 +1,16 @@
 # 《天坛雪霁》论文出处与中文总结
 
-[研究目录](../README.md) · [按问题精读](../reading.md) · [28 项研究的综合述评](../synthesis.md) · [四组画面对照](../../scenes/beijing/experiments/next.md) · [项目方法总结](../../scenes/beijing/experiments/methods.md)
+[研究目录](../README.md) · [按问题精读](../reading.md) · [28 项研究的综合述评](../synthesis.md) · [四组画面对照](../../scenes/beijing/next.md) · [项目方法总结](../../scenes/beijing/methods.md)
 
 按作者、年份或关键词检索本页。[查看本地原件归档清单](pdf/README.md)与 [SHA256 校验清单](SHA256SUMS)。点击题名看中文精读和页码标注，点击编号看初读时的项目推论。所有第三方论文原件 PDF 仅保留在本地目录（`.gitignore` 忽略），不随仓库再分发；公开仓库通过下表提供完整外部出处、作者代码与版本核对说明。题名采用中文译名。
 
 | 项目问题 | 建议先读 | 对应记录 |
 |---|---|---|
-| 误差下降，为什么整画反而生硬 | [E 感知相似性](../reading.md#ref-e)、[F 个人偏好](../reading.md#ref-f)、[02 国画情感](../reading.md#ref-02) | [中檐判断](../../scenes/beijing/notes/01-looking.md) |
-| 让雪更亮，该改笔锋还是叠色 | [A 笔头形变](../reading.md#ref-a)、[B 水彩](../reading.md#ref-b)、[04 纸内渗流](../reading.md#ref-04) | [笔刷与色键](../../scenes/beijing/notes/02-strokes.md) |
-| 树皮走向和焦墨疏密怎样分开调 | [06 树木](../reading.md#ref-06)、[12 长笔](../reading.md#ref-12)、[16 分区](../reading.md#ref-16) | [古柏的十八笔](../../scenes/beijing/notes/02-strokes.md) |
-| 离线拟合能否代替浏览器回看 | [C 矢量光栅](../reading.md#ref-c)、[D 覆盖顺序](../reading.md#ref-d)、[15 简化](../reading.md#ref-15) | [从算稿到定稿](../../scenes/beijing/notes/05-fitting.md) |
-| 鸟飞起来，笔触和遮挡如何保持一致 | [20 绘画动画](../reading.md#ref-20)、[07 笔序](../reading.md#ref-07) | [鸟、雪和遮挡](../../scenes/beijing/notes/04-dependencies.md) |
+| 误差下降，为什么整画反而生硬 | [E 感知相似性](../reading.md#ref-e)、[F 个人偏好](../reading.md#ref-f)、[02 国画情感](../reading.md#ref-02) | [中檐判断](../../scenes/beijing/01-looking.md) |
+| 让雪更亮，该改笔锋还是叠色 | [A 笔头形变](../reading.md#ref-a)、[B 水彩](../reading.md#ref-b)、[04 纸内渗流](../reading.md#ref-04) | [笔刷与色键](../../scenes/beijing/02-strokes.md) |
+| 树皮走向和焦墨疏密怎样分开调 | [06 树木](../reading.md#ref-06)、[12 长笔](../reading.md#ref-12)、[16 分区](../reading.md#ref-16) | [古柏的十八笔](../../scenes/beijing/02-strokes.md) |
+| 离线拟合能否代替浏览器回看 | [C 矢量光栅](../reading.md#ref-c)、[D 覆盖顺序](../reading.md#ref-d)、[15 简化](../reading.md#ref-15) | [从算稿到定稿](../../scenes/beijing/05-fitting.md) |
+| 鸟飞起来，笔触和遮挡如何保持一致 | [20 绘画动画](../reading.md#ref-20)、[07 笔序](../reading.md#ref-07) | [鸟、雪和遮挡](../../scenes/beijing/04-dependencies.md) |
 
 ## 笔触、介质和视觉评价
 

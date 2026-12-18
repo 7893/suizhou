@@ -136,4 +136,4 @@ Yinsheng Yao、Yan Liu、Chen Ye，2026 年，《HCSU：历史书法细粒度风
 
 **用于本画**　评题字看笔路与墨量，评朱印看边框、字腔与印泥覆盖。碑拓、纸上墨迹、朱印的缺损来自不同过程。即使视觉上都有破口，也没有理由让三者共用同一种破损纹理。关于朱印的建议是项目推论，论文没有验证印章效果。
 
-继续阅读[数字绘画中的笔触、取舍与时间](round2-painting.md)或[下一轮实验](../../scenes/beijing/experiments/next.md)。
+继续阅读[数字绘画中的笔触、取舍与时间](round2-painting.md)或[下一轮实验](../../scenes/beijing/next.md)。
