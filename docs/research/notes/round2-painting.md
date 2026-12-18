@@ -1,8 +1,8 @@
 # 数字绘画：一幅画需要多少笔，哪些东西应该动
 
-[返回研究索引](README.md) · 第二轮选读 · 2026 年 12 月 17 日
+[返回研究索引](../README.md) · 第二轮选读 · 2026 年 12 月 17 日
 
-以下十一篇延续[水墨和书法选读](06-ink.md)的编号。论文关注的任务各不相同。找出最接近参考的曲线、生成一幅新山水、让画里的喜鹊活动，需要分别评价。预印本年份按所引公开稿记录。以下为选读与项目推论，未运行论文代码。
+以下十一篇延续[水墨和书法选读](round2-ink.md)的编号。论文关注的任务各不相同。找出最接近参考的曲线、生成一幅新山水、让画里的喜鹊活动，需要分别评价。预印本年份按所引公开稿记录。以下为选读与项目推论，未运行论文代码。
 
 ## 一、决定在哪里落笔
 
@@ -12,7 +12,7 @@
 
 Aaron Hertzmann，1998 年，《用多种尺寸的曲线笔触生成绘画效果》。[纽约大学作者项目页，方法摘要](https://mrl.cs.nyu.edu/publications/painterly98/) · [论文](https://mrl.cs.nyu.edu/publications/painterly98/hertzmann-siggraph98.pdf)
 
-[文献 12 的精读与适用范围](references/reading.md#ref-12)
+[文献 12 的精读与适用范围](../reading.md#ref-12)
 
 先用大笔概括画面，再把已有画面与对应尺度上平滑过的参考比较，在相差较大的地方补小笔。这解释了多尺度方法怎样分配精力，也暴露一个局限：复杂的树皮很容易比空旷雪地获得更多笔触。
 
@@ -24,7 +24,7 @@ Aaron Hertzmann，1998 年，《用多种尺寸的曲线笔触生成绘画效果
 
 Zhewei Huang 等，2019 年，《用基于模型的深度强化学习学习绘画》。[国际计算机视觉会议论文，摘要与图 1](https://openaccess.thecvf.com/content_ICCV_2019/papers/Huang_Learning_to_Paint_With_Model-Based_Deep_Reinforcement_Learning_ICCV_2019_paper.pdf#page=1)
 
-[文献 13 的精读与适用范围](references/reading.md#ref-13)
+[文献 13 的精读与适用范围](../reading.md#ref-13)
 
 研究用神经渲染器近似笔触绘制，令智能体学习连续决策。前一步会改变后一步看见的画布。它适合讨论笔触顺序与长期目标。
 
@@ -36,7 +36,7 @@ Zhewei Huang 等，2019 年，《用基于模型的深度强化学习学习绘�
 
 Songhua Liu 等，2021 年，《用变换器并行预测笔触进行绘画》，即 Paint Transformer。[国际计算机视觉会议论文，摘要与图 1](https://openaccess.thecvf.com/content/ICCV2021/papers/Liu_Paint_Transformer_Feed_Forward_Neural_Painting_With_Stroke_Prediction_ICCV_2021_paper.pdf#page=1)
 
-[文献 14 的精读与适用范围](references/reading.md#ref-14)
+[文献 14 的精读与适用范围](../reading.md#ref-14)
 
 作者把绘画建模为笔触集合预测，一次前向计算可并行提出多笔。它与第 13 条分别强调生成吞吐量和逐步决策。两者输出参数都需要再次核对笔触形态与覆盖关系。
 
@@ -48,7 +48,7 @@ Songhua Liu 等，2021 年，《用变换器并行预测笔触进行绘画》，
 
 Yael Vinker 等，2023 年，《不同抽象类型与层级的场景速写》，即 CLIPascene。[国际计算机视觉会议论文，图 1](https://openaccess.thecvf.com/content/ICCV2023/papers/Vinker_CLIPascene_Scene_Sketching_with_Different_Types_and_Levels_of_Abstraction_ICCV_2023_paper.pdf#page=1) · [作者公开稿](https://arxiv.org/abs/2211.17256)
 
-[文献 15 的精读与适用范围](references/reading.md#ref-15)
+[文献 15 的精读与适用范围](../reading.md#ref-15)
 
 作者将保留原始形状的程度与简化笔触的程度分成两条轴。场景可以轮廓准确但只用很少的笔，也可以用很多笔画得很松。
 
@@ -60,7 +60,7 @@ Yael Vinker 等，2023 年，《不同抽象类型与层级的场景速写》，
 
 Jeripothula Prudviraj、Vikram Jamwal，2025 年，《基于矢量区域的艺术渲染笔触》。[预印本摘要](https://arxiv.org/abs/2506.09969)
 
-[预印本 PDF](https://arxiv.org/pdf/2506.09969v1) · [文献 16 的精读与适用范围](references/reading.md#ref-16)
+[预印本 PDF](https://arxiv.org/pdf/2506.09969v1) · [文献 16 的精读与适用范围](../reading.md#ref-16)
 
 作者讨论按目标区域引导笔触、求参数、安排区域间和区域内的绘制顺序。这为评价“笔画得像不像”和“笔放得对不对”提供了不同切口。
 
@@ -74,7 +74,7 @@ Jeripothula Prudviraj、Vikram Jamwal，2025 年，《基于矢量区域的艺�
 
 Ying Jiang 等，2025 年，《一幅画的诞生：可微笔触重建》。[预印本](https://arxiv.org/abs/2511.13191) · [作者演示与署名](https://yingjiang96.github.io/DiffPaintWebsite/)
 
-[预印本 PDF](https://arxiv.org/pdf/2511.13191v1) · [文献 17 的精读与适用范围](references/reading.md#ref-17)
+[预印本 PDF](https://arxiv.org/pdf/2511.13191v1) · [文献 17 的精读与适用范围](../reading.md#ref-17)
 
 研究把单色、双色贝塞尔笔触，随几何变化的表面纹理，以及揉擦放进同一套重建过程。揉擦改变已落下的颜色，和让水渗进纸纤维有不同的物理含义。
 
@@ -86,7 +86,7 @@ Ying Jiang 等，2025 年，《一幅画的诞生：可微笔触重建》。[预
 
 Dantong Qin 等，2026 年，《面向油画的低样本扩散笔触生成》，即 StrokeDiff。[预印本摘要](https://arxiv.org/abs/2603.01103)
 
-[预印本 PDF](https://arxiv.org/pdf/2603.01103v1) · [文献 18 的精读与适用范围](references/reading.md#ref-18)
+[预印本 PDF](https://arxiv.org/pdf/2603.01103v1) · [文献 18 的精读与适用范围](../reading.md#ref-18)
 
 作者以 470 个手绘笔触样本研究如何在有限样本下训练生成器。它关注可重复使用的绘画单元。油画颜料的覆盖、厚度与水墨渗透差别明显，样本数量不能直接作为水墨训练预算。
 
@@ -98,7 +98,7 @@ Dantong Qin 等，2026 年，《面向油画的低样本扩散笔触生成》，
 
 Zhongqi Wang 等，2023 年，《用潜空间扩散模型可控生成中国山水画》，即 CCLAP。[预印本摘要与方法说明](https://arxiv.org/abs/2304.04156)
 
-[预印本 PDF](https://arxiv.org/pdf/2304.04156v2) · [文献 19 的精读与适用范围](references/reading.md#ref-19)
+[预印本 PDF](https://arxiv.org/pdf/2304.04156v2) · [文献 19 的精读与适用范围](../reading.md#ref-19)
 
 作者将内容生成与风格聚合串联，意在分别约束画的对象与表现方式。这里的“扩散”是生成模型方法，第 04 条所述扩散则是液体在介质中的运动，两者不能互相当作物理证据。
 
@@ -112,7 +112,7 @@ Zhongqi Wang 等，2023 年，《用潜空间扩散模型可控生成中国山�
 
 Barbara J. Meier，1996 年，《面向动画的绘画式渲染》。[论文首页，摘要与引言](https://www.eecs.umich.edu/courses/eecs498-2/papers/meier96.pdf#page=1)
 
-[文献 20 的精读与适用范围](references/reading.md#ref-20)
+[文献 20 的精读与适用范围](../reading.md#ref-20)
 
 论文将三维物体表面的采样点画为屏幕笔触，以保持连续画帧中笔触的位置关系。两个常见问题是笔触像贴在镜头上，或每帧重新生成造成跳闪。
 
@@ -124,7 +124,7 @@ Barbara J. Meier，1996 年，《面向动画的绘画式渲染》。[论文首�
 
 Amy Zhao 等，2020 年，《一幅画的多种过去：合成绘画延时视频》。[公开稿摘要](https://arxiv.org/abs/2001.01026)
 
-[公开稿 PDF](https://arxiv.org/pdf/2001.01026v2) · [文献 21 的精读与适用范围](references/reading.md#ref-21)
+[公开稿 PDF](https://arxiv.org/pdf/2001.01026v2) · [文献 21 的精读与适用范围](../reading.md#ref-21)
 
 作者以完成的画为条件，递归产生可能的中间步骤。它与第 07 条都处理作画过程，区别在于这里明确允许一幅成品对应多种历程。
 
@@ -136,7 +136,7 @@ Amy Zhao 等，2020 年，《一幅画的多种过去：合成绘画延时视频
 
 Aven-Le Zhou，2025 年，《负山水：实时交互式水墨画合成》。[预印本摘要](https://arxiv.org/abs/2508.16612)
 
-[预印本 PDF](https://arxiv.org/pdf/2508.16612v2) · [文献 22 的精读与适用范围](references/reading.md#ref-22)
+[预印本 PDF](https://arxiv.org/pdf/2508.16612v2) · [文献 22 的精读与适用范围](../reading.md#ref-22)
 
 作品把观看方向、局部重绘与插帧结合，在虚拟现实中形成随注视变化的山水。这是另一种艺术目标，关注观看行为怎样改变作品。
 
@@ -146,4 +146,4 @@ Aven-Le Zhou，2025 年，《负山水：实时交互式水墨画合成》。[�
 
 需要保住形体、减少细节时先读第 15 条。树石画面显碎时对读第 12、16 条。喜鹊移动中有跳动时先读第 20 条。想展示作画过程时对读第 07、21 条。将这些问题混在同一次训练中，最后很难解释究竟哪项改变起了作用。
 
-[查看针对项目的四组小实验](08-next.md)
+[查看针对项目的四组小实验](../../scenes/beijing/experiments/next.md)

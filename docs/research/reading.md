@@ -4,7 +4,7 @@
 
 **最先要回答的问题是，同一笔在离线求解时和在浏览器落纸时，究竟相差多少。** 如果二者差别大，即使求解器完美地完成了目标，放到真实画面里也可能丢掉枝干走势或压暗积雪。第二个问题才是目标本身，例如让观者觉得“清幽”，同时避免“萧瑟”压过初晴的暖意。
 
-[论文目录](README.md) · [28 项研究的综合述评](synthesis.md) · [研究目录](../README.md) · [创作手记](../beijing/README.md)
+[论文目录](references/README.md) · [28 项研究的综合述评](synthesis.md) · [研究目录](README.md) · [创作手记](../scenes/beijing/README.md)
 
 下文的文件页码从 PDF 封面起计，可能与期刊页码不同。若阅读器没有自动跳页，请手动输入所标页码。
 
@@ -16,7 +16,7 @@
 - **04** 已从香港科技大学课题组取得主文、两份实现说明、流程图和博士论文。主文第 7 页对计算开销的说明补足了早先只看水流更新的记录。
 - **05** 核对期刊题录和摘要，另读同名三作者稿和魏德乐的博士论文。两份作者名单不同，区分引用。
 - **09** 本次按同题同作者的公开稿 1911.08002 第 2 版阅读，列出原笔记链接以供核对。不把同题的其他版本或早期学位报告视为同一份实验记录。
-- 02 的统计人数已与期刊原件第 9 至 11 页交叉核对。以预印本为依据的条目只代表所读版本。中文题名为译述，文中的“建议”“推断”和数值举例均为项目分析。公开仓库通过外部出处链接供查阅，本地留存原件清单见[本地原件清单](pdf/README.md)，各版本差异、校验清单与缺失项见[版本说明](README.md)。
+- 02 的统计人数已与期刊原件第 9 至 11 页交叉核对。以预印本为依据的条目只代表所读版本。中文题名为译述，文中的“建议”“推断”和数值举例均为项目分析。公开仓库通过外部出处链接供查阅，本地留存原件清单见[本地原件清单](references/pdf/README.md)，各版本差异、校验清单与缺失项见[版本说明](references/README.md)。
 
 ## 一、先区分三种容易混淆的评判
 
@@ -32,7 +32,7 @@
 
 ### 01　从绘画六法看传统中国画的计算研究
 
-[外部原文 PDF](https://jcst.ict.ac.cn/fileup/1000-9000/PDF/JCST-2024-2-4-3408-269.pdf) · [文件第 3 页 · 第 2 节，样本文献和分类方法](https://jcst.ict.ac.cn/fileup/1000-9000/PDF/JCST-2024-2-4-3408-269.pdf#page=3) · [返回论文目录](README.md) · [选读与项目推论](../06-ink.md#item-01)
+[外部原文 PDF](https://jcst.ict.ac.cn/fileup/1000-9000/PDF/JCST-2024-2-4-3408-269.pdf) · [文件第 3 页 · 第 2 节，样本文献和分类方法](https://jcst.ict.ac.cn/fileup/1000-9000/PDF/JCST-2024-2-4-3408-269.pdf#page=3) · [返回论文目录](references/README.md) · [选读与项目推论](notes/round2-ink.md#item-01)
 
 Wei Zhang 等，2024 年。[正文第 2 节、第 6 节和结论](https://jcst.ict.ac.cn/fileup/1000-9000/PDF/JCST-2024-2-4-3408-269.pdf)
 
@@ -44,7 +44,7 @@ Wei Zhang 等，2024 年。[正文第 2 节、第 6 节和结论](https://jcst.i
 
 ### 02　中国国画情感—美感数据库
 
-[期刊页面（PDF 正文从第 5 页起；第 10 页表 4、5；第 11 页表 7）](https://www.cjig.cn/zh/article/doi/10.11834/jig.190102/) · [返回论文目录](README.md) · [选读与项目推论](../06-ink.md#item-02)
+[期刊页面（PDF 正文从第 5 页起；第 10 页表 4、5；第 11 页表 7）](https://www.cjig.cn/zh/article/doi/10.11834/jig.190102/) · [返回论文目录](references/README.md) · [选读与项目推论](notes/round2-ink.md#item-02)
 
 湛颖、高妍、谢凌云，2019 年。[中文正文第 1、2 节与表 4、表 7](https://www.cjig.cn/zh/article/doi/10.11834/jig.190102/)
 
@@ -60,7 +60,7 @@ Wei Zhang 等，2024 年。[正文第 2 节、第 6 节和结论](https://jcst.i
 
 ### E　深度特征与人的感知相似性
 
-[外部原文 PDF](https://openaccess.thecvf.com/content_cvpr_2018/papers/Zhang_The_Unreasonable_Effectiveness_CVPR_2018_paper.pdf) · [文件第 6 页 · 图 3、4，特征距离与人眼判断](https://openaccess.thecvf.com/content_cvpr_2018/papers/Zhang_The_Unreasonable_Effectiveness_CVPR_2018_paper.pdf#page=6) · [返回论文目录](README.md) · [选读与项目推论](../02-literature.md#item-e)
+[外部原文 PDF](https://openaccess.thecvf.com/content_cvpr_2018/papers/Zhang_The_Unreasonable_Effectiveness_CVPR_2018_paper.pdf) · [文件第 6 页 · 图 3、4，特征距离与人眼判断](https://openaccess.thecvf.com/content_cvpr_2018/papers/Zhang_The_Unreasonable_Effectiveness_CVPR_2018_paper.pdf#page=6) · [返回论文目录](references/README.md) · [选读与项目推论](notes/round1-foundations.md#item-e)
 
 Richard Zhang 等，2018 年。[原文第 2 节、图 4、表 5 与迁移实验](https://openaccess.thecvf.com/content_cvpr_2018/papers/Zhang_The_Unreasonable_Effectiveness_CVPR_2018_paper.pdf)
 
@@ -72,7 +72,7 @@ Richard Zhang 等，2018 年。[原文第 2 节、图 4、表 5 与迁移实验]
 
 ### F　个性化图像审美
 
-[外部原文 PDF](https://openaccess.thecvf.com/content_ICCV_2017/papers/Ren_Personalized_Image_Aesthetics_ICCV_2017_paper.pdf) · [文件第 8 页 · 表 2，个体偏好预测的对照](https://openaccess.thecvf.com/content_ICCV_2017/papers/Ren_Personalized_Image_Aesthetics_ICCV_2017_paper.pdf#page=8) · [返回论文目录](README.md) · [选读与项目推论](../02-literature.md#item-f)
+[外部原文 PDF](https://openaccess.thecvf.com/content_ICCV_2017/papers/Ren_Personalized_Image_Aesthetics_ICCV_2017_paper.pdf) · [文件第 8 页 · 表 2，个体偏好预测的对照](https://openaccess.thecvf.com/content_ICCV_2017/papers/Ren_Personalized_Image_Aesthetics_ICCV_2017_paper.pdf#page=8) · [返回论文目录](references/README.md) · [选读与项目推论](notes/round1-foundations.md#item-f)
 
 Jian Ren 等，2017 年。[主动选择实验、图 5、图 6 与结论](https://openaccess.thecvf.com/content_ICCV_2017/papers/Ren_Personalized_Image_Aesthetics_ICCV_2017_paper.pdf)
 
@@ -86,7 +86,7 @@ Jian Ren 等，2017 年。[主动选择实验、图 5、图 6 与结论](https:/
 
 ### A　三维毛笔的形变
 
-[外部原文 PDF](https://www.cse.ust.hk/VCB/PG02.pdf) · [文件第 4 页 · 第 4.2 节，笔头动力学与分毫](https://www.cse.ust.hk/VCB/PG02.pdf#page=4) · [返回论文目录](README.md) · [选读与项目推论](../02-literature.md#item-a)
+[外部原文 PDF](https://www.cse.ust.hk/VCB/PG02.pdf) · [文件第 4 页 · 第 4.2 节，笔头动力学与分毫](https://www.cse.ust.hk/VCB/PG02.pdf#page=4) · [返回论文目录](references/README.md) · [选读与项目推论](notes/round1-foundations.md#item-a)
 
 Nelson S.-H. Chu、Chiew-Lan Tai，2002 年。[正文第 4.1、4.2、5.1、6 节](https://www.cse.ust.hk/VCB/PG02.pdf)
 
@@ -98,7 +98,7 @@ Nelson S.-H. Chu、Chiew-Lan Tai，2002 年。[正文第 4.1、4.2、5.1、6 节
 
 ### B　计算机生成水彩
 
-[外部原文 PDF](https://grail.cs.washington.edu/wp-content/uploads/2015/08/curtis-1997-cgw.pdf) · [文件第 5 页 · 第 4.5、4.6 节，颜料附着和水痕](https://grail.cs.washington.edu/wp-content/uploads/2015/08/curtis-1997-cgw.pdf#page=5) · [返回论文目录](README.md) · [选读与项目推论](../02-literature.md#item-b)
+[外部原文 PDF](https://grail.cs.washington.edu/wp-content/uploads/2015/08/curtis-1997-cgw.pdf) · [文件第 5 页 · 第 4.5、4.6 节，颜料附着和水痕](https://grail.cs.washington.edu/wp-content/uploads/2015/08/curtis-1997-cgw.pdf#page=5) · [返回论文目录](references/README.md) · [选读与项目推论](notes/round1-foundations.md#item-b)
 
 Cassidy Curtis 等，1997 年。[图 3、分层模拟与未来工作](https://grail.cs.washington.edu/wp-content/uploads/2015/08/curtis-1997-cgw.pdf)
 
@@ -110,7 +110,7 @@ Cassidy Curtis 等，1997 年。[图 3、分层模拟与未来工作](https://gr
 
 ### 03　纸墨模型与扩散边缘
 
-[返回论文目录](README.md) · [选读与项目推论](../06-ink.md#item-03)
+[返回论文目录](references/README.md) · [选读与项目推论](notes/round2-ink.md#item-03)
 
 Jintae Lee，2001 年。[出版社记录](https://doi.org/10.1016/S0097-8493%2800%2900132-1) · [原文转录，图 1、5 至 7](https://www.scribd.com/document/350324646/Lee-2001) · [后续论文第 2 页](https://www.scitepress.org/PublishedPapers/2007/20719/20719.pdf#page=2) · [魏德乐博士论文第 37 页](https://web.archive.org/web/20251205210407id_/https://ir.lib.nycu.edu.tw/bitstream/11536/64557/1/381201.pdf#page=37)
 
@@ -124,7 +124,7 @@ Jintae Lee，2001 年。[出版社记录](https://doi.org/10.1016/S0097-8493%280
 
 ### 04　MoXi 的纸内渗流
 
-[返回论文目录](README.md) · [选读与项目推论](../06-ink.md#item-04)
+[返回论文目录](references/README.md) · [选读与项目推论](notes/round2-ink.md#item-04)
 
 Nelson S.-H. Chu、Chiew-Lan Tai，2005 年。[作者版全文（课题组站点）](https://cse.hkust.edu.hk/visgraph/MoXi/moxi.pdf) · [论文题录](https://doi.org/10.1145/1073204.1073221) · [香港科技大学项目页](https://cse.hkust.edu.hk/visgraph/MoXi/)
 
@@ -140,7 +140,7 @@ Nelson S.-H. Chu、Chiew-Lan Tai，2005 年。[作者版全文（课题组站点
 
 ### 09　机器人书法与动态笔刷
 
-[外部原文 PDF](https://arxiv.org/pdf/1911.08002v2) · [文件第 7 页 · 图 8、9，字形和误差对照](https://arxiv.org/pdf/1911.08002v2#page=7) · [返回论文目录](README.md) · [选读与项目推论](../06-ink.md#item-09)
+[外部原文 PDF](https://arxiv.org/pdf/1911.08002v2) · [文件第 7 页 · 图 8、9，字形和误差对照](https://arxiv.org/pdf/1911.08002v2#page=7) · [返回论文目录](references/README.md) · [选读与项目推论](notes/round2-ink.md#item-09)
 
 Sen Wang 等，2020 年。[所读稿图 3、4、7–9 和第七节](https://arxiv.org/pdf/1911.08002v2) · [前次收录地址](https://arxiv.org/abs/2003.01565)
 
@@ -152,11 +152,11 @@ Sen Wang 等，2020 年。[所读稿图 3、4、7–9 和第七节](https://arxi
 
 ### 补读　为什么模拟的字很像，落到纸上却走了样
 
-本地留档原件：Jiaqi Chen，2019 年（`pdf/09-chen-伪谱最优控制与模拟毛笔的机器人书法-2019年报告.pdf`，见第 14 页图 7；校验值见 [SHA256SUMS](SHA256SUMS)） · [与 09 号公开稿分开阅读](#ref-09)
+本地留档原件：Jiaqi Chen，2019 年（`pdf/09-chen-伪谱最优控制与模拟毛笔的机器人书法-2019年报告.pdf`，见第 14 页图 7；校验值见 [SHA256SUMS](references/SHA256SUMS)） · [与 09 号公开稿分开阅读](#ref-09)
 
 这份 18 页的报告研究用伪谱最优控制和模拟毛笔完成机器人书法。作者先从字形得到初始轨迹，再以单笔为单位寻找更合适的运动。第 5 节的图 7 把模拟结果和实际书写放在一起。简化模型中笔画已经可以辨认，机器人按相应轨迹书写时，毛笔形变却使落纸结果偏离预期。第 6 节和图 8 说明了剩下的差距。作者报告的 8% 至 16% 像素误差是这套设备上的经验范围，不能用作随舟的合格线。
 
-**对本画的启发**　同样一条曲线，求解器输出的软覆盖与浏览器笔刷留下的分毫会有差别。可以在中檐只改变一次宽度，保存拟合预览、浏览器城景层和最后合成图。若前两幅变化方向已经相反，继续降低离线误差可能放大偏差。若前两幅一致，第三幅才偏，再查看纸纹和雾。具体例子见[从算稿到定稿](../beijing/05-fitting.md)。
+**对本画的启发**　同样一条曲线，求解器输出的软覆盖与浏览器笔刷留下的分毫会有差别。可以在中檐只改变一次宽度，保存拟合预览、浏览器城景层和最后合成图。若前两幅变化方向已经相反，继续降低离线误差可能放大偏差。若前两幅一致，第三幅才偏，再查看纸纹和雾。具体例子见[从算稿到定稿](../scenes/beijing/notes/05-fitting.md)。
 
 ## 三、为什么树皮、山石、题款不能共用一个细节指标
 
@@ -164,7 +164,7 @@ Sen Wang 等，2020 年。[所读稿图 3、4、7–9 和第七节](https://arxi
 
 ### 05　山石纹理的结构约束
 
-[返回论文目录](README.md) · [选读与项目推论](../06-ink.md#item-05)
+[返回论文目录](references/README.md) · [选读与项目推论](notes/round2-ink.md#item-05)
 
 Der-Lor Way、Zen-Chung Shih，2001 年。[两作者期刊版题录](https://doi.org/10.1111/1467-8659.00505) · [三作者同名稿存档](https://web.archive.org/web/20240610072628id_/http://dspace.fcu.edu.tw/bitstream/2377/3288/1/ce07ics002000000215.pdf) · [魏德乐博士论文存档](https://web.archive.org/web/20251205210407id_/https://ir.lib.nycu.edu.tw/bitstream/11536/64557/1/381201.pdf)
 
@@ -180,7 +180,7 @@ Der-Lor Way、Zen-Chung Shih，2001 年。[两作者期刊版题录](https://doi
 
 ### 06　树皮为何应当围绕整根树干转向
 
-[外部原文 PDF](https://naos-be.zcu.cz/server/api/core/bitstreams/e4e63a8f-240a-4525-a587-e7fe39bada2c/content) · [文件第 5 页 · 图 5，树皮单笔和结节](https://naos-be.zcu.cz/server/api/core/bitstreams/e4e63a8f-240a-4525-a587-e7fe39bada2c/content#page=5) · [返回论文目录](README.md) · [选读与项目推论](../06-ink.md#item-06)
+[外部原文 PDF](https://naos-be.zcu.cz/server/api/core/bitstreams/e4e63a8f-240a-4525-a587-e7fe39bada2c/content) · [文件第 5 页 · 图 5，树皮单笔和结节](https://naos-be.zcu.cz/server/api/core/bitstreams/e4e63a8f-240a-4525-a587-e7fe39bada2c/content#page=5) · [返回论文目录](references/README.md) · [选读与项目推论](notes/round2-ink.md#item-06)
 
 Der-Lor Way、Yu-Ru Lin、Zen-Chung Shih，2002 年。[正文第 4.1、4.2.2 与第 6 节](https://naos-be.zcu.cz/server/api/core/bitstreams/e4e63a8f-240a-4525-a587-e7fe39bada2c/content)
 
@@ -192,7 +192,7 @@ Der-Lor Way、Yu-Ru Lin、Zen-Chung Shih，2002 年。[正文第 4.1、4.2.2 与
 
 ### 08　从楷书图像回推毛笔轨迹
 
-[返回论文目录](README.md) · [选读与项目推论](../06-ink.md#item-08)
+[返回论文目录](references/README.md) · [选读与项目推论](notes/round2-ink.md#item-08)
 
 Fenghui Yao、Guifeng Shao、Jianqiang Yi，2004 年。[田纳西州立大学作者站存档（14 页全文）](https://web.archive.org/web/20240429083818id_/https://faculty.tnstate.edu/ToBeDeleted_2014_0227/fyao/MyPaper-PDF/2004/EEAI%20paper.pdf) · [出版记录](https://doi.org/10.1016/j.engappai.2004.08.008)
 
@@ -200,13 +200,13 @@ Fenghui Yao、Guifeng Shao、Jianqiang Yi，2004 年。[田纳西州立大学作
 
 **看结果时对照两张图。** [第 13 页图 24、表 3](https://web.archive.org/web/20240429083818id_/https://faculty.tnstate.edu/ToBeDeleted_2014_0227/fyao/MyPaper-PDF/2004/EEAI%20paper.pdf#page=13)在同一撇画上改变倾斜系数，观察笔画变细或变粗的快慢。[第 14 页图 25](https://web.archive.org/web/20240429083818id_/https://faculty.tnstate.edu/ToBeDeleted_2014_0227/fyao/MyPaper-PDF/2004/EEAI%20paper.pdf#page=14)并排给出输入、笔顺、提取的路径和机器人实写。图 24 的系数与笔头沿高度方向的运动有关，不能直接拿来设置网页像素宽度。
 
-**用于本画。** 若题款里的“霁”字在小屏幕上粘成一块，先检查字内的空隙，再检查相邻字的间距。当前 [题款实现](../../../src/scenes/beijing/paper/inscription.ts)按字绘制，没有逐笔的压力轨迹。若只是字间太挤，改变整列步长就足以试验。若要再现书写过程，才需要单独处理笔顺和接触变化。
+**用于本画。** 若题款里的“霁”字在小屏幕上粘成一块，先检查字内的空隙，再检查相邻字的间距。当前 [题款实现](../../src/scenes/beijing/paper/inscription.ts)按字绘制，没有逐笔的压力轨迹。若只是字间太挤，改变整列步长就足以试验。若要再现书写过程，才需要单独处理笔顺和接触变化。
 
 <a id="ref-10"></a>
 
 ### 10　InkDiffuser 的笔心、边界与过渡
 
-[外部原文 PDF](https://arxiv.org/pdf/2605.05865v1) · [文件第 8 页 · 图 5、6，消融和参数变化](https://arxiv.org/pdf/2605.05865v1#page=8) · [返回论文目录](README.md) · [选读与项目推论](../06-ink.md#item-10)
+[外部原文 PDF](https://arxiv.org/pdf/2605.05865v1) · [文件第 8 页 · 图 5、6，消融和参数变化](https://arxiv.org/pdf/2605.05865v1#page=8) · [返回论文目录](references/README.md) · [选读与项目推论](notes/round2-ink.md#item-10)
 
 Kunchong Shi、Jing Zhang，2026 年。[预印本第 4 节，消融与权重敏感性、图 5–6](https://arxiv.org/pdf/2605.05865)
 
@@ -218,7 +218,7 @@ Kunchong Shi、Jing Zhang，2026 年。[预印本第 4 节，消融与权重敏�
 
 ### 11　历史书法风格理解与材料偏差
 
-[外部原文 PDF](https://arxiv.org/pdf/2607.04147v1) · [文件第 13 页 · 表 4、5，真实样本与描述消融](https://arxiv.org/pdf/2607.04147v1#page=13) · [返回论文目录](README.md) · [选读与项目推论](../06-ink.md#item-11)
+[外部原文 PDF](https://arxiv.org/pdf/2607.04147v1) · [文件第 13 页 · 表 4、5，真实样本与描述消融](https://arxiv.org/pdf/2607.04147v1#page=13) · [返回论文目录](references/README.md) · [选读与项目推论](notes/round2-ink.md#item-11)
 
 Yinsheng Yao 等，2026 年。[HCSU 预印本，表 4、表 5 及局限](https://arxiv.org/pdf/2607.04147)
 
@@ -232,7 +232,7 @@ Yinsheng Yao 等，2026 年。[HCSU 预印本，表 4、表 5 及局限](https:/
 
 ### C　可微矢量光栅化能解决的范围
 
-[外部原文 PDF](https://people.csail.mit.edu/tzumao/diffvg/diffvg.pdf) · [文件第 8 页 · 图 8，曲线边缘的预滤波](https://people.csail.mit.edu/tzumao/diffvg/diffvg.pdf#page=8) · [返回论文目录](README.md) · [选读与项目推论](../02-literature.md#item-c)
+[外部原文 PDF](https://people.csail.mit.edu/tzumao/diffvg/diffvg.pdf) · [文件第 8 页 · 图 8，曲线边缘的预滤波](https://people.csail.mit.edu/tzumao/diffvg/diffvg.pdf#page=8) · [返回论文目录](references/README.md) · [选读与项目推论](notes/round1-foundations.md#item-c)
 
 Tzu-Mao Li 等，2020 年。[DiffVG 正文图 8、梯度验证与局限](https://people.csail.mit.edu/tzumao/diffvg/diffvg.pdf) · [作者绘画示例第 121–186 行](https://github.com/BachiLi/diffvg/blob/master/apps/painterly_rendering.py#L121-L186)
 
@@ -244,7 +244,7 @@ Tzu-Mao Li 等，2020 年。[DiffVG 正文图 8、梯度验证与局限](https:/
 
 ### D　神经绘画的非重叠问题
 
-[外部原文 PDF](https://openaccess.thecvf.com/content/CVPR2021/papers/Zou_Stylized_Neural_Painting_CVPR_2021_paper.pdf) · [文件第 5 页 · 图 6，像素误差与输运距离](https://openaccess.thecvf.com/content/CVPR2021/papers/Zou_Stylized_Neural_Painting_CVPR_2021_paper.pdf#page=5) · [返回论文目录](README.md) · [选读与项目推论](../02-literature.md#item-d)
+[外部原文 PDF](https://openaccess.thecvf.com/content/CVPR2021/papers/Zou_Stylized_Neural_Painting_CVPR_2021_paper.pdf) · [文件第 5 页 · 图 6，像素误差与输运距离](https://openaccess.thecvf.com/content/CVPR2021/papers/Zou_Stylized_Neural_Painting_CVPR_2021_paper.pdf#page=5) · [返回论文目录](references/README.md) · [选读与项目推论](notes/round1-foundations.md#item-d)
 
 Zhengxia Zou 等，2021 年。[论文图 6、图 13–14、表 1](https://openaccess.thecvf.com/content/CVPR2021/papers/Zou_Stylized_Neural_Painting_CVPR_2021_paper.pdf) · [优化与合成源码](https://github.com/jiupinjia/stylized-neural-painting/blob/main/painter.py#L211-L270)
 
@@ -256,7 +256,7 @@ Zhengxia Zou 等，2021 年。[论文图 6、图 13–14、表 1](https://openac
 
 ### 12　长笔如何转弯，什么时候停
 
-[外部原文 PDF](https://mrl.cs.nyu.edu/publications/painterly98/hertzmann-siggraph98.pdf) · [文件第 3 页 · 曲线笔触的方向和长度](https://mrl.cs.nyu.edu/publications/painterly98/hertzmann-siggraph98.pdf#page=3) · [返回论文目录](README.md) · [选读与项目推论](../07-painting.md#item-12)
+[外部原文 PDF](https://mrl.cs.nyu.edu/publications/painterly98/hertzmann-siggraph98.pdf) · [文件第 3 页 · 曲线笔触的方向和长度](https://mrl.cs.nyu.edu/publications/painterly98/hertzmann-siggraph98.pdf#page=3) · [返回论文目录](references/README.md) · [选读与项目推论](notes/round2-painting.md#item-12)
 
 Aaron Hertzmann，1998 年。[正文第 2 节，长笔伪代码及讨论](https://mrl.cs.nyu.edu/publications/painterly98/hertzmann-siggraph98.pdf)
 
@@ -268,7 +268,7 @@ Aaron Hertzmann，1998 年。[正文第 2 节，长笔伪代码及讨论](https:
 
 ### 13　连续落笔的奖励与动作分组
 
-[外部原文 PDF](https://openaccess.thecvf.com/content_ICCV_2019/papers/Huang_Learning_to_Paint_With_Model-Based_Deep_Reinforcement_Learning_ICCV_2019_paper.pdf) · [文件第 7 页 · 图 8，奖励与动作分组的消融](https://openaccess.thecvf.com/content_ICCV_2019/papers/Huang_Learning_to_Paint_With_Model-Based_Deep_Reinforcement_Learning_ICCV_2019_paper.pdf#page=7) · [返回论文目录](README.md) · [选读与项目推论](../07-painting.md#item-13)
+[外部原文 PDF](https://openaccess.thecvf.com/content_ICCV_2019/papers/Huang_Learning_to_Paint_With_Model-Based_Deep_Reinforcement_Learning_ICCV_2019_paper.pdf) · [文件第 7 页 · 图 8，奖励与动作分组的消融](https://openaccess.thecvf.com/content_ICCV_2019/papers/Huang_Learning_to_Paint_With_Model-Based_Deep_Reinforcement_Learning_ICCV_2019_paper.pdf#page=7) · [返回论文目录](references/README.md) · [选读与项目推论](notes/round2-painting.md#item-13)
 
 Zhewei Huang 等，2019 年。[原文第 5.4 节、图 7–8](https://openaccess.thecvf.com/content_ICCV_2019/papers/Huang_Learning_to_Paint_With_Model-Based_Deep_Reinforcement_Learning_ICCV_2019_paper.pdf)
 
@@ -280,7 +280,7 @@ Zhewei Huang 等，2019 年。[原文第 5.4 节、图 7–8](https://openaccess
 
 ### 14　并行预测笔触时怎样避免重复
 
-[外部原文 PDF](https://openaccess.thecvf.com/content/ICCV2021/papers/Liu_Paint_Transformer_Feed_Forward_Neural_Painting_With_Stroke_Prediction_ICCV_2021_paper.pdf) · [文件第 8 页 · 第 4.3 节，笔触预测消融](https://openaccess.thecvf.com/content/ICCV2021/papers/Liu_Paint_Transformer_Feed_Forward_Neural_Painting_With_Stroke_Prediction_ICCV_2021_paper.pdf#page=8) · [返回论文目录](README.md) · [选读与项目推论](../07-painting.md#item-14)
+[外部原文 PDF](https://openaccess.thecvf.com/content/ICCV2021/papers/Liu_Paint_Transformer_Feed_Forward_Neural_Painting_With_Stroke_Prediction_ICCV_2021_paper.pdf) · [文件第 8 页 · 第 4.3 节，笔触预测消融](https://openaccess.thecvf.com/content/ICCV2021/papers/Liu_Paint_Transformer_Feed_Forward_Neural_Painting_With_Stroke_Prediction_ICCV_2021_paper.pdf#page=8) · [返回论文目录](references/README.md) · [选读与项目推论](notes/round2-painting.md#item-14)
 
 Songhua Liu 等，2021 年。[Paint Transformer 原文图 2、图 6、第 4.3 节及结论](https://openaccess.thecvf.com/content/ICCV2021/papers/Liu_Paint_Transformer_Feed_Forward_Neural_Painting_With_Stroke_Prediction_ICCV_2021_paper.pdf)
 
@@ -292,7 +292,7 @@ Songhua Liu 等，2021 年。[Paint Transformer 原文图 2、图 6、第 4.3 �
 
 ### 15　CLIPascene 的简化损失与作者实现
 
-[外部原文 PDF](https://openaccess.thecvf.com/content/ICCV2023/papers/Vinker_CLIPascene_Scene_Sketching_with_Different_Types_and_Levels_of_Abstraction_ICCV_2023_paper.pdf) · [文件第 5 页 · 图 8，简化与内容保持的关系](https://openaccess.thecvf.com/content/ICCV2023/papers/Vinker_CLIPascene_Scene_Sketching_with_Different_Types_and_Levels_of_Abstraction_ICCV_2023_paper.pdf#page=5) · [返回论文目录](README.md) · [选读与项目推论](../07-painting.md#item-15)
+[外部原文 PDF](https://openaccess.thecvf.com/content/ICCV2023/papers/Vinker_CLIPascene_Scene_Sketching_with_Different_Types_and_Levels_of_Abstraction_ICCV_2023_paper.pdf) · [文件第 5 页 · 图 8，简化与内容保持的关系](https://openaccess.thecvf.com/content/ICCV2023/papers/Vinker_CLIPascene_Scene_Sketching_with_Different_Types_and_Levels_of_Abstraction_ICCV_2023_paper.pdf#page=5) · [返回论文目录](references/README.md) · [选读与项目推论](notes/round2-painting.md#item-15)
 
 Yael Vinker 等，2023 年。[原文第 3.3 节、式（3）至（6）与表 3](https://openaccess.thecvf.com/content/ICCV2023/papers/Vinker_CLIPascene_Scene_Sketching_with_Different_Types_and_Levels_of_Abstraction_ICCV_2023_paper.pdf) · [笔触保留实现](https://github.com/yael-vinker/SceneSketch/blob/master/models/painter_params.py#L201-L207) · [损失实现](https://github.com/yael-vinker/SceneSketch/blob/master/models/loss.py#L342-L368)
 
@@ -313,7 +313,7 @@ Yael Vinker 等，2023 年。[原文第 3.3 节、式（3）至（6）与表 3](
 
 ### 16　区域先行的笔触排序
 
-[外部原文 PDF](https://arxiv.org/pdf/2506.09969v1) · [文件第 2 页 · 图 1，区域划分和落笔顺序](https://arxiv.org/pdf/2506.09969v1#page=2) · [返回论文目录](README.md) · [选读与项目推论](../07-painting.md#item-16)
+[外部原文 PDF](https://arxiv.org/pdf/2506.09969v1) · [文件第 2 页 · 图 1，区域划分和落笔顺序](https://arxiv.org/pdf/2506.09969v1#page=2) · [返回论文目录](references/README.md) · [选读与项目推论](notes/round2-painting.md#item-16)
 
 Jeripothula Prudviraj、Vikram Jamwal，2025 年。[预印本第 2.2 节和图 3–4](https://arxiv.org/pdf/2506.09969)
 
@@ -327,7 +327,7 @@ Jeripothula Prudviraj、Vikram Jamwal，2025 年。[预印本第 2.2 节和图 3
 
 ### 17　可微重建中的落色、纹理和揉擦
 
-[外部原文 PDF](https://arxiv.org/pdf/2511.13191v1) · [文件第 10 页 · 图 12，不同笔数下的重建](https://arxiv.org/pdf/2511.13191v1#page=10) · [返回论文目录](README.md) · [选读与项目推论](../07-painting.md#item-17)
+[外部原文 PDF](https://arxiv.org/pdf/2511.13191v1) · [文件第 10 页 · 图 12，不同笔数下的重建](https://arxiv.org/pdf/2511.13191v1#page=10) · [返回论文目录](references/README.md) · [选读与项目推论](notes/round2-painting.md#item-17)
 
 Ying Jiang 等，2025 年。[预印本第 3 节、图 12、表 4、局限](https://arxiv.org/pdf/2511.13191) · [作品示例](https://yingjiang96.github.io/DiffPaintWebsite/)
 
@@ -339,7 +339,7 @@ Ying Jiang 等，2025 年。[预印本第 3 节、图 12、表 4、局限](https
 
 ### 18　少量油画笔样能证明什么
 
-[外部原文 PDF](https://arxiv.org/pdf/2603.01103v1) · [文件第 16 页 · 第 6.3 节，泛化限制](https://arxiv.org/pdf/2603.01103v1#page=16) · [返回论文目录](README.md) · [选读与项目推论](../07-painting.md#item-18)
+[外部原文 PDF](https://arxiv.org/pdf/2603.01103v1) · [文件第 16 页 · 第 6.3 节，泛化限制](https://arxiv.org/pdf/2603.01103v1#page=16) · [返回论文目录](references/README.md) · [选读与项目推论](notes/round2-painting.md#item-18)
 
 Dantong Qin 等，2026 年。[StrokeDiff 预印本第 3.2、4.1、4.4.3、6.1–6.2 节](https://arxiv.org/pdf/2603.01103)
 
@@ -351,7 +351,7 @@ Dantong Qin 等，2026 年。[StrokeDiff 预印本第 3.2、4.1、4.4.3、6.1–
 
 ### 19　可控生成中国山水时，小目标会怎样
 
-[外部原文 PDF](https://arxiv.org/pdf/2304.04156v2) · [文件第 5 页 · 图 4、5，条件控制与用户偏好](https://arxiv.org/pdf/2304.04156v2#page=5) · [返回论文目录](README.md) · [选读与项目推论](../07-painting.md#item-19)
+[外部原文 PDF](https://arxiv.org/pdf/2304.04156v2) · [文件第 5 页 · 图 4、5，条件控制与用户偏好](https://arxiv.org/pdf/2304.04156v2#page=5) · [返回论文目录](references/README.md) · [选读与项目推论](notes/round2-painting.md#item-19)
 
 Zhongqi Wang 等，2023 年。[CCLAP 公开稿图 4–7，失败案例与结论](https://arxiv.org/pdf/2304.04156)
 
@@ -365,7 +365,7 @@ Zhongqi Wang 等，2023 年。[CCLAP 公开稿图 4–7，失败案例与结论]
 
 ### 07　从成画整理一条合理笔序
 
-[外部原文 PDF](https://d-nb.info/1172205442/34) · [文件第 11 页 · 第 6.3 节，推测笔序的局限](https://d-nb.info/1172205442/34#page=11) · [返回论文目录](README.md) · [选读与项目推论](../06-ink.md#item-07)
+[外部原文 PDF](https://d-nb.info/1172205442/34) · [文件第 11 页 · 第 6.3 节，推测笔序的局限](https://d-nb.info/1172205442/34#page=11) · [返回论文目录](references/README.md) · [选读与项目推论](notes/round2-ink.md#item-07)
 
 Fan Tang 等，2018 年。[作者页](https://graphics.uni-konstanz.de/publikationen/Tang2018AnimatedConstructionChinese/index.html) · [正文图 5、表 2、局限](https://d-nb.info/1172205442/34)
 
@@ -377,7 +377,7 @@ Fan Tang 等，2018 年。[作者页](https://graphics.uni-konstanz.de/publikati
 
 ### 20　动画中的笔触依附与遮挡
 
-[外部原文 PDF](https://www.eecs.umich.edu/courses/eecs498-2/papers/meier96.pdf) · [文件第 3 页 · 图 2，动画中笔触的绘制流程](https://www.eecs.umich.edu/courses/eecs498-2/papers/meier96.pdf#page=3) · [返回论文目录](README.md) · [选读与项目推论](../07-painting.md#item-20)
+[外部原文 PDF](https://www.eecs.umich.edu/courses/eecs498-2/papers/meier96.pdf) · [文件第 3 页 · 图 2，动画中笔触的绘制流程](https://www.eecs.umich.edu/courses/eecs498-2/papers/meier96.pdf#page=3) · [返回论文目录](references/README.md) · [选读与项目推论](notes/round2-painting.md#item-20)
 
 Barbara J. Meier，1996 年。[正文图 2、图 8 与遮挡讨论](https://www.eecs.umich.edu/courses/eecs498-2/papers/meier96.pdf)
 
@@ -389,7 +389,7 @@ Barbara J. Meier，1996 年。[正文图 2、图 8 与遮挡讨论](https://www.
 
 ### 21　一幅画的多种创作过程
 
-[外部原文 PDF](https://arxiv.org/pdf/2001.01026v2) · [文件第 9 页 · 图 11，重建作画过程的失败案例](https://arxiv.org/pdf/2001.01026v2#page=9) · [返回论文目录](README.md) · [选读与项目推论](../07-painting.md#item-21)
+[外部原文 PDF](https://arxiv.org/pdf/2001.01026v2) · [文件第 9 页 · 图 11，重建作画过程的失败案例](https://arxiv.org/pdf/2001.01026v2#page=9) · [返回论文目录](references/README.md) · [选读与项目推论](notes/round2-painting.md#item-21)
 
 Amy Zhao 等，2020 年。[公开稿表 1、图 11–12、附录问卷](https://arxiv.org/pdf/2001.01026)
 
@@ -401,7 +401,7 @@ Amy Zhao 等，2020 年。[公开稿表 1、图 11–12、附录问卷](https://
 
 ### 22　负山水与观看者的参与
 
-[外部原文 PDF](https://arxiv.org/pdf/2508.16612v2) · [文件第 11 页 · 第 4 节，观众反馈和时间体验](https://arxiv.org/pdf/2508.16612v2#page=11) · [返回论文目录](README.md) · [选读与项目推论](../07-painting.md#item-22)
+[外部原文 PDF](https://arxiv.org/pdf/2508.16612v2) · [文件第 11 页 · 第 4 节，观众反馈和时间体验](https://arxiv.org/pdf/2508.16612v2#page=11) · [返回论文目录](references/README.md) · [选读与项目推论](notes/round2-painting.md#item-22)
 
 Aven-Le Zhou，2025 年。[预印本第 4 节及结论](https://arxiv.org/pdf/2508.16612)
 

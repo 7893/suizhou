@@ -1,6 +1,6 @@
 # 中国传统水墨山水画（尤重雪景与松石楼阁）真实画法研习录
 
-[文档目录](README.md) · [天坛雪霁研究](research/README.md) · [论文原件与中文精读](research/references/README.md)
+[文档目录](../README.md) · [天坛雪霁研究](../research/README.md) · [论文原件与中文精读](../research/references/README.md)
 
 > 本文档为《天坛雪霁》后续精修的技法底本。目标是彻底剥离“数码滤镜/塑料插画感”，以传世博物馆珍品的笔墨逻辑、材料物理与章法气韵为标尺，指导底画层次、笔触生成、宣纸介质与着色器合成的每一处改造。
 
@@ -73,7 +73,7 @@
 
 ## 三、对照名家标尺：当前《天坛雪霁》诊断与改造方向
 
-审视当前版本（[painting.ts](file:///home/ubuntu/suizhou/src/scenes/beijing/painting.ts) 与 [render/main-shader.ts](file:///home/ubuntu/suizhou/src/scenes/beijing/render/main-shader.ts)）：
+审视当前版本（[painting.ts](../../src/scenes/beijing/painting.ts) 与 [render/main-shader.ts](../../src/scenes/beijing/render/main-shader.ts)）：
 
 ### 已经做对、必须守住的部分
 

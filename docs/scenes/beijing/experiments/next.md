@@ -1,12 +1,12 @@
 # 读完论文后，先做哪四个对照
 
-[返回研究索引](README.md) · [28 项研究的综合述评](references/synthesis.md) · 2026 年 12 月 18 日 · 实验计划，尚未执行
+[返回研究索引](../../../research/README.md) · [28 项研究的综合述评](../../../research/synthesis.md) · 2026 年 12 月 18 日 · 实验计划，尚未执行
 
 **建议次序**　先看祈年殿和古柏。两处都有现成的绘制参数，改动小，最容易分辨是构图、明暗还是笔触的问题。题款与喜鹊先做观察，发现明确问题再动手。四组都可以从本地已有画面开始，暂时没有申请昂贵运行时的必要。
 
 ## 先给“更好看”一个可以讨论的含义
 
-目标是雪后天光透亮、柏树经得起近看、远殿仍隔着空气。下列问题取材于[第 02 条国画美感研究](06-ink.md)，由本项目改写。原论文没有验证这份问卷。
+目标是雪后天光透亮、柏树经得起近看、远殿仍隔着空气。下列问题取材于[第 02 条国画美感研究](../../../research/notes/round2-ink.md)，由本项目改写。原论文没有验证这份问卷。
 
 | 观看顺序 | 给观看者的问题 | 记录方法 |
 |---|---|---|
@@ -19,7 +19,7 @@
 
 ## 一、祈年殿：先查三重檐，后查轮廓
 
-**来源**　[第 15 条的形体与简化两个维度](07-painting.md)及[首轮屋檐方案](05-experiments.md)。代码见 `src/scenes/beijing/temple/paint.ts` 的 `paintTempleLayer`。
+**来源**　[第 15 条的形体与简化两个维度](../../../research/notes/round2-painting.md)及[首轮屋檐方案](protocol.md)。代码见 `src/scenes/beijing/temple/paint.ts` 的 `paintTempleLayer`。
 
 先比较原版、同段阴影略淡、同段阴影略深。用原有曲线，保持位置、笔宽和雾气。若三幅都难以分层，再用下表拆开变量。此时把上一轮选定的明暗固定。
 
@@ -32,7 +32,7 @@
 
 ## 二、古柏和雪石：做一次真的减笔实验
 
-**来源**　[第 05、06 条的山石和树皮研究](06-ink.md)，[第 12、16 条的尺度与区域方法](07-painting.md)。代码见 `src/scenes/beijing/cypress/paint.ts` 与 `src/scenes/beijing/craft/brush.ts` 的 `paintPressureStrokes`。
+**来源**　[第 05、06 条的山石和树皮研究](../../../research/notes/round2-ink.md)，[第 12、16 条的尺度与区域方法](../../../research/notes/round2-painting.md)。代码见 `src/scenes/beijing/cypress/paint.ts` 与 `src/scenes/beijing/craft/brush.ts` 的 `paintPressureStrokes`。
 
 一个容易漏掉的细节是版本 `d78ed22` 按笔触序号和起点生成纹理种子，公式为 `idx × 13.37 + x0 × 0.17 + y0 × 0.23`。直接从数组中删去一笔，会重排同批后续笔触的序号。剩下的笔可能同时改变纹理，难以判断区别来自哪里。
 
@@ -45,13 +45,13 @@
 
 ## 三、题款：先排整列，再决定是否重写字
 
-**来源**　[第 08 至 11 条的书写与介质研究](06-ink.md)。`src/scenes/beijing/paper/inscription.ts` 的 `drawVerticalColumn` 以固定步长放置每列中字形的中心。字形重心不同，等步长也可能显得疏密不均。
+**来源**　[第 08 至 11 条的书写与介质研究](../../../research/notes/round2-ink.md)。`src/scenes/beijing/paper/inscription.ts` 的 `drawVerticalColumn` 以固定步长放置每列中字形的中心。字形重心不同，等步长也可能显得疏密不均。
 
 先在手机正常尺寸看“天坛雪霁”四字之间的三段空隙。只调字的纵向位置，保持首尾、字号、墨色、字形和朱印固定。再单独比较字内留白，尤其观察“雪”“霁”的密集横画。若第一步已经解决重心问题，就不启动单字生成或书法训练。
 
 ## 四、双鹊：分辨故意留下的纸纹与意外的跳闪
 
-**来源**　[第 20 条绘画动画研究](07-painting.md)。`src/scenes/beijing/render/main-shader.ts` 的 `magBleed`、`magSample` 和 `magGran` 让纸面高度与噪声参与喜鹊边缘和浓淡的合成。
+**来源**　[第 20 条绘画动画研究](../../../research/notes/round2-painting.md)。`src/scenes/beijing/render/main-shader.ts` 的 `magBleed`、`magSample` 和 `magGran` 让纸面高度与噪声参与喜鹊边缘和浓淡的合成。
 
 观察喜鹊从深树到亮雪的一次移动。先正常速度看，再跟踪肩斑和翅缘的相邻画帧。纸纹留在纸面上是合理的，肩斑应跟随身体。若怀疑跳闪，先固定动作与时间，只比较开启和暂时关闭局部纸纹调制的同一帧序列。
 
@@ -63,4 +63,4 @@
 - 纸面灰阶已对齐，干湿交界仍无法表现，再做小块纸墨流动模拟。
 - 同一类选择反复出现且有独立留存的评审样本，再考虑训练偏好排序。保留从未参与训练的整幅候选检验排序表现。
 
-每轮用[已有记录模板](05-experiments.md)写明保留原版或采纳改动的原因。不要用消耗的计算量替代观者感受到的变化。
+每轮用[已有记录模板](protocol.md)写明保留原版或采纳改动的原因。不要用消耗的计算量替代观者感受到的变化。

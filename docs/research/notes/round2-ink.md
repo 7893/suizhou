@@ -1,6 +1,6 @@
 # 水墨、皴法和书法：先弄清笔触在交代什么
 
-[返回研究索引](README.md) · 第二轮选读 · 2026 年 12 月 17 日
+[返回研究索引](../README.md) · 第二轮选读 · 2026 年 12 月 17 日
 
 **读法**　每条先列可追溯的出处和查阅范围，再区分论文所做的工作与本项目的推论。中文译名为检索方便而拟，作者拼写与文献标识用于回查。标“预印本”表示本次依据公开稿，不据此判断同行评审状态。未复现实验。
 
@@ -10,7 +10,7 @@
 
 Wei Zhang 等，2024 年，《从绘画六法看中国传统绘画的计算研究》。[期刊论文，摘要和绘画要素分类](https://jcst.ict.ac.cn/fileup/1000-9000/PDF/JCST-2024-2-4-3408-269.pdf) · [出版记录](https://doi.org/10.1007/s11390-024-3408-x)
 
-[文献 01 的精读与适用范围](references/reading.md#ref-01)
+[文献 01 的精读与适用范围](../reading.md#ref-01)
 
 这篇综述分析了 94 篇文献，从绘画要素、应用目的和计算技术三个方面梳理已有工作。用笔、物象与构图可以分开研究。文章把“六法”当作整理问题的框架，没有给《天坛雪霁》提供一套可直接套用的审美分值。
 
@@ -22,7 +22,7 @@ Wei Zhang 等，2024 年，《从绘画六法看中国传统绘画的计算研�
 
 湛颖、高妍、谢凌云，2019 年，《中国国画情感—美感数据库》，《中国图象图形学报》24 卷 12 期，2267–2278 页。[期刊原文，方法、结果和表 4、表 7](https://www.cjig.cn/zh/article/doi/10.11834/jig.190102/)
 
-[文献 02 的精读与适用范围](references/reading.md#ref-02)（期刊 PDF 正文从第 5 页起）
+[文献 02 的精读与适用范围](../reading.md#ref-02)（期刊 PDF 正文从第 5 页起）
 
 研究从 511 幅国画和 350 个形容词出发，归纳出气势、清幽、生机、雅致、萧瑟五类语义，同时记录情感维度。这些词描述感受。萧瑟的画也可能很美，五个词不能排列成高低等级。
 
@@ -34,7 +34,7 @@ Wei Zhang 等，2024 年，《从绘画六法看中国传统绘画的计算研�
 
 Jintae Lee，2001 年，《用新的纸墨模型模拟水墨扩散》。[出版方摘要，纸张模型部分](https://www.sciencedirect.com/science/article/pii/S0097849300001321)
 
-[后续研究对照（GRAPP 2007 第 2 页）](https://www.scitepress.org/PublishedPapers/2007/20719/20719.pdf#page=2) · [文献 03 的精读与适用范围](references/reading.md#ref-03)
+[后续研究对照（GRAPP 2007 第 2 页）](https://www.scitepress.org/PublishedPapers/2007/20719/20719.pdf#page=2) · [文献 03 的精读与适用范围](../reading.md#ref-03)
 
 作者比较不规则纤维构成的纸面与规则网格状介质，讨论整体灰度和局部扩散随时间的变化。笔迹的边缘、灰度和介质可以相互关联。
 
@@ -46,7 +46,7 @@ Jintae Lee，2001 年，《用新的纸墨模型模拟水墨扩散》。[出版�
 
 Nelson S.-H. Chu、Chiew-Lan Tai，2005 年，《MoXi：吸水纸中墨的实时扩散》。[香港科技大学研究记录与摘要](https://researchportal.hkust.edu.hk/en/publications/moxi-real-time-ink-dispersion-in-absorbent-paper/) · [论文标识](https://doi.org/10.1145/1073204.1073221)
 
-[作者课题组项目页与作者版全文](https://cse.hkust.edu.hk/visgraph/MoXi/) · [实现补充](https://cse.hkust.edu.hk/visgraph/MoXi/MoXi_suppli.pdf) · [文献 04 的精读与适用范围](references/reading.md#ref-04)
+[作者课题组项目页与作者版全文](https://cse.hkust.edu.hk/visgraph/MoXi/) · [实现补充](https://cse.hkust.edu.hk/visgraph/MoXi/MoXi_suppli.pdf) · [文献 04 的精读与适用范围](../reading.md#ref-04)
 
 作者用格子玻尔兹曼方法处理吸水介质中的流动。初读依据校方收录的摘要与题录，后续已按主文第 4 至 7 页补充纸面供水、颜料固着和 GPU 更新次序。与第 03 条对读时，可以把纸的内部结构和水墨在其中移动的过程分开考虑。
 
@@ -58,7 +58,7 @@ Nelson S.-H. Chu、Chiew-Lan Tai，2005 年，《MoXi：吸水纸中墨的实时
 
 Der-Lor Way、Zen-Chung Shih，2001 年，《中国山水画中的山石纹理合成》。[期刊摘要与出版记录](https://onlinelibrary.wiley.com/doi/abs/10.1111/1467-8659.00505) · [作者所在机构收录的摘要](https://scholar.nycu.edu.tw/en/publications/the-synthesis-of-rock-textures-in-chinese-landscape-painting/)
 
-[三作者同名稿存档](https://web.archive.org/web/20240610072628id_/http://dspace.fcu.edu.tw/bitstream/2377/3288/1/ce07ics002000000215.pdf) · [魏德乐博士论文存档](https://web.archive.org/web/20251205210407id_/https://ir.lib.nycu.edu.tw/bitstream/11536/64557/1/381201.pdf) · [文献 05 的精读与适用范围](references/reading.md#ref-05)
+[三作者同名稿存档](https://web.archive.org/web/20240610072628id_/http://dspace.fcu.edu.tw/bitstream/2377/3288/1/ce07ics002000000215.pdf) · [魏德乐博士论文存档](https://web.archive.org/web/20251205210407id_/https://ir.lib.nycu.edu.tw/bitstream/11536/64557/1/381201.pdf) · [文献 05 的精读与适用范围](../reading.md#ref-05)
 
 给出轮廓和参数后，方法生成山石内部的皴纹。作者把较连绵、曲折的披麻皴与平缓石坡联系起来，把斧劈皴与硬质岩面联系起来。这里是论文选用的表现关系，不能概括所有传统皴法。
 
@@ -70,7 +70,7 @@ Der-Lor Way、Zen-Chung Shih，2001 年，《中国山水画中的山石纹理�
 
 Der-Lor Way、Yu-Ru Lin、Zen-Chung Shih，2002 年，《用轮廓与纹理笔触合成中国山水画中的树木》。[论文首页题名及摘要](https://naos-be.zcu.cz/server/api/core/bitstreams/e4e63a8f-240a-4525-a587-e7fe39bada2c/content#page=1) · [书目核对](https://isgwww.cs.uni-magdeburg.de/~stefans/npr/entry-Way-2002-STC.html)
 
-[文献 06 的精读与适用范围](references/reading.md#ref-06)
+[文献 06 的精读与适用范围](../reading.md#ref-06)
 
 作者从三维树形的外轮廓、明暗和表面方向推导树皮纹理。网页搜索结果曾把这份文件标为山石论文，正文首页题名和三位作者对应树木论文，故与第 05 条分列。
 
@@ -82,7 +82,7 @@ Der-Lor Way、Yu-Ru Lin、Zen-Chung Shih，2002 年，《用轮廓与纹理笔�
 
 F. Tang 等，2018 年，《中国水墨画绘制过程的动画重建》。[作者项目页，摘要和论文信息](https://graphics.uni-konstanz.de/publikationen/Tang2018AnimatedConstructionChinese/index.html) · [论文标识](https://doi.org/10.1109/TVCG.2017.2774292)
 
-[公开全文](https://d-nb.info/1172205442/34) · [文献 07 的精读与适用范围](references/reading.md#ref-07)
+[公开全文](https://d-nb.info/1172205442/34) · [文献 07 的精读与适用范围](../reading.md#ref-07)
 
 作者先把笔触组织成三个阶段，再优化阶段中的绘制次序，目标是得到符合绘画习惯的一种合理过程。静态成品可以有多条成立的绘制路径。
 
@@ -94,7 +94,7 @@ F. Tang 等，2018 年，《中国水墨画绘制过程的动画重建》。[作
 
 Fenghui Yao、Guifeng Shao、Jianqiang Yi，2004 年，《从汉字书法中提取毛笔轨迹》。[出版方摘要，研究范围与中心线方法](https://www.sciencedirect.com/science/article/pii/S0952197604000909)
 
-[作者站存档全文](https://web.archive.org/web/20240429083818id_/https://faculty.tnstate.edu/ToBeDeleted_2014_0227/fyao/MyPaper-PDF/2004/EEAI%20paper.pdf) · [文献 08 的精读与适用范围](references/reading.md#ref-08)
+[作者站存档全文](https://web.archive.org/web/20240429083818id_/https://faculty.tnstate.edu/ToBeDeleted_2014_0227/fyao/MyPaper-PDF/2004/EEAI%20paper.pdf) · [文献 08 的精读与适用范围](../reading.md#ref-08)
 
 文章限于楷体一类的字形，通过细化与笔顺提示寻找笔画中心线。交叠处需要额外信息。单张字图无法唯一给出书写速度、运笔力度和水分。
 
@@ -106,7 +106,7 @@ Fenghui Yao、Guifeng Shao、Jianqiang Yi，2004 年，《从汉字书法中提�
 
 Sen Wang 等，2020 年，《结合伪谱最优控制与动态笔刷的机器人书法》。[首轮记录的预印本](https://arxiv.org/abs/2003.01565) · [精读实际采用的版本](https://arxiv.org/abs/1911.08002v2)
 
-[公开稿 PDF](https://arxiv.org/pdf/1911.08002v2) · [文献 09 的精读与适用范围](references/reading.md#ref-09)
+[公开稿 PDF](https://arxiv.org/pdf/1911.08002v2) · [文献 09 的精读与适用范围](../reading.md#ref-09)
 
 研究把书写动作表达为连续轨迹，用动态笔刷估计落纸结果，再优化控制轨迹。对同一目标字形，动作路径和接触变化可以分别调整。
 
@@ -118,7 +118,7 @@ Sen Wang 等，2020 年，《结合伪谱最优控制与动态笔刷的机器人
 
 Kunchong Shi、Jing Zhang，2026 年，《InkDiffuser：结合可微形态优化的单样本汉字书法生成》。[预印本摘要](https://arxiv.org/abs/2605.05865)
 
-[预印本 PDF](https://arxiv.org/pdf/2605.05865v1) · [文献 10 的精读与适用范围](references/reading.md#ref-10)
+[预印本 PDF](https://arxiv.org/pdf/2605.05865v1) · [文献 10 的精读与适用范围](../reading.md#ref-10)
 
 作者提出增强轮廓相关高频信息，并用可微的墨迹结构损失约束形态。本次仅记录作者提出的机制，未验证生成质量、字形正确性或模型授权。
 
@@ -130,10 +130,10 @@ Kunchong Shi、Jing Zhang，2026 年，《InkDiffuser：结合可微形态优化
 
 Yinsheng Yao、Yan Liu、Chen Ye，2026 年，《HCSU：历史书法细粒度风格理解数据集与评测》。[预印本摘要](https://arxiv.org/abs/2607.04147)
 
-[预印本 PDF](https://arxiv.org/pdf/2607.04147v1) · [文献 11 的精读与适用范围](references/reading.md#ref-11)
+[预印本 PDF](https://arxiv.org/pdf/2607.04147v1) · [文献 11 的精读与适用范围](../reading.md#ref-11)
 
 作者把墨迹与石刻拓本分别组织，并使用分层风格描述。本文借鉴其区分载体的做法，不引用其评测成绩，也未取得或使用数据集。
 
 **用于本画**　评题字看笔路与墨量，评朱印看边框、字腔与印泥覆盖。碑拓、纸上墨迹、朱印的缺损来自不同过程。即使视觉上都有破口，也没有理由让三者共用同一种破损纹理。关于朱印的建议是项目推论，论文没有验证印章效果。
 
-继续阅读[数字绘画中的笔触、取舍与时间](07-painting.md)或[下一轮实验](08-next.md)。
+继续阅读[数字绘画中的笔触、取舍与时间](round2-painting.md)或[下一轮实验](../../scenes/beijing/experiments/next.md)。

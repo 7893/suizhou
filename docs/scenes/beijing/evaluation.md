@@ -1,6 +1,6 @@
 # 《天坛雪霁》画面评估与旧方案复盘
 
-[返回研究索引](README.md) · 2026 年 12 月 17 日 · 本地版本 `d78ed22`
+[返回研究索引](../../research/README.md) · 2026 年 12 月 17 日 · 本地版本 `d78ed22`
 
 ## 艺术方向建议
 
@@ -10,7 +10,7 @@
 
 ## 三种画幅的实见差异
 
-[画幅定位示意](frames.html)展示几何推算。下表记录了 2026 年 12 月 17 日不同时刻的构图观察。分界位置的推算见[画框与落点](beijing/03-frames.md)。
+[画幅定位示意](frames.html)展示几何推算。下表记录了 2026 年 12 月 17 日不同时刻的构图观察。分界位置的推算见[画框与落点](notes/03-frames.md)。
 
 本次观察的是已有本地发布构建在无头 Chromium 中的 WebGL 画帧。手机列使用模拟视口，桌面使用一倍像素密度。记录能说明布局和局部形态，不能证明手机上的颜色、帧率或完整动作质量。
 
@@ -26,7 +26,7 @@
 
 ## 为什么过去的决定值得保留
 
-历史出处为服务器上的《天坛雪霁·实现笔记》`t.html`，见“走过的弯路”“雪、雾和宣纸”两节，2026 年 12 月 17 日查阅。双鹊和笔触的过程另见项目 `docs/procedural-painting-craft.md` 第三节。下表转述制作记录，未重新运行旧版。
+历史出处为服务器上的《天坛雪霁·实现笔记》`t.html`，见“走过的弯路”“雪、雾和宣纸”两节，2026 年 12 月 17 日查阅。双鹊和笔触的过程另见项目 `docs/craft/procedural-painting-craft.md` 第三节。下表转述制作记录，未重新运行旧版。
 
 | 旧尝试 | 制作记录给出的取舍 | 今后怎样避免重走弯路 |
 |---|---|---|
@@ -39,9 +39,9 @@
 
 ## 读旧文档时容易误判的两件事
 
-1. `docs/ink-painting-study.md` 第三节是当时的诊断。今天的 `src/scenes/beijing/temple/paint.ts` 已有局部薄洗和屋檐湿笔。下一步应讨论它们是否足够，不能直接重新执行旧清单。
-2. `docs/procedural-painting-craft.md` 曾记录网页元素叠印题款。当前 `src/scenes/beijing/painting.ts` 在纸层调用 `paintBeijingInscription`，具体字列和朱印见 `src/scenes/beijing/paper/inscription.ts`。如果小诗偏弱，先查字级、色值和画布缩放。
+1. `docs/craft/ink-painting-study.md` 第三节是当时的诊断。今天的 `src/scenes/beijing/temple/paint.ts` 已有局部薄洗和屋檐湿笔。下一步应讨论它们是否足够，不能直接重新执行旧清单。
+2. `docs/craft/procedural-painting-craft.md` 曾记录网页元素叠印题款。当前 `src/scenes/beijing/painting.ts` 在纸层调用 `paintBeijingInscription`，具体字列和朱印见 `src/scenes/beijing/paper/inscription.ts`。如果小诗偏弱，先查字级、色值和画布缩放。
 
 ## 目前的优先顺序
 
-先比较祈年殿，再看近方形构图和竖屏树冠。暂时保留现有冷暖关系、双鹊离场后的空白时间和远禽数量。若首轮选择原版，也应记录它保住了什么。见[实验记录与停止条件](05-experiments.md)。
+先比较祈年殿，再看近方形构图和竖屏树冠。暂时保留现有冷暖关系、双鹊离场后的空白时间和远禽数量。若首轮选择原版，也应记录它保住了什么。见[实验记录与停止条件](experiments/protocol.md)。

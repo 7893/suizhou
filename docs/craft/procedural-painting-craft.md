@@ -1,8 +1,8 @@
 # 程序作画（水墨与水彩）核心技术、算法与工艺沉淀
 
-[文档目录](README.md) · [天坛雪霁研究](research/README.md) · [论文原件与中文精读](research/references/README.md)
+[文档目录](../README.md) · [天坛雪霁研究](../research/README.md) · [论文原件与中文精读](../research/references/README.md)
 
-> 本文档与 [ink-painting-study.md](./ink-painting-study.md) 配套：前者解决**“真名画该长什么样”**（审美与笔墨法度），本文档解决**“如何用代码、着色器与 GPU 把它画出来”**（图形学原理、工程算法与《天坛雪霁》升级路线图）。
+> 本文档与 [ink-painting-study.md](ink-painting-study.md) 配套：前者解决**“真名画该长什么样”**（审美与笔墨法度），本文档解决**“如何用代码、着色器与 GPU 把它画出来”**（图形学原理、工程算法与《天坛雪霁》升级路线图）。
 
 ---
 
@@ -35,7 +35,7 @@ Curtis 的奠基论文拆解了水墨/水彩区别于数码平涂的四个核心
 
 ### 4. 多毫毛笔模型与“渴笔飞白”程序化算法（Strassmann / Lingdong Huang `{Shan, Shui}*`）
 
-- **核心痛点**：早期 [brush.ts](file:///home/ubuntu/suizhou/src/scenes/beijing/craft/brush.ts) 将每笔渲染为单条实心饱满多边形，所有笔触都像饱蘸水的“湿笔”，缺少古柏苍皮与寒岩应有的**干笔皴擦与飞白（Feibai）**。
+- **核心痛点**：早期 [brush.ts](../../src/scenes/beijing/craft/brush.ts) 将每笔渲染为单条实心饱满多边形，所有笔触都像饱蘸水的“湿笔”，缺少古柏苍皮与寒岩应有的**干笔皴擦与飞白（Feibai）**。
 - **程序化飞白与皴法工艺**：
   1. **沿法向分叉微毫（Bristle Splitting）**：在枯笔模式下将单条骨架分裂为 3–5 根平行错落的微丝路径，按压力、行笔速度和含墨衰减动态开关；
   2. **纸齿阈值镂空（Paper-Tooth Skipping）**：笔墨越干、越靠近笔锋边缘，受宣纸高度场凸起纤维阻断越强，在深墨笔痕中自然露出丝丝宣纸底白；
@@ -60,11 +60,11 @@ Curtis 的奠基论文拆解了水墨/水彩区别于数码平涂的四个核心
 
 ## 二、《天坛雪霁》分阶段升级作战图（由低风险到高冲击力）
 
-结合传统画论（[ink-painting-study.md](./ink-painting-study.md)）与上述六大程序作画工艺，建议分 **4 个递进阶段** 精修，每一阶段都做高清桌面/手机截图 + 局部 1:1 裁切人工目检，不好看立刻回退，绝不盲目堆料：
+结合传统画论（[ink-painting-study.md](ink-painting-study.md)）与上述六大程序作画工艺，建议分 **4 个递进阶段** 精修，每一阶段都做高清桌面/手机截图 + 局部 1:1 裁切人工目检，不好看立刻回退，绝不盲目堆料：
 
 ### 第一阶段：纸墨物理底座升级（立竿见影去除“数码平涂感”，零构图风险）
 
-- **统一宣纸高度场（Heightfield Xuan）**：在 [render/bake.ts](file:///home/ubuntu/suizhou/src/scenes/beijing/render/bake.ts)、[render/main-shader.ts](file:///home/ubuntu/suizhou/src/scenes/beijing/render/main-shader.ts) 与 [paper.ts](file:///home/ubuntu/suizhou/src/scenes/ink/paper.ts) 建立真实青檀纤维 + 竹帘纹 + 细微纸尘高度场，让所有墨层与纸底共享同一张“纸”。
+- **统一宣纸高度场（Heightfield Xuan）**：在 [render/bake.ts](../../src/scenes/beijing/render/bake.ts)、[render/main-shader.ts](../../src/scenes/beijing/render/main-shader.ts) 与 [paper.ts](../../src/scenes/ink/paper.ts) 建立真实青檀纤维 + 竹帘纹 + 细微纸尘高度场，让所有墨层与纸底共享同一张“纸”。
 - **光学减色罩染（Beer-Lambert Glazing）+ 纸谷宿墨沉淀**：升级片元着色器中的层叠混合，让淡墨透纸底、重墨“黑里透亮”，花青/朱磦/泥金呈矿物旧色古韵。
 - **柔和毛细墨边（Capillary Ink Edge）+ 远山纤维破墨渗化**：用多向环形梯度给淡中墨层加极克制的纸面渗化与柔和墨边（**严禁黑线勾边**），让远山呈湿润烟岚。
 
@@ -76,7 +76,7 @@ Curtis 的奠基论文拆解了水墨/水彩区别于数码平涂的四个核心
 
 ### 第三阶段：多毫“渴笔飞白”笔刷内核（赋予前景古柏与山石真正“骨力”）
 
-- 升级 [craft/brush.ts](file:///home/ubuntu/suizhou/src/scenes/beijing/craft/brush.ts)，新增可控的**渴笔飞白（Split-Bristle Dry Brush）**与**宿墨提按顿挫**模式。
+- 升级 [craft/brush.ts](../../src/scenes/beijing/craft/brush.ts)，新增可控的**渴笔飞白（Split-Bristle Dry Brush）**与**宿墨提按顿挫**模式。
 - 先在古柏老干（鱼鳞皴）和前景雪石裂隙（斧劈皴）做小范围定向试画与局部裁切对比，确保“苍老劲挺、毫不脏乱”。
 
 ### 第四阶段：GPU 感知损失定向精修（点睛提神）
@@ -93,8 +93,8 @@ Curtis 的奠基论文拆解了水墨/水彩区别于数码平涂的四个核心
 截至提交 `a68bde4`，上述四个阶段已全部实现、目检并上线：
 
 - **阶段 1 + 2（`8c7e833`）**：统一宣纸高度场（竹帘纹、青檀长纤维、纸谷凹凸）+ Beer-Lambert 减色光学罩染 + 柔和毛细墨边 + 远山纤维渗化 + Tyler Hobbs 递归水彩烘染（染天留雪、浅绛祈年殿与旧朱磦宫墙、雪原冷暖阴影）+ DOM 题字与石刻朱印入纸；同步重做手机宋元立轴三远构图（原画同源寒林镜像渐远续接至左画边）并修复半屏桌面古柏树冠横切。
-- **阶段 3（`43aab7b`）**：升级 [craft/brush.ts](file:///home/ubuntu/suizhou/src/scenes/beijing/craft/brush.ts)，引入连续分叉微毫「渴笔飞白」与「狼毫点厾」模式，前景古柏老干与雪石走干笔飞白、祈年殿屋檐保持纯湿笔柔润，同时柔化了深色树干与暗石上的浅色椭圆斑点。
-- **阶段 4（`a68bde4`）**：在 NVIDIA Tesla T4 GPU 上运行 [fit-tiantan-jiaomo.py](file:///home/ubuntu/suizhou/scripts/fit-tiantan-jiaomo.py)（PyTorch CUDA + 预训练 VGG-16 `relu1_2 + relu2_2 + relu3_3` 感知损失 + 白雪边界保护梯度，220 轮收敛），严格在 `x <= 497` 的前景古柏树节、雪檐下方石隙与寒枝主干上筛出 **71 笔松烟焦墨（`#232628`）**点睛。
+- **阶段 3（`43aab7b`）**：升级 [craft/brush.ts](../../src/scenes/beijing/craft/brush.ts)，引入连续分叉微毫「渴笔飞白」与「狼毫点厾」模式，前景古柏老干与雪石走干笔飞白、祈年殿屋檐保持纯湿笔柔润，同时柔化了深色树干与暗石上的浅色椭圆斑点。
+- **阶段 4（`a68bde4`）**：在 NVIDIA Tesla T4 GPU 上运行 [fit-tiantan-jiaomo.py](../../scripts/fit-tiantan-jiaomo.py)（PyTorch CUDA + 预训练 VGG-16 `relu1_2 + relu2_2 + relu3_3` 感知损失 + 白雪边界保护梯度，220 轮收敛），严格在 `x <= 497` 的前景古柏树节、雪檐下方石隙与寒枝主干上筛出 **71 笔松烟焦墨（`#232628`）**点睛。
 - **阶段 5（动态生命与物理落雪升级）**：
   - **2.5D 有状态物理落雪（`snow-sim.ts` / `snow-actor.ts`）**：彻底淘汰旧版平铺循环网格与大白片近雪，改为 172 粒 `1.1–3.15px` 细琼屑三通道单批次 WebGL2 渲染（中景在古柏后、近景在古柏前、落地融雪独立贴面），精确映射左侧覆雪山石、老柏雪台、祈年殿瓦檐与雪原落点，支持近地缓冲减速、停留约 2 秒渐融与古柏枝头偶发轻抖落雪。
   - **写意水墨远禽（`main-shader.ts`）**：遵循「远鸟无形、豆粒画鸟、点厾入画」，由中心斜按点厾 + 左右不对称三段贝塞尔撇捺出锋并叠加宣纸渗墨，4 只按宋画「2 + 1 + 1」聚散错落缓行并在入题字前淡化入雾。
@@ -108,7 +108,7 @@ Curtis 的奠基论文拆解了水墨/水彩区别于数码平涂的四个核心
 3. **飞白不能切碎成虚线点**：在短笔触上用高频阈值通断会把飞白画成机械虚线斑点；改用**连续平滑分叉微毫**，让外侧微毫起收稍短、尾段自然收干，才能呈现真宣纸飞白丝痕。
 4. **竖屏远林续接忌画“火柴棍”**：纯程序递归线条难以匹配原画远林的湿墨柔晕；直接从 `u_far` 自身采样原画寒林做羽化、镜像与渐小渐淡叠接，能做到完全同源无接缝。
 5. **可微渲染稀疏惩罚与学习率分组**：80 笔焦墨仅占画幅约 2%，若对坐标、笔宽、透明度共用大学习率且稀疏惩罚偏重，所有笔触会被迅速压成 0；拆开三组学习率并按显著度加权感知/L1 损失，白雪惩罚梯度即可把笔触自然推入雪檐正下方石隙。
-6. **静态纸墨显存一次烘焙（28 采样 → 4 采样）与真实停帧**：将宣纸高度场（`fbm` + 帘纹/纤维）、远山 9 采样破墨、祈年殿与前景 9 采样微锐化/焦墨全部抽离到 [render/bake.ts](file:///home/ubuntu/suizhou/src/scenes/beijing/render/bake.ts)，仅在首屏和 `resize` 时一次性烘焙至离屏 `RenderTexture` 并立即释放临时源纹理；主循环同时跳过未使用的船只骨架渲染，并在 `prefers-reduced-motion: reduce` 下真正停止 `Ticker` 渲染循环。
+6. **静态纸墨显存一次烘焙（28 采样 → 4 采样）与真实停帧**：将宣纸高度场（`fbm` + 帘纹/纤维）、远山 9 采样破墨、祈年殿与前景 9 采样微锐化/焦墨全部抽离到 [render/bake.ts](../../src/scenes/beijing/render/bake.ts)，仅在首屏和 `resize` 时一次性烘焙至离屏 `RenderTexture` 并立即释放临时源纹理；主循环同时跳过未使用的船只骨架渲染，并在 `prefers-reduced-motion: reduce` 下真正停止 `Ticker` 渲染循环。
 7. **顶冠零擦痕、暗石飞白洁净化与零黑屏首帧**：清理 `portraitCrownWashes` 中 14 处脱离主树冠的悬空碎岛，用同源缩放错落的次级树冠取代圆形 `destination-out` 软擦肩部；同步收敛暗石上浅灰/浅白雪笔的双毫分叉；WebGL2 上下文初始化即以宣纸底色 `#e7e7e4` 清屏，画布挂 `data-ready="true"` 后才淡入，彻底消除开屏黑闪；全场景代码同步按「工艺 `craft/`、纸天雪 `paper/`、远山 `hills/`、天坛 `temple/`、古柏 `cypress/`、寒鹊 `magpie/`、渲染 `render/`」拆分为独立小模块。
 8. **原地归一化动作与椭圆角度解缠（零跳闪、零 180° 翻转）**：若在动画切片内部混入大段世界位移，交叉混合切换时必然跳闪；全部 8 段 3D 动作严格按原地重心归一化，由前端连续世界曲线统一驱动，并在 GPU 蒸馏阶段对所有椭圆转角执行 `mod-π` 连续解缠与 `snap_guard` 锐度保护，保证 60fps 任意子帧插值顺滑无闪烁。
 
@@ -149,10 +149,10 @@ Curtis 的奠基论文拆解了水墨/水彩区别于数码平涂的四个核心
 
 | 脚本                                                                                                                                                                        | 目标区域                     | GPU / 优化算法                                                                 | 核心输入与参数化                                                                                                      | 最终产出                                                         |
 | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------- | :----------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------- |
-| [fit-tiantan-roof.py](file:///home/ubuntu/suizhou/scripts/fit-tiantan-roof.py)                                                                                              | 祈年殿三重瓦檐（`city`）     | 离线残差拟合                                                                   | 半透明压感二次贝塞尔（`x0,y0,cx,cy,x1,y1,w,α,ink`）                                                                   | 42 笔柔润屋檐笔触（`temple/data.ts`）                            |
-| [fit-tiantan-strokes.py](file:///home/ubuntu/suizhou/scripts/fit-tiantan-strokes.py)                                                                                        | 前景古柏老干与覆雪山石       | Tesla T4 CUDA 多尺度批量候选评估                                               | 宽幅压感笔触（`6.25..8.8px`），按木纹/石脉方向残差匹配                                                                | 535 笔纹理笔触（`cypress/trunk-strokes.ts`）                     |
-| [fit-tiantan-details.py](file:///home/ubuntu/suizhou/scripts/fit-tiantan-details.py) & [fit-tiantan-clarity.py](file:///home/ubuntu/suizhou/scripts/fit-tiantan-clarity.py) | 树冠针叶、近景雪影与寒枝     | NVIDIA L4 CUDA（2 次）分区批量精修                                             | 细锋笔触（`2.74..3.8px`），分区屏蔽避免破坏天坛柔晕                                                                   | 701 笔树冠与近景细节（`cypress/canopy-strokes.ts`）              |
-| [fit-tiantan-masterpiece.py](file:///home/ubuntu/suizhou/scripts/fit-tiantan-masterpiece.py)                                                                                | 手机竖屏古柏顶部树冠         | 轮廓打包 + 压感细锋蒸馏                                                        | 差分编码 `Path2D` 轮廓 + 细锋笔触                                                                                     | 11 层树冠轮廓 + 115 笔细锋（`cypress/crown-data.ts`）            |
-| [fit-tiantan-jiaomo.py](file:///home/ubuntu/suizhou/scripts/fit-tiantan-jiaomo.py)                                                                                          | 古柏树节、雪檐石隙、寒枝骨节 | Tesla T4 CUDA（4 次）可微渲染 + 预训练 **VGG-16**（`relu1_2/2_2/3_3`）感知损失 | 坐标/笔宽/透明度三组独立 Adam 学习率（220 轮）+ 强白雪边界惩罚梯度，严格锁死 `x <= 610`                               | 71 笔松烟焦墨点睛（`cypress/jiaomo-data.ts`）                    |
-| [fit-tiantan-snow.py](file:///home/ubuntu/suizhou/scripts/fit-tiantan-snow.py)                                                                                              | 中景 / 近景 / 贴镜三层飘雪   | Tesla T4 CUDA 全张量并行搜索                                                   | 固定种子 `3014`，一次并行评估 **131,072 组** 8 维参数（网格、稀疏度、半径、透明度、落速、漂移、阵风加速度、拉伸比）   | 飘雪节奏基线（后升级为 172 粒 2.5D 物理落雪系统 `render/snow-sim.ts`） |
+| [fit-tiantan-roof.py](../../scripts/fit-tiantan-roof.py)                                                                                              | 祈年殿三重瓦檐（`city`）     | 离线残差拟合                                                                   | 半透明压感二次贝塞尔（`x0,y0,cx,cy,x1,y1,w,α,ink`）                                                                   | 42 笔柔润屋檐笔触（`temple/data.ts`）                            |
+| [fit-tiantan-strokes.py](../../scripts/fit-tiantan-strokes.py)                                                                                        | 前景古柏老干与覆雪山石       | Tesla T4 CUDA 多尺度批量候选评估                                               | 宽幅压感笔触（`6.25..8.8px`），按木纹/石脉方向残差匹配                                                                | 535 笔纹理笔触（`cypress/trunk-strokes.ts`）                     |
+| [fit-tiantan-details.py](../../scripts/fit-tiantan-details.py) & [fit-tiantan-clarity.py](../../scripts/fit-tiantan-clarity.py) | 树冠针叶、近景雪影与寒枝     | NVIDIA L4 CUDA（2 次）分区批量精修                                             | 细锋笔触（`2.74..3.8px`），分区屏蔽避免破坏天坛柔晕                                                                   | 701 笔树冠与近景细节（`cypress/canopy-strokes.ts`）              |
+| [fit-tiantan-masterpiece.py](../../scripts/fit-tiantan-masterpiece.py)                                                                                | 手机竖屏古柏顶部树冠         | 轮廓打包 + 压感细锋蒸馏                                                        | 差分编码 `Path2D` 轮廓 + 细锋笔触                                                                                     | 11 层树冠轮廓 + 115 笔细锋（`cypress/crown-data.ts`）            |
+| [fit-tiantan-jiaomo.py](../../scripts/fit-tiantan-jiaomo.py)                                                                                          | 古柏树节、雪檐石隙、寒枝骨节 | Tesla T4 CUDA（4 次）可微渲染 + 预训练 **VGG-16**（`relu1_2/2_2/3_3`）感知损失 | 坐标/笔宽/透明度三组独立 Adam 学习率（220 轮）+ 强白雪边界惩罚梯度，严格锁死 `x <= 610`                               | 71 笔松烟焦墨点睛（`cypress/jiaomo-data.ts`）                    |
+| [fit-tiantan-snow.py](../../scripts/fit-tiantan-snow.py)                                                                                              | 中景 / 近景 / 贴镜三层飘雪   | Tesla T4 CUDA 全张量并行搜索                                                   | 固定种子 `3014`，一次并行评估 **131,072 组** 8 维参数（网格、稀疏度、半径、透明度、落速、漂移、阵风加速度、拉伸比）   | 飘雪节奏基线（后升级为 172 粒 2.5D 物理落雪系统 `render/snow-sim.ts`） |
 | `distill_bw_gpu.py`（双卡并行离线蒸馏）                                                                                                                                     | 传统国画黑白双喜鹊（*Pica pica*） | **2 × Tesla T4** 并行全批量可微渲染 + 预训练 **VGG-16**（`relu1_2/2_2`）感知损失 | 8 段原地归一化 3D 骨骼动作（122 帧 × 56 笔，含 6.45Hz 疾拍与收翼波浪滑行），双背景 RGB/Alpha + `mod-π` 解缠 + 时序平滑 | 通道差分变长编码纯矢量样条（`magpie/clips.ts`，约 33.1 KB gz）   |

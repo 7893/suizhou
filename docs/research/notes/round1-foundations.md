@@ -1,6 +1,6 @@
 # 数字水墨能算到哪一步
 
-[返回研究索引](README.md) · 2026 年 12 月 17 日查阅
+[返回研究索引](../README.md) · 2026 年 12 月 17 日查阅
 
 这里按问题选读六项研究。题名为本文简译，保留作者署名、年份与原始链接供追溯。依据包括论文摘要、正文所列方法和作者项目页，尚未复现实验。
 
@@ -10,7 +10,7 @@
 
 **出处**　Nelson S.-H. Chu、Chiew-Lan Tai，《用于物理绘画的高效三维笔刷模型》，太平洋图形学会议，2002 年。[香港科技大学作者论文，首页摘要及笔刷模型部分](https://www.cse.ust.hk/VCB/PG02.pdf)
 
-[文献 A 的精读与适用范围](references/reading.md#ref-a)
+[文献 A 的精读与适用范围](../reading.md#ref-a)
 
 作者用骨架和外表面表示笔头，通过受约束的变形来表现弯曲、压扁以及笔毫受纸面摩擦而铺开的现象。这让我们可以单独追问转弯时笔腹如何变形，避免一开始就为每根笔毫求解运动。
 
@@ -22,7 +22,7 @@
 
 **出处**　Cassidy Curtis 等，《计算机生成水彩》，1997 年。[华盛顿大学项目页及摘要](https://grail.cs.washington.edu/projects/watercolor/) · [论文原文](https://grail.cs.washington.edu/wp-content/uploads/2015/08/curtis-1997-cgw.pdf)
 
-[文献 B 的精读与适用范围](references/reading.md#ref-b)
+[文献 B 的精读与适用范围](../reading.md#ref-b)
 
 该方法分别用浅水模拟形成薄色层，再用库贝尔卡–芒克模型处理多层叠加后的光学效果。前一步影响颜料落在哪里，后一步影响叠起来看见什么颜色。
 
@@ -36,7 +36,7 @@
 
 **出处**　Tzu-Mao Li 等，《用于编辑与学习的可微矢量图形光栅化》，亚洲计算机图形学大会，2020 年。[作者项目页，摘要及贝塞尔曲线示例](https://people.csail.mit.edu/tzumao/diffvg/)
 
-[论文原文](https://people.csail.mit.edu/tzumao/diffvg/diffvg.pdf) · [文献 C 的精读与适用范围](references/reading.md#ref-c)
+[论文原文](https://people.csail.mit.edu/tzumao/diffvg/diffvg.pdf) · [文献 C 的精读与适用范围](../reading.md#ref-c)
 
 作者通过像素预滤波，让图像上的误差可以反向传到矢量参数。项目页展示了用贝塞尔曲线逼近目标图像的例子。对祈年殿，最有用的问题是少量曲线的位置和覆盖范围能否更准确。干湿、飞白和书写节奏仍需另外设计。
 
@@ -46,7 +46,7 @@
 
 **出处**　Zhengxia Zou 等，《风格化神经绘画》，计算机视觉与模式识别会议，2021 年。[论文首页摘要及图 1](https://openaccess.thecvf.com/content/CVPR2021/papers/Zou_Stylized_Neural_Painting_CVPR_2021_paper.pdf#page=1)
 
-[文献 D 的精读与适用范围](references/reading.md#ref-d)
+[文献 D 的精读与适用范围](../reading.md#ref-d)
 
 作者训练神经渲染器去近似矢量绘制过程，再搜索能让结果接近输入的笔触参数。论文还讨论了形状与着色参数相互干扰的问题。
 
@@ -60,7 +60,7 @@
 
 **出处**　Richard Zhang 等，《深度特征作为感知度量的出色表现》，计算机视觉与模式识别会议，2018 年。[论文摘要及图 1](https://openaccess.thecvf.com/content_cvpr_2018/papers/Zhang_The_Unreasonable_Effectiveness_CVPR_2018_paper.pdf#page=1)
 
-[文献 E 的精读与适用范围](references/reading.md#ref-e)
+[文献 E 的精读与适用范围](../reading.md#ref-e)
 
 作者用人的感知相似性判断比较多种图像度量。在该研究的数据上，深度特征与人的相似性判断更一致。这个结果适合用来讨论重绘偏离参考图的程度。它没有回答哪幅雪景更耐看。
 
@@ -72,7 +72,7 @@
 
 **出处**　Jian Ren 等，《个性化图像审美》，国际计算机视觉会议，2017 年。[论文摘要与数据说明](https://openaccess.thecvf.com/content_ICCV_2017/papers/Ren_Personalized_Image_Aesthetics_ICCV_2017_paper.pdf#page=1)
 
-[文献 F 的精读与适用范围](references/reading.md#ref-f)
+[文献 F 的精读与适用范围](../reading.md#ref-f)
 
 论文利用公开照片和个人相册的评分，研究个人偏好相对通用评分的差异。研究对象与本项目的动态水墨画有距离，不能据此推断一个照片评分模型能判断《天坛雪霁》的意境。
 
@@ -80,4 +80,4 @@
 
 ## 本轮取舍
 
-把“像底稿”“像手绘”“更愿意多看一会儿”分别记录。三者冲突时，回到完整画面说明取舍。具体操作见[对照评审方法](05-experiments.md)，工具与许可见[复用决策](03-tools.md)。
+把“像底稿”“像手绘”“更愿意多看一会儿”分别记录。三者冲突时，回到完整画面说明取舍。具体操作见[对照评审方法](../../scenes/beijing/experiments/protocol.md)，工具与许可见[复用决策](../../craft/tools.md)。
