@@ -9,6 +9,18 @@ const POEM_FONT =
 const SEAL_FONT =
 	'"Kaiti SC", "STKaiti", "KaiTi", "FangSong", "Noto Serif CJK SC", "Scene Title", serif';
 
+// Subtle vertical optical advance ratios for Chinese scroll calligraphy ("疏可走马，密不透风"):
+// pulls compact/thin glyphs (especially "一" in the date signature) together while giving
+// dense rain-radical glyphs ("雪", "霁") a touch more vertical breathing room.
+const OPTICAL_HEIGHT: Readonly<Record<string, number>> = {
+	一: 0.44,
+	天: 0.96,
+	坛: 0.98,
+	雪: 1.07,
+	霁: 1.08,
+	霜: 1.04,
+};
+
 function drawVerticalColumn(
 	ctx: CanvasRenderingContext2D,
 	text: string,
@@ -20,14 +32,20 @@ function drawVerticalColumn(
 	color: string,
 	alpha: number,
 	bleedAlpha = 0,
-) {
+	optical = false,
+): number {
 	ctx.font = `400 ${fontSize}px ${font}`;
 	ctx.textAlign = "center";
 	ctx.textBaseline = "middle";
 	const chars = [...text];
+	const baseGap = step - fontSize;
+	let cursor = topY;
 	for (let i = 0; i < chars.length; i++) {
 		const ch = chars[i];
-		const cy = topY + fontSize * 0.52 + i * step;
+		const hFactor = optical ? (OPTICAL_HEIGHT[ch] ?? 1) : 1;
+		const cy = optical
+			? cursor + fontSize * hFactor * 0.52
+			: topY + fontSize * 0.52 + i * step;
 		if (bleedAlpha > 0) {
 			ctx.fillStyle = color;
 			ctx.globalAlpha = bleedAlpha;
@@ -37,7 +55,9 @@ function drawVerticalColumn(
 		ctx.fillStyle = color;
 		ctx.globalAlpha = alpha;
 		ctx.fillText(ch, cx, cy);
+		cursor += fontSize * hFactor + (i < chars.length - 1 ? baseGap : 0);
 	}
+	return cursor;
 }
 
 function drawCarvedSeal(
@@ -186,6 +206,7 @@ export function paintBeijingInscription(
 		"#252829",
 		0.9,
 		0.1,
+		true,
 	);
 
 	// 2. Vertical couplet ("古柏含霜静 / 祈年带雪明") in softer winter-ash ink.
@@ -201,6 +222,8 @@ export function paintBeijingInscription(
 			POEM_FONT,
 			"#484d46",
 			0.86,
+			0,
+			true,
 		);
 	}
 	if (info.poem[1]) {
@@ -214,12 +237,14 @@ export function paintBeijingInscription(
 			POEM_FONT,
 			"#484d46",
 			0.86,
+			0,
+			true,
 		);
 	}
 
 	// 3. Signature ("三零一四") in light dry ink, leading down into the vermilion seal.
 	const sigTop = topY + (portrait ? 14 : 10);
-	drawVerticalColumn(
+	const sigBottom = drawVerticalColumn(
 		ctx,
 		copy.site.signature,
 		sigX,
@@ -229,13 +254,14 @@ export function paintBeijingInscription(
 		POEM_FONT,
 		"#64675c",
 		0.82,
+		0,
+		true,
 	);
 
 	// 4. Carved stone cinnabar seal ("雪霁") anchored below signature.
 	const sealW = portrait ? W * 0.044 : 25 * tallScale;
 	const sealH = sealW * 1.62;
-	const sigHeight = copy.site.signature.length * sigStep;
-	const sealTop = sigTop + sigHeight + (portrait ? 14 : 10) * tallScale;
+	const sealTop = sigBottom + (portrait ? 14 : 10) * tallScale;
 	drawCarvedSeal(ctx, info.seal, sigX, sealTop, sealW, sealH, "#e6e6e4");
 
 	ctx.restore();
