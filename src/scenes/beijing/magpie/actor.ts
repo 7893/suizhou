@@ -325,21 +325,33 @@ export function createMagpieLayer() {
 					const torsoLift = Math.max(0, -pose[8 * STRIDE + 1] - 0.36);
 					const liftFade = Math.max(0.28, 1 - torsoLift * 1.4);
 					const shAlpha =
-						(bird.phase === "perched" ? 0.12 : 0.16) *
+						(bird.phase === "perched" ? 0.16 : 0.22) *
 						(1 - bird.mistVeil) *
 						bird.visAlpha *
 						liftFade;
 					pushQuad(
 						baseX,
-						baseY + unitPx * 0.012,
-						unitPx * 0.24 * liftFade,
-						unitPx * 0.052 * liftFade,
+						baseY + unitPx * 0.01,
+						unitPx * 0.23 * liftFade,
+						unitPx * 0.044 * liftFade,
 						0,
-						0.28,
-						0.32,
-						0.38,
+						0.26,
+						0.3,
+						0.36,
 						shAlpha,
-						0.86,
+						0.74,
+					);
+					pushQuad(
+						baseX,
+						baseY + unitPx * 0.006,
+						unitPx * 0.11 * liftFade,
+						unitPx * 0.024 * liftFade,
+						0,
+						0.22,
+						0.26,
+						0.32,
+						shAlpha * 0.55,
+						0.66,
 					);
 				}
 

@@ -71,4 +71,34 @@ test("Black-and-White Double Magpies emerge onto cypress boughs, calmly forage, 
 	for (const b of sim.birds) {
 		assert(Number.isFinite(b.screenX) && Number.isFinite(b.screenY));
 	}
+
+	// Verify portrait departure targets the city-frame winter forest near the horizon (not snow floor)
+	const pSim = createMagpieSimulation(9182);
+	pSim.resize(390, 844);
+	let sawPortraitDepart = false;
+	let minDepartY = 1;
+	for (let step = 0; step < 700; step++) {
+		pSim.advanceTo(step * 0.05);
+		for (const b of pSim.birds) {
+			if (b.phase === "departing") {
+				sawPortraitDepart = true;
+				minDepartY = Math.min(minDepartY, b.screenY);
+				const targetSy = pSim.frames.fy + pSim.frames.fh * b.endV;
+				const startSx = pSim.frames.fx + pSim.frames.fw * b.startU;
+				const targetSx = pSim.frames.fx + pSim.frames.fw * b.endU;
+				assert(
+					Math.abs(targetSy - pSim.frames.horizonY) < 0.08,
+					`portrait exit targetSy (${targetSy.toFixed(3)}) must align with city horizon (${pSim.frames.horizonY.toFixed(3)})`,
+				);
+				if (Math.abs(targetSx - startSx) > 0.02) {
+					assert.equal(b.dir, targetSx >= startSx ? 1 : -1);
+				}
+			}
+		}
+	}
+	assert(sawPortraitDepart, "expected portrait departing phase");
+	assert(
+		minDepartY < pSim.frames.horizonY + 0.06,
+		`expected bird to reach near winter forest horizon (${pSim.frames.horizonY.toFixed(3)}), got ${minDepartY.toFixed(3)}`,
+	);
 });

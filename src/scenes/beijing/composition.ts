@@ -26,8 +26,10 @@ export const winterMist = {
 export function portraitFrames(W: number, H: number) {
 	const { temple, cypress } = portraitScroll;
 	const ratio = drawingHeight / drawingWidth;
-	// Preserve true 16:9 proportions across layers and align far & city onto one continuous horizon.
-	const cityWidth = Math.min(W * temple.width, H * 1.08);
+	// Preserve true 16:9 proportions across layers, align far & city onto one continuous horizon,
+	// and ensure the right palace wall & trees always reach past the viewport edge.
+	const coverWidth = (W * (1.005 - temple.x)) / (1 - templeAnchor.x);
+	const cityWidth = Math.min(W * temple.width, Math.max(H * 1.08, coverWidth));
 	const cityHeight = cityWidth * ratio;
 	const cityFrame: Frame = [
 		W * temple.x - cityWidth * templeAnchor.x,
@@ -89,7 +91,11 @@ export function computeNormalizedFrames(
 		};
 	}
 	const ratio = drawingHeight / drawingWidth;
-	const cw = Math.min(portraitScroll.temple.width, 1.08 / aspect);
+	const coverCw = (1.005 - portraitScroll.temple.x) / (1 - templeAnchor.x);
+	const cw = Math.min(
+		portraitScroll.temple.width,
+		Math.max(1.08 / aspect, coverCw),
+	);
 	const ch = cw * aspect * ratio;
 	const cx = portraitScroll.temple.x - cw * templeAnchor.x;
 	const cy = portraitScroll.temple.y - ch * templeAnchor.y;

@@ -191,11 +191,19 @@ void main() {
   float hillSpan = scrollHeight;
   float courtTop = hillTop;
   float courtSpan = scrollHeight;
+  vec2 fgOrigin = vec2(0.0, hillTop);
+  vec2 fgSpan = vec2(1.0, scrollHeight);
   if(aspect<0.85){
-    courtSpan=min(aspect*${portraitScroll.temple.width},1.08)*0.5625;
+    float coverCw = (1.005-${portraitScroll.temple.x})/(1.0-${templeAnchor.x});
+    float cw = min(${portraitScroll.temple.width},max(1.08/aspect,coverCw));
+    courtSpan=cw*aspect*0.5625;
     courtTop=${portraitScroll.temple.y}-${templeAnchor.y}*courtSpan;
     hillTop=courtTop;
     hillSpan=courtSpan;
+    float fw=min(${portraitScroll.cypress.width},0.92/aspect);
+    float fh=fw*aspect*0.5625*1.05;
+    fgOrigin=vec2(-${portraitScroll.cypress.crop},1.0-fh*0.925);
+    fgSpan=vec2(fw,fh);
   }
 
   // Far Western Hills: pre-baked anisotropic seepage ("破墨渗化") + optical glaze onto Xuan paper.
@@ -255,10 +263,11 @@ void main() {
     float magGran=.88+.24*(1.0-paperH);
     color=glazeOver(color,vec4(magRgb,clamp(magSample.a*magGran,0.0,.95)),paperH,.82);
     float fgLum=dot(fgPaint.rgb,vec3(.299,.587,.114));
+    vec2 fgP=(p-fgOrigin)/max(fgSpan,vec2(1e-4));
     // 1. Dense dark cypress crown needles occlude birds as they step out onto the real snow-capped boughs
-    float boughCover=smoothstep(.41,.34,p.x)*smoothstep(.59,.45,p.y)*smoothstep(.42,.24,fgLum)*smoothstep(.65,.90,fgPaint.a);
+    float boughCover=smoothstep(.41,.34,fgP.x)*smoothstep(.59,.45,fgP.y)*smoothstep(.42,.24,fgLum)*smoothstep(.65,.90,fgPaint.a);
     // 2. Crisp dark foreground dry-twig tips cross subtly in front of bird tails on the lower snow slope
-    float twigOcclude=smoothstep(.83,.88,p.y)*smoothstep(.47,.52,p.x)*smoothstep(.52,.28,fgLum)*fgPaint.a;
+    float twigOcclude=smoothstep(.83,.88,fgP.y)*smoothstep(.47,.52,fgP.x)*smoothstep(.52,.28,fgLum)*fgPaint.a;
     float cover=max(boughCover*.92, twigOcclude*.65);
     if(cover>0.02) color=mix(color,fgPaint.rgb,cover);
   }

@@ -222,6 +222,15 @@ export function createMagpieSimulation(seed = 9182) {
 		return [frames.fx + frames.fw * u, frames.fy + frames.fh * v];
 	}
 
+	function cityToFg(cu: number, cv: number): [number, number] {
+		const sx = frames.cx + frames.cw * cu;
+		const sy = frames.cy + frames.ch * cv;
+		return [
+			(sx - frames.fx) / Math.max(1e-4, frames.fw),
+			(sy - frames.fy) / Math.max(1e-4, frames.fh),
+		];
+	}
+
 	function emitSnowBurst(
 		fgU: number,
 		fgV: number,
@@ -315,12 +324,34 @@ export function createMagpieSimulation(seed = 9182) {
 		emitSnowBurst(b.u, b.v, -0.4, 5, 0.009);
 		b.phase = "departing";
 		b.phaseAge = 0;
-		// Brisk 1.75..2.05s low darting bounding flight straight into distant bare winter forest!
-		b.phaseDur = 1.78 + rng() * 0.28;
+		const [targetU, targetV] = cityToFg(
+			b.exitU + (rng() - 0.5) * 0.025,
+			b.exitV + (rng() - 0.5) * 0.015,
+		);
 		b.startU = b.u;
 		b.startV = b.v;
-		b.endU = b.exitU + (rng() - 0.5) * 0.025;
-		b.endV = b.exitV + (rng() - 0.5) * 0.015;
+		b.endU = targetU;
+		b.endV = targetV;
+		const [sx0, sy0] = fgToScreen(b.startU, b.startV);
+		const [sx1, sy1] = fgToScreen(b.endU, b.endV);
+		// Keep birds facing their real flight direction (e.g. diagonal up-left on portrait).
+		if (Math.abs(sx1 - sx0) > 0.02) {
+			const nextDir: 1 | -1 = sx1 >= sx0 ? 1 : -1;
+			if (nextDir !== b.dir) {
+				b.dir = nextDir;
+				for (let s = 0; s < MAGPIE_SLOTS; s++) {
+					const k = s * STRIDE;
+					b.outPose[k] = -b.outPose[k];
+					b.outPose[k + 4] = -b.outPose[k + 4];
+				}
+			}
+		}
+		const dist = Math.hypot(sx1 - sx0, sy1 - sy0);
+		// Brisk ~1.8–2.1s flight on landscape; gently extended on tall portrait so wingbeat pace stays natural.
+		b.phaseDur = Math.max(
+			1.78 + rng() * 0.28,
+			Math.min(3.1, dist * 4.8 + rng() * 0.24),
+		);
 		b.flightMode = "flap";
 		// 3-4 rapid 6.45 Hz beats (~0.50s) -> 0.26s tucked bullet-glide -> 3-4 rapid beats!
 		b.flightSwitchLeft = 0.48 + rng() * 0.08;
@@ -561,9 +592,11 @@ export function createMagpieSimulation(seed = 9182) {
 					boundWave * (1 - p);
 
 				// Natural 3D perspective shrink & mist dissolution directly into the distant bare trees!
+				const fadeStart = frames.portrait ? 0.78 : 0.66;
 				b.scaleMul = 1.0 - 0.66 * travel;
 				b.mistVeil = b.baseMist + 0.64 * travel;
-				b.visAlpha = p < 0.66 ? 1 : 1 - smooth01((p - 0.66) / 0.34);
+				b.visAlpha =
+					p < fadeStart ? 1 : 1 - smooth01((p - fadeStart) / (1 - fadeStart));
 
 				if (p >= 1) {
 					b.phase = "away";

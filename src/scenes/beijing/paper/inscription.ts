@@ -143,20 +143,21 @@ export function paintBeijingInscription(
 	const aspect = W / Math.max(1, H);
 	const ultrawide = !portrait && aspect >= 1.9;
 	const shortLandscape = !portrait && H < 540;
+	// Smoothly preserve scroll legibility on near-square windows where logical W=1600 shrinks on screen.
+	const tallT = !portrait ? Math.max(0, Math.min(1, (1.35 - aspect) / 0.5)) : 0;
+	const tallScale = 1 + tallT * 0.72;
 
 	const rightEdge = W * (ultrawide ? 0.935 : 0.91);
 	const topY = H * (portrait || ultrawide || shortLandscape ? 0.08 : 0.11);
 
 	const titleSize = portrait
 		? W * 0.072
-		: ultrawide
-			? 38
-			: shortLandscape
-				? 36
-				: 46;
-	const poemSize = portrait ? W * 0.028 : shortLandscape ? 14 : 16.5;
-	const sigSize = portrait ? W * 0.022 : 11.5;
-	const gap = portrait ? W * 0.026 : ultrawide ? 17 : 20;
+		: (ultrawide ? 38 : shortLandscape ? 36 : 46) * tallScale;
+	const poemSize = portrait
+		? W * 0.028
+		: (shortLandscape ? 14 : 16.5) * tallScale;
+	const sigSize = portrait ? W * 0.022 : 11.5 * tallScale;
+	const gap = portrait ? W * 0.026 : (ultrawide ? 17 : 20) * tallScale;
 
 	const titleStep = titleSize * 1.18;
 	const poemStep = poemSize * 1.26;
@@ -231,10 +232,10 @@ export function paintBeijingInscription(
 	);
 
 	// 4. Carved stone cinnabar seal ("雪霁") anchored below signature.
-	const sealW = portrait ? W * 0.044 : 25;
+	const sealW = portrait ? W * 0.044 : 25 * tallScale;
 	const sealH = sealW * 1.62;
 	const sigHeight = copy.site.signature.length * sigStep;
-	const sealTop = sigTop + sigHeight + (portrait ? 14 : 10);
+	const sealTop = sigTop + sigHeight + (portrait ? 14 : 10) * tallScale;
 	drawCarvedSeal(ctx, info.seal, sigX, sealTop, sealW, sealH, "#e6e6e4");
 
 	ctx.restore();
