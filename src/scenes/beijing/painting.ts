@@ -1,7 +1,5 @@
 // High-level orchestrator assembling Beijing's four depth layers from paper to foreground cypress.
-import { createBrush } from "../../drawing/brush.ts";
-import { paintingLayers } from "../../drawing/layers.ts";
-import { paintPaper } from "../ink/paper.ts";
+import { canvasLayer } from "../../drawing/canvas.ts";
 import type { Painting } from "../types.ts";
 import type { Frame } from "./composition.ts";
 import { landscapeHeight, portraitFrames } from "./composition.ts";
@@ -15,13 +13,39 @@ import {
 	paintFarHills,
 	softenTop,
 } from "./hills/paint.ts";
+import { paintBeijingPaperGround } from "./paper/ground.ts";
 import { paintBeijingInscription } from "./paper/inscription.ts";
 import { paintSkyAtmosphere } from "./paper/sky.ts";
 import { paintRightSnowfieldContour } from "./paper/snowfield.ts";
-import { daylightPaper } from "./pigments.ts";
 import { paintTempleLayer } from "./temple/paint.ts";
 
 export const beijingLayers = ["paper", "far", "city", "foreground"] as const;
+
+// Source contours & strokes are authored in 1280x720 space: keep paper/calligraphy at full
+// Retina resolution, while capping misty far hills and ink wash canvases to avoid oversampling.
+const INK_LAYER_MAX_PIXELS = 1_650_000;
+
+function layerDimensions(
+	width: number,
+	height: number,
+	name: (typeof beijingLayers)[number],
+): [number, number] {
+	if (name === "paper") return [width, height];
+	if (name === "far") {
+		const scale = Math.max(0.5, Math.min(1, 1120 / Math.max(width, height)));
+		return [
+			Math.max(1, Math.round(width * scale)),
+			Math.max(1, Math.round(height * scale)),
+		];
+	}
+	const pixels = width * height;
+	if (pixels <= INK_LAYER_MAX_PIXELS) return [width, height];
+	const scale = Math.sqrt(INK_LAYER_MAX_PIXELS / pixels);
+	return [
+		Math.max(1, Math.round(width * scale)),
+		Math.max(1, Math.round(height * scale)),
+	];
+}
 
 function paintPaperLayer(
 	ctx: CanvasRenderingContext2D,
@@ -30,7 +54,7 @@ function paintPaperLayer(
 	portrait: boolean,
 ) {
 	// 1. Xuan paper ground, winter cloud sky ("染天留雪"), snowfield contours & scroll inscription.
-	paintPaper(createBrush(ctx, 101), W, H, false, daylightPaper);
+	paintBeijingPaperGround(ctx, W, H);
 	paintSkyAtmosphere(ctx, W, H, portrait);
 	paintRightSnowfieldContour(ctx, W, H, portrait);
 	paintBeijingInscription(ctx, W, H, portrait);
@@ -53,11 +77,20 @@ export function refreshBeijingPaper(painting: Painting) {
 }
 
 export function createBeijing(width: number, height: number) {
-	const { layers, contexts, W, H, portrait } = paintingLayers(
-		width,
-		height,
-		beijingLayers,
-	);
+	const portrait = width / height < 0.85;
+	const W = portrait ? 760 : 1600;
+	const H = (W * height) / width;
+	const layers = {} as Record<string, HTMLCanvasElement>;
+	const contexts = {} as Record<
+		(typeof beijingLayers)[number],
+		CanvasRenderingContext2D
+	>;
+	for (const name of beijingLayers) {
+		const [lw, lh] = layerDimensions(width, height, name);
+		const { canvas, ctx } = canvasLayer(lw, lh, W);
+		layers[name] = canvas;
+		contexts[name] = ctx;
+	}
 
 	paintPaperLayer(contexts.paper, W, H, portrait);
 

@@ -32,6 +32,29 @@ function isSnowPigment(hex: string) {
 	);
 }
 
+let ribbonX0 = new Float32Array(64);
+let ribbonY0 = new Float32Array(64);
+let ribbonX1 = new Float32Array(64);
+let ribbonY1 = new Float32Array(64);
+let bristleX = new Float32Array(64);
+let bristleY = new Float32Array(64);
+
+function ensureRibbonBuf(need: number) {
+	if (ribbonX0.length >= need) return;
+	const size = Math.max(need, ribbonX0.length * 2);
+	ribbonX0 = new Float32Array(size);
+	ribbonY0 = new Float32Array(size);
+	ribbonX1 = new Float32Array(size);
+	ribbonY1 = new Float32Array(size);
+}
+
+function ensureBristleBuf(need: number) {
+	if (bristleX.length >= need) return;
+	const size = Math.max(need, bristleX.length * 2);
+	bristleX = new Float32Array(size);
+	bristleY = new Float32Array(size);
+}
+
 function paintWetRibbon(
 	ctx: CanvasRenderingContext2D,
 	x0: number,
@@ -47,8 +70,8 @@ function paintWetRibbon(
 	seed: number,
 ) {
 	const steps = Math.max(6, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 2));
-	const upper: [number, number][] = [];
-	const lower: [number, number][] = [];
+	const count = steps + 1;
+	ensureRibbonBuf(count);
 	for (let step = 0; step <= steps; step++) {
 		const t = step / steps;
 		const u = 1 - t;
@@ -71,28 +94,21 @@ function paintWetRibbon(
 		// Smooth low-frequency organic edge contour (zero harsh jagged spikes)
 		const waveU =
 			roughness > 0
-				? Math.sin(t * 7.5 + seed) *
-					width *
-					roughness *
-					0.5 *
-					Math.sin(Math.PI * t)
+				? Math.sin(t * 7.5 + seed) * width * roughness * 0.5 * arch
 				: 0;
 		const waveL =
 			roughness > 0
-				? Math.cos(t * 6.8 + seed * 1.3) *
-					width *
-					roughness *
-					0.5 *
-					Math.sin(Math.PI * t)
+				? Math.cos(t * 6.8 + seed * 1.3) * width * roughness * 0.5 * arch
 				: 0;
-		upper.push([x + nx * (half + waveU), y + ny * (half + waveU)]);
-		lower.push([x - nx * (half + waveL), y - ny * (half + waveL)]);
+		ribbonX0[step] = x + nx * (half + waveU);
+		ribbonY0[step] = y + ny * (half + waveU);
+		ribbonX1[step] = x - nx * (half + waveL);
+		ribbonY1[step] = y - ny * (half + waveL);
 	}
 	ctx.beginPath();
-	ctx.moveTo(upper[0][0], upper[0][1]);
-	for (let i = 1; i < upper.length; i++) ctx.lineTo(upper[i][0], upper[i][1]);
-	for (let i = lower.length - 1; i >= 0; i--)
-		ctx.lineTo(lower[i][0], lower[i][1]);
+	ctx.moveTo(ribbonX0[0], ribbonY0[0]);
+	for (let i = 1; i < count; i++) ctx.lineTo(ribbonX0[i], ribbonY0[i]);
+	for (let i = count - 1; i >= 0; i--) ctx.lineTo(ribbonX1[i], ribbonY1[i]);
 	ctx.closePath();
 	ctx.fillStyle = color;
 	ctx.globalAlpha = opacity;
@@ -140,7 +156,8 @@ function paintContinuousBristles(
 			0.45,
 			(width / (bristles.length + 0.85)) * (0.92 - edgeFactor * 0.36),
 		);
-		const pts: [number, number][] = [];
+		const count = steps + 1;
+		ensureBristleBuf(count);
 		for (let step = 0; step <= steps; step++) {
 			const t = tStart + (step / steps) * (tEnd - tStart);
 			const u = 1 - t;
@@ -159,25 +176,26 @@ function paintContinuousBristles(
 			const splay = 1 + t * (isFine ? 0.12 : 0.22);
 			const drift = Math.sin(t * 5.2 + seed + b * 2.1) * 0.05;
 			const dist = (offsetFrac * splay + drift) * width * pressure;
-			pts.push([x + nx * dist, y + ny * dist]);
+			bristleX[step] = x + nx * dist;
+			bristleY[step] = y + ny * dist;
 		}
 
 		// Two-stage tapered hair stroke: rooted body transitioning to a fine dry trailing wisp.
-		const mid = Math.max(2, Math.floor(pts.length * 0.62));
+		const mid = Math.max(2, Math.floor(count * 0.62));
 		const baseAlpha = Math.min(
 			0.92,
 			opacity * (0.84 - edgeFactor * 0.35) * (0.78 + 0.34 * h0),
 		);
 		ctx.beginPath();
-		ctx.moveTo(pts[0][0], pts[0][1]);
-		for (let i = 1; i <= mid; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+		ctx.moveTo(bristleX[0], bristleY[0]);
+		for (let i = 1; i <= mid; i++) ctx.lineTo(bristleX[i], bristleY[i]);
 		ctx.lineWidth = bristleW;
 		ctx.globalAlpha = baseAlpha;
 		ctx.stroke();
 
 		ctx.beginPath();
-		ctx.moveTo(pts[mid][0], pts[mid][1]);
-		for (let i = mid + 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+		ctx.moveTo(bristleX[mid], bristleY[mid]);
+		for (let i = mid + 1; i < count; i++) ctx.lineTo(bristleX[i], bristleY[i]);
 		ctx.lineWidth = Math.max(0.35, bristleW * 0.52);
 		ctx.globalAlpha = baseAlpha * 0.62;
 		ctx.stroke();

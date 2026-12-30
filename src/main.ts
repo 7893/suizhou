@@ -51,7 +51,7 @@ const scrollFontsPromise = requestScrollFonts().then((ready) => {
 	return ready;
 });
 const fontBudget = new Promise<void>((resolve) => {
-	setTimeout(resolve, 280);
+	setTimeout(resolve, 150);
 });
 
 let [renderer] = await Promise.all([

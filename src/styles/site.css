@@ -34,7 +34,7 @@ main {
 	display: block;
 	touch-action: none;
 	opacity: 0;
-	transition: opacity 0.3s ease-out;
+	transition: opacity 0.16s ease-out;
 }
 #landscape[data-ready="true"] {
 	opacity: 1;

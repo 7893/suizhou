@@ -96,7 +96,7 @@ function applySnowMist(
 	return [r, g, b, alpha * visAlpha * (1 - m * 0.22)];
 }
 
-export function createMagpieLayer() {
+export function createMagpieLayer(sharedTexture?: RenderTexture) {
 	const sim = createMagpieSimulation(9182);
 	const vertexData = new Float32Array(MAX_QUADS * 4 * FLOATS_PER_VERT);
 	const indices = new Uint32Array(MAX_QUADS * 6);
@@ -166,14 +166,17 @@ export function createMagpieLayer() {
 	const mesh = new Mesh({ geometry, shader, state });
 	mesh.eventMode = "none";
 
-	const texture = RenderTexture.create({
-		width: 1,
-		height: 1,
-		resolution: 1,
-		antialias: false,
-		scaleMode: "linear",
-		autoGenerateMipmaps: false,
-	});
+	const ownsTexture = !sharedTexture;
+	const texture =
+		sharedTexture ??
+		RenderTexture.create({
+			width: 1,
+			height: 1,
+			resolution: 1,
+			antialias: false,
+			scaleMode: "linear",
+			autoGenerateMipmaps: false,
+		});
 
 	const sortOrder = new Uint8Array(MAGPIE_SLOTS);
 	for (let i = 0; i < MAGPIE_SLOTS; i++) sortOrder[i] = i;
@@ -496,7 +499,7 @@ export function createMagpieLayer() {
 			shader.destroy();
 			geometry.destroy();
 			vertexBuffer.destroy();
-			texture.destroy(true);
+			if (ownsTexture) texture.destroy(true);
 		},
 	};
 }

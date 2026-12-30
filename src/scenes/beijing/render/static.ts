@@ -1,8 +1,28 @@
 import { seededRandom } from "../../../drawing/canvas.ts";
 import type { Painting } from "../../types.ts";
-import { drawStaticMagpies } from "../magpie/actor.ts";
 import { beijingLayers } from "../painting.ts";
 import { snowPigment } from "./snow-profile.ts";
+
+type StaticMagpiePainter = (
+	ctx: CanvasRenderingContext2D,
+	width: number,
+	height: number,
+) => void;
+
+let cachedStaticMagpies: StaticMagpiePainter | undefined;
+let staticMagpiesLoading: Promise<StaticMagpiePainter> | undefined;
+
+function loadStaticMagpies() {
+	if (cachedStaticMagpies) return Promise.resolve(cachedStaticMagpies);
+	if (staticMagpiesLoading) return staticMagpiesLoading;
+	staticMagpiesLoading = import("../magpie/actor.ts").then(
+		({ drawStaticMagpies }) => {
+			cachedStaticMagpies = drawStaticMagpies;
+			return drawStaticMagpies;
+		},
+	);
+	return staticMagpiesLoading;
+}
 
 // Sparse, delicate "雪后初晴" powder flakes for static Canvas 2D fallback (zero oversized blobs).
 function dustSnow(
@@ -32,15 +52,16 @@ function dustSnow(
 	ctx.restore();
 }
 
-export function drawStaticBeijing(
+function paintStaticComposite(
 	ctx: CanvasRenderingContext2D,
 	{ layers, width, height, portrait }: Painting,
+	drawMagpies?: StaticMagpiePainter,
 ) {
 	for (const name of beijingLayers) {
-		ctx.drawImage(layers[name], 0, 0);
+		ctx.drawImage(layers[name], 0, 0, width, height);
 		if (name === "city") dustSnow(ctx, width, height, 42, 0.8, 1.5, 0.28, 13);
 	}
-	drawStaticMagpies(ctx, width, height);
+	drawMagpies?.(ctx, width, height);
 	dustSnow(ctx, width, height, 48, 1.2, 2.2, 0.42, 83);
 
 	// Match WebGL2's warm winter sun-break and antique Xuan scroll patina on Canvas2D fallback.
@@ -76,4 +97,20 @@ export function drawStaticBeijing(
 	ctx.fillStyle = edge;
 	ctx.fillRect(0, 0, width, height);
 	ctx.restore();
+}
+
+export function drawStaticBeijing(
+	ctx: CanvasRenderingContext2D,
+	painting: Painting,
+) {
+	paintStaticComposite(ctx, painting, cachedStaticMagpies);
+	if (!cachedStaticMagpies) {
+		const { width, height } = painting;
+		void loadStaticMagpies()
+			.then((drawMagpies) => {
+				if (ctx.canvas.width !== width || ctx.canvas.height !== height) return;
+				paintStaticComposite(ctx, painting, drawMagpies);
+			})
+			.catch(() => {});
+	}
 }

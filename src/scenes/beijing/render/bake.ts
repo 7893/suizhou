@@ -173,10 +173,17 @@ export function bakeBeijingLayers(
 	width: number,
 	height: number,
 ) {
+	const farW = Math.max(1, sources.u_far?.pixelWidth || width);
+	const farH = Math.max(1, sources.u_far?.pixelHeight || height);
+	const cityW = Math.max(1, sources.u_city?.pixelWidth || width);
+	const cityH = Math.max(1, sources.u_city?.pixelHeight || height);
+	const fgW = Math.max(1, sources.u_foreground?.pixelWidth || width);
+	const fgH = Math.max(1, sources.u_foreground?.pixelHeight || height);
+
 	const paperTex = createTarget(width, height);
-	const farTex = createTarget(width, height);
-	const cityTex = createTarget(width, height);
-	const foregroundTex = createTarget(width, height);
+	const farTex = createTarget(farW, farH);
+	const cityTex = createTarget(cityW, cityH);
+	const foregroundTex = createTarget(fgW, fgH);
 	const all = [paperTex, farTex, cityTex, foregroundTex];
 	try {
 		runBake(
@@ -200,7 +207,7 @@ export function bakeBeijingLayers(
 			renderer,
 			inkBakeFragment,
 			{
-				u_size: { value: [width, height], type: "vec2<f32>" },
+				u_size: { value: [cityW, cityH], type: "vec2<f32>" },
 				u_params: { value: [0.46, 0.055, 0.08, 0.0], type: "vec4<f32>" },
 			},
 			{ u_src: sources.u_city, u_paper: paperTex.source },
@@ -212,7 +219,7 @@ export function bakeBeijingLayers(
 			renderer,
 			inkBakeFragment,
 			{
-				u_size: { value: [width, height], type: "vec2<f32>" },
+				u_size: { value: [fgW, fgH], type: "vec2<f32>" },
 				u_params: { value: [0.42, 0.082, 0.42, 0.34], type: "vec4<f32>" },
 			},
 			{ u_src: sources.u_foreground, u_paper: paperTex.source },

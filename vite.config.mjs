@@ -3,6 +3,53 @@ import { defineConfig } from "vite";
 import { assetBase } from "./scripts/asset-base.mjs";
 import { renderPage } from "./scripts/html.mjs";
 
+function preloadPublicScene(base) {
+	const prefix = base.endsWith("/") ? base : `${base}/`;
+	return {
+		name: "preload-public-scene",
+		enforce: "post",
+		generateBundle: {
+			order: "post",
+			handler(_options, bundle) {
+				const html = bundle["index.html"];
+				if (html?.type !== "asset" || typeof html.source !== "string") return;
+				const tags = [];
+				const seen = new Set();
+				const addModulePreload = (fileName) => {
+					if (!fileName || seen.has(fileName) || html.source.includes(fileName))
+						return;
+					seen.add(fileName);
+					tags.push(
+						`    <link rel="modulepreload" crossorigin href="${prefix}${fileName}">`,
+					);
+				};
+				for (const [fileName, item] of Object.entries(bundle)) {
+					if (
+						item.type === "chunk" &&
+						item.facadeModuleId?.endsWith("/src/scenes/beijing/definition.ts")
+					) {
+						addModulePreload(fileName);
+						for (const dep of item.imports) addModulePreload(dep);
+					}
+				}
+				for (const [fileName, item] of Object.entries(bundle)) {
+					if (item.type === "asset" && fileName.endsWith(".woff2")) {
+						tags.push(
+							`    <link rel="preload" as="font" type="font/woff2" crossorigin href="${prefix}${fileName}">`,
+						);
+					}
+				}
+				if (tags.length) {
+					html.source = html.source.replace(
+						"</head>",
+						`${tags.join("\n")}\n  </head>`,
+					);
+				}
+			},
+		},
+	};
+}
+
 function subresourceIntegrity() {
 	return {
 		name: "subresource-integrity",
@@ -34,13 +81,16 @@ function subresourceIntegrity() {
 	};
 }
 
+const resolvedBase = assetBase(process.env.ASSET_BASE_URL);
+
 export default defineConfig({
-	base: assetBase(process.env.ASSET_BASE_URL),
+	base: resolvedBase,
 	plugins: [
 		{
 			name: "artwork-copy",
 			transformIndexHtml: { order: "pre", handler: renderPage },
 		},
+		preloadPublicScene(resolvedBase),
 		subresourceIntegrity(),
 	],
 	build: {
