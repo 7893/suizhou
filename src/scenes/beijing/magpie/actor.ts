@@ -180,16 +180,21 @@ export function createMagpieLayer() {
 
 	let curW = 0;
 	let curH = 0;
+	let prevQuadCount = MAX_QUADS;
+	let wasEmpty = false;
+	let active = false;
 
 	return {
 		texture,
 		sim,
+		isActive: () => active,
 		draw(renderer: WebGLRenderer, time: number, width: number, height: number) {
 			if (width !== curW || height !== curH) {
 				curW = width;
 				curH = height;
 				texture.resize(width, height);
 				sim.resize(width, height);
+				wasEmpty = false;
 			}
 			sim.advanceTo(time);
 
@@ -449,7 +454,34 @@ export function createMagpieLayer() {
 				);
 			}
 
-			vertexData.fill(0, quadCount * 4 * FLOATS_PER_VERT);
+			if (quadCount === 0) {
+				active = false;
+				if (wasEmpty) return;
+				if (prevQuadCount > 0) {
+					vertexData.fill(0, 0, prevQuadCount * 4 * FLOATS_PER_VERT);
+					vertexBuffer.update();
+					prevQuadCount = 0;
+				}
+				renderer.render({
+					container: mesh,
+					target: texture,
+					clear: true,
+					clearColor: [0, 0, 0, 0],
+				});
+				wasEmpty = true;
+				return;
+			}
+
+			active = true;
+			wasEmpty = false;
+			if (quadCount < prevQuadCount) {
+				vertexData.fill(
+					0,
+					quadCount * 4 * FLOATS_PER_VERT,
+					prevQuadCount * 4 * FLOATS_PER_VERT,
+				);
+			}
+			prevQuadCount = quadCount;
 			vertexBuffer.update();
 
 			renderer.render({

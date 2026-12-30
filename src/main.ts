@@ -28,6 +28,32 @@ for (const control of sceneButtons)
 	control.hidden = !scenes.includes(control.dataset.scene);
 updateSceneUI(canvas, journey.state(), sceneButtons);
 
+function requestScrollFonts(): Promise<boolean> {
+	if (!document.fonts) return Promise.resolve(true);
+	const titleSample = copy.scenes.beijing.title;
+	const poemSample = copy.site.signature + copy.scenes.beijing.poem.join("");
+	if (
+		document.fonts.check('400 32px "Scene Title"', titleSample) &&
+		document.fonts.check('400 16px "Scene Poem"', poemSample)
+	)
+		return Promise.resolve(true);
+	return Promise.all([
+		document.fonts.load('400 32px "Scene Title"', titleSample),
+		document.fonts.load('400 16px "Scene Poem"', poemSample),
+	])
+		.then(() => true)
+		.catch(() => false);
+}
+
+let fontsSettled = false;
+const scrollFontsPromise = requestScrollFonts().then((ready) => {
+	fontsSettled = ready;
+	return ready;
+});
+const fontBudget = new Promise<void>((resolve) => {
+	setTimeout(resolve, 280);
+});
+
 let [renderer] = await Promise.all([
 	createRenderer(canvas).catch((error: unknown) => {
 		console.warn("Using static scenes.", error);
@@ -37,6 +63,7 @@ let [renderer] = await Promise.all([
 		console.warn("Initial scene load failed.", error);
 		return null;
 	}),
+	Promise.race([scrollFontsPromise, fontBudget]),
 ]);
 let context: CanvasRenderingContext2D | null = null,
 	painting: Scene | undefined;
@@ -353,23 +380,19 @@ canvas.addEventListener("webglcontextrestored", (event) => {
 });
 resize();
 animation.sync();
-if (document.fonts) {
-	const titleReady = document.fonts.check(
-		'400 32px "Scene Title"',
-		copy.scenes.beijing.title,
-	);
-	const poemSample = copy.site.signature + copy.scenes.beijing.poem.join("");
-	const poemReady = document.fonts.check('400 16px "Scene Poem"', poemSample);
-	if (!titleReady || !poemReady) {
-		void Promise.all([
-			document.fonts.load('400 32px "Scene Title"', copy.scenes.beijing.title),
-			document.fonts.load('400 16px "Scene Poem"', poemSample),
-		])
-			.then(() => {
-				if (lost || disposed) return;
+if (!fontsSettled) {
+	void scrollFontsPromise.then((ready) => {
+		if (!ready || lost || disposed || !painting) return;
+		const scene = journey.state().scene;
+		if (!isSceneLoaded(scene)) return;
+		if (renderer) {
+			if (renderer.refreshPaper(scene)) draw();
+			else {
 				dimensions = "";
 				resize();
-			})
-			.catch(() => {});
-	}
+			}
+		} else if (painting.refreshPaper(scene)) {
+			drawStatic(scene);
+		}
+	});
 }

@@ -6,7 +6,7 @@ import type {
 } from "pixi.js";
 import { CanvasSource, Texture } from "pixi.js";
 import type { SceneActor } from "../scenes/registry.ts";
-import { getDefinition } from "../scenes/registry.ts";
+import { getDefinition, usesBoat } from "../scenes/registry.ts";
 import type { Scene, SceneName } from "../scenes/types.ts";
 import type { Pass } from "./pass.ts";
 import { createPass } from "./pass.ts";
@@ -36,11 +36,18 @@ function shared(): Record<string, UniformData> {
 export function createResources(
 	renderer: WebGLRenderer,
 	geometry: Geometry,
-	boat: TextureSource,
+	getBoatSource: () => TextureSource,
 ) {
 	const passes = new Map<SceneName, Pass>();
 	const textures = new Map<SceneName, Record<string, CanvasSource>>();
-	const baked = new Map<SceneName, { keys: string[]; dispose: () => void }>();
+	const baked = new Map<
+		SceneName,
+		{
+			keys: string[];
+			refreshPaper?: (paperSource: TextureSource) => void;
+			dispose: () => void;
+		}
+	>();
 	const actors = new Map<SceneName, SceneActor>();
 	let painting: Scene;
 
@@ -72,7 +79,9 @@ export function createResources(
 	function prepare(name: SceneName) {
 		if (textures.has(name) || baked.has(name)) return passes.get(name)!;
 		const definition = getDefinition(name);
-		const sources: Record<string, TextureSource> = { u_boatLayer: boat };
+		const sources: Record<string, TextureSource> = usesBoat(name)
+			? { u_boatLayer: getBoatSource() }
+			: {};
 		let sceneActor = actors.get(name);
 		if (!sceneActor && definition.createActor) {
 			sceneActor = definition.createActor();
@@ -95,7 +104,13 @@ export function createResources(
 				sources[uniformKey] = source;
 				owned[uniformKey] = source;
 			}
-			let bakedEntry: { keys: string[]; dispose: () => void } | undefined;
+			let bakedEntry:
+				| {
+						keys: string[];
+						refreshPaper?: (paperSource: TextureSource) => void;
+						dispose: () => void;
+				  }
+				| undefined;
 			if (definition.bake) {
 				const result = definition.bake(
 					renderer,
@@ -107,6 +122,7 @@ export function createResources(
 				Object.assign(sources, result.resources);
 				bakedEntry = {
 					keys: Object.keys(result.resources),
+					refreshPaper: result.refreshPaper,
 					dispose: result.dispose,
 				};
 				// Raw CanvasSources are only needed for the one-time bake; free their GPU memory now.
@@ -136,6 +152,31 @@ export function createResources(
 		}
 	}
 
+	function refreshPaper(name: SceneName) {
+		if (!painting?.refreshPaper(name)) return false;
+		const definition = getDefinition(name);
+		const paperCanvas = painting.get(name).layers.paper;
+		const entry = baked.get(name);
+		if (entry?.refreshPaper && paperCanvas) {
+			const source = texture(
+				paperCanvas,
+				definition.nearest?.includes("paper"),
+			);
+			try {
+				entry.refreshPaper(source);
+			} finally {
+				source.destroy();
+			}
+			return true;
+		}
+		const owned = textures.get(name);
+		if (owned?.u_paper) {
+			owned.u_paper.update();
+			return true;
+		}
+		return false;
+	}
+
 	function drawActor(
 		name: SceneName,
 		activeRenderer: WebGLRenderer,
@@ -143,12 +184,15 @@ export function createResources(
 		width: number,
 		height: number,
 	) {
-		actors.get(name)?.draw(activeRenderer, time, width, height);
+		const actor = actors.get(name);
+		actor?.draw(activeRenderer, time, width, height);
+		return actor?.isActive ? actor.isActive() : true;
 	}
 
 	return {
 		upload,
 		prepare,
+		refreshPaper,
 		drawActor,
 		dispose() {
 			passes.forEach((pass) => pass.dispose());

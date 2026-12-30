@@ -35,6 +35,13 @@ test("renders Beijing as the only public scene", async ({ page }) => {
 	await expect(page.locator("#sun-entry")).toBeHidden();
 	await page.setViewportSize({ width: 1024, height: 700 });
 	await page.waitForTimeout(250);
+	await page.setViewportSize({ width: 849, height: 1000 });
+	await page.waitForTimeout(250);
+	await page.setViewportSize({ width: 860, height: 940 });
+	await page.waitForTimeout(250);
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.waitForTimeout(250);
+	await expect(canvas).toHaveAttribute("data-ready", "true");
 	expect(issues).toEqual([]);
 });
 

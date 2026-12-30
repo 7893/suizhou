@@ -15,7 +15,7 @@ out vec4 outColor;
 
 uniform sampler2D u_paper,u_far,u_city,u_foreground,u_snowLayer,u_magpieLayer;
 uniform vec2 u_size;
-uniform float u_time;
+uniform float u_time,u_hasMagpie;
 uniform vec3 u_environment;
 uniform vec4 u_wind;
 
@@ -255,21 +255,23 @@ void main() {
   // Organic Xuan paper fiber-bleed UV warp + valley ink granulation + scene sun-break lighting
   // + dark cypress pine-needle emergence occlusion (birds physically step OUT of the cypress crown!)
   // + foreground dry-twig depth interlock on the recessed snow slope!
-  vec2 magBleed=vec2(paperH-.5, noise(p*165.0+7.3)-.5)*.00080;
-  vec4 magSample=texture(u_magpieLayer,v_uv+magBleed);
-  if(magSample.a>0.002){
-    vec3 magRgb=clamp(magSample.rgb/magSample.a,0.0,1.0);
-    magRgb*=mix(vec3(.985,.990,.998),vec3(1.032,1.014,.972),sunStrength);
-    float magGran=.88+.24*(1.0-paperH);
-    color=glazeOver(color,vec4(magRgb,clamp(magSample.a*magGran,0.0,.95)),paperH,.82);
-    float fgLum=dot(fgPaint.rgb,vec3(.299,.587,.114));
-    vec2 fgP=(p-fgOrigin)/max(fgSpan,vec2(1e-4));
-    // 1. Dense dark cypress crown needles occlude birds as they step out onto the real snow-capped boughs
-    float boughCover=smoothstep(.41,.34,fgP.x)*smoothstep(.59,.45,fgP.y)*smoothstep(.42,.24,fgLum)*smoothstep(.65,.90,fgPaint.a);
-    // 2. Crisp dark foreground dry-twig tips cross subtly in front of bird tails on the lower snow slope
-    float twigOcclude=smoothstep(.83,.88,fgP.y)*smoothstep(.47,.52,fgP.x)*smoothstep(.52,.28,fgLum)*fgPaint.a;
-    float cover=max(boughCover*.92, twigOcclude*.65);
-    if(cover>0.02) color=mix(color,fgPaint.rgb,cover);
+  if(u_hasMagpie>0.5){
+    vec2 magBleed=vec2(paperH-.5, noise(p*165.0+7.3)-.5)*.00080;
+    vec4 magSample=texture(u_magpieLayer,v_uv+magBleed);
+    if(magSample.a>0.002){
+      vec3 magRgb=clamp(magSample.rgb/magSample.a,0.0,1.0);
+      magRgb*=mix(vec3(.985,.990,.998),vec3(1.032,1.014,.972),sunStrength);
+      float magGran=.88+.24*(1.0-paperH);
+      color=glazeOver(color,vec4(magRgb,clamp(magSample.a*magGran,0.0,.95)),paperH,.82);
+      float fgLum=dot(fgPaint.rgb,vec3(.299,.587,.114));
+      vec2 fgP=(p-fgOrigin)/max(fgSpan,vec2(1e-4));
+      // 1. Dense dark cypress crown needles occlude birds as they step out onto the real snow-capped boughs
+      float boughCover=smoothstep(.41,.34,fgP.x)*smoothstep(.59,.45,fgP.y)*smoothstep(.42,.24,fgLum)*smoothstep(.65,.90,fgPaint.a);
+      // 2. Crisp dark foreground dry-twig tips cross subtly in front of bird tails on the lower snow slope
+      float twigOcclude=smoothstep(.83,.88,fgP.y)*smoothstep(.47,.52,fgP.x)*smoothstep(.52,.28,fgLum)*fgPaint.a;
+      float cover=max(boughCover*.92, twigOcclude*.65);
+      if(cover>0.02) color=mix(color,fgPaint.rgb,cover);
+    }
   }
 
   // Near fine snow, cypress-bough snow cascades, and surface-settled melting snow grains.

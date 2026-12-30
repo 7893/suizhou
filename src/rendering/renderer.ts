@@ -1,8 +1,12 @@
-import { Ticker, WebGLRenderer } from "pixi.js";
+import { Texture, Ticker, WebGLRenderer } from "pixi.js";
 import "pixi.js/unsafe-eval";
-import { createBoat } from "../actors/boat.ts";
 import { createEnvironment } from "../environment/state.ts";
-import { getDefinition } from "../scenes/registry.ts";
+import {
+	type BoatActor,
+	getBoatFactory,
+	getDefinition,
+	usesBoat,
+} from "../scenes/registry.ts";
 import type { JourneyState, Scene, SceneName } from "../scenes/types.ts";
 import { createCompositor } from "./compositor.ts";
 import { createGeometry } from "./pass.ts";
@@ -18,9 +22,11 @@ export async function createRenderer(canvas: HTMLCanvasElement) {
 		powerPreference: "low-power",
 	});
 	if (!gl) return null;
-	// Initialize the opaque WebGL2 buffer to Xuan paper tone immediately so no black frame ever flashes.
+	// Initialize the opaque WebGL2 buffer to Xuan paper tone immediately so no black frame ever flashes,
+	// then restore WebGL's default [0,0,0,0] so Pixi's _clearColorCache stays in sync on frame 0.
 	gl.clearColor(231 / 255, 231 / 255, 228 / 255, 1);
 	gl.clear(gl.COLOR_BUFFER_BIT);
+	gl.clearColor(0, 0, 0, 0);
 	// Pixi maintenance shares the application clock, including hidden-tab pauses.
 	Ticker.system.autoStart = false;
 	Ticker.system.stop();
@@ -47,8 +53,19 @@ export async function createRenderer(canvas: HTMLCanvasElement) {
 	const environment = createEnvironment();
 	const manualEnvironment = new Set<SceneName>();
 	const geometry = createGeometry();
-	const actor = createBoat();
-	const resources = createResources(renderer, geometry, actor.texture.source);
+	let actor: BoatActor | null = null;
+	function ensureBoat() {
+		if (!actor) {
+			const factory = getBoatFactory();
+			if (factory) actor = factory();
+		}
+		return actor;
+	}
+	const resources = createResources(
+		renderer,
+		geometry,
+		() => ensureBoat()?.texture.source ?? Texture.EMPTY.source,
+	);
 	const targets = createTargets();
 	const compositor = createCompositor(targets.textures, geometry);
 	let scene: Scene;
@@ -68,7 +85,13 @@ export async function createRenderer(canvas: HTMLCanvasElement) {
 		wind: ArrayLike<number>,
 	) {
 		const pass = resources.prepare(key);
-		resources.drawActor(key, renderer, time, scene.width, scene.height);
+		const actorActive = resources.drawActor(
+			key,
+			renderer,
+			time,
+			scene.width,
+			scene.height,
+		);
 		if (!manualEnvironment.has(key)) environment.breathe(key, time);
 		const conditions = environment.sample(key, time, wind);
 		const W = scene.portrait ? 760 : 1600;
@@ -85,6 +108,7 @@ export async function createRenderer(canvas: HTMLCanvasElement) {
 		u.u_wind = conditions.wind;
 		u.u_environment = conditions.atmosphere;
 		u.u_boatCenter = scene.boatCenter;
+		if ("u_hasMagpie" in u) u.u_hasMagpie = actorActive ? 1 : 0;
 		boat[0] = x - scene.boatCenter[0];
 		boat[1] = Math.sin(time * 1.05) * 0.0022;
 		// Ease offshore before the landing; stay beyond it until leaving the frame.
@@ -103,6 +127,7 @@ export async function createRenderer(canvas: HTMLCanvasElement) {
 	}
 	return {
 		upload,
+		refreshPaper: resources.refreshPaper,
 		draw(
 			time: number,
 			touch: number[],
@@ -110,13 +135,11 @@ export async function createRenderer(canvas: HTMLCanvasElement) {
 			wind: ArrayLike<number> = [0, 0, time, 0.65],
 		) {
 			Ticker.system.update(performance.now());
-			const usesBoat = (name: SceneName) =>
-				name !== "room" && name !== "beijing";
 			if (
 				usesBoat(journey.from) ||
 				(journey.transitioning && usesBoat(journey.to))
 			)
-				actor.draw(renderer, time);
+				ensureBoat()?.draw(renderer, time);
 			const composite = journey.transitioning || journey.from === "ink";
 			drawScene(
 				journey.from,
@@ -151,7 +174,8 @@ export async function createRenderer(canvas: HTMLCanvasElement) {
 		dispose() {
 			resources.dispose();
 			compositor.dispose();
-			actor.dispose();
+			actor?.dispose();
+			actor = null;
 			targets.dispose();
 			geometry.destroy();
 			renderer.destroy(false);

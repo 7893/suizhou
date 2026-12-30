@@ -12,6 +12,12 @@ import type {
 } from "pixi.js";
 import type { Painting, SceneName } from "./types.ts";
 
+export interface BoatActor {
+	texture: Texture;
+	draw: (renderer: WebGLRenderer, time: number) => void;
+	dispose: () => void;
+}
+
 export interface SceneActor {
 	resourceName: string;
 	texture: Texture;
@@ -23,15 +29,18 @@ export interface SceneActor {
 		height: number,
 	) => void;
 	dispose: () => void;
+	isActive?: () => boolean;
 }
 
 export interface BakedLayers {
 	resources: Record<string, TextureSource>;
+	refreshPaper?: (paperSource: TextureSource) => void;
 	dispose: () => void;
 }
 
 export interface SceneDefinition {
 	create: (width: number, height: number) => Painting;
+	refreshPaper?: (painting: Painting) => boolean;
 	drawStatic: (
 		ctx: CanvasRenderingContext2D,
 		painting: Painting,
@@ -53,6 +62,35 @@ export interface SceneDefinition {
 		width: number,
 		height: number,
 	) => BakedLayers;
+}
+
+const BOAT_SCENES = new Set<SceneName>(["ink", "city", "coast", "garden"]);
+
+export function usesBoat(name: SceneName) {
+	return BOAT_SCENES.has(name);
+}
+
+let boatFactory: (() => BoatActor) | undefined;
+let boatInflight: Promise<() => BoatActor> | undefined;
+
+function loadBoatFactory(): Promise<() => BoatActor> {
+	if (boatFactory) return Promise.resolve(boatFactory);
+	if (boatInflight) return boatInflight;
+	boatInflight = import("../actors/boat.ts")
+		.then(({ createBoat }) => {
+			boatFactory = createBoat;
+			boatInflight = undefined;
+			return createBoat;
+		})
+		.catch((error) => {
+			boatInflight = undefined;
+			throw error;
+		});
+	return boatInflight;
+}
+
+export function getBoatFactory() {
+	return boatFactory;
 }
 
 const loaders: Record<
@@ -87,7 +125,10 @@ export function loadDefinition(name: SceneName): Promise<SceneDefinition> {
 	if (pending) return pending;
 	const loader = loaders[name];
 	if (!loader) return Promise.reject(new Error(`Unknown scene: ${name}`));
-	const request = loader()
+	const load = BOAT_SCENES.has(name)
+		? Promise.all([loader(), loadBoatFactory()]).then(([mod]) => mod)
+		: loader();
+	const request = load
 		.then(({ definition }) => {
 			loaded.set(name, definition);
 			inflight.delete(name);

@@ -113,21 +113,30 @@ export function createSnowActor(): SceneActor {
 
 	let curW = 0;
 	let curH = 0;
+	let curTexW = 0;
+	let curTexH = 0;
 
 	return {
 		resourceName: "u_snowLayer",
 		texture,
 		draw(renderer: WebGLRenderer, time: number, width: number, height: number) {
+			const dpr = width / Math.max(360, innerWidth || width);
+			const fboScale = dpr > 1.25 ? Math.max(0.6, Math.min(1, 1.15 / dpr)) : 1;
+			const texW = Math.max(1, Math.round(width * fboScale));
+			const texH = Math.max(1, Math.round(height * fboScale));
 			if (width !== curW || height !== curH) {
 				curW = width;
 				curH = height;
-				texture.resize(width, height);
 				sim.resize(width, height);
+			}
+			if (texW !== curTexW || texH !== curTexH) {
+				curTexW = texW;
+				curTexH = texH;
+				texture.resize(texW, texH);
 			}
 			sim.advanceTo(time);
 
 			// Keep flakes delicate yet clearly legible on 1x desktop, 2x Retina, and mobile screens.
-			const dpr = width / Math.max(360, innerWidth || width);
 			const cssScale = Math.max(1, Math.min(2.2, Math.max(dpr, width / 960)));
 			let ptr = 0;
 			const parts = sim.particles;

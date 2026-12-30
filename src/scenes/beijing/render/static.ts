@@ -45,8 +45,8 @@ export function drawStaticBeijing(
 
 	// Match WebGL2's warm winter sun-break and antique Xuan scroll patina on Canvas2D fallback.
 	ctx.save();
-	const tx = width * (portrait ? 0.7 : 0.78);
-	const ty = height * (portrait ? 0.36 : 0.4);
+	const tx = width * (portrait ? 0.7 : 0.79);
+	const ty = height * (portrait ? 0.37 : 0.41);
 	const sun = ctx.createRadialGradient(
 		tx,
 		ty,

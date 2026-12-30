@@ -27,6 +27,8 @@ test("Beijing snow has no water hit target or touch-driven shader effect", () =>
 	const settledSnowIdx = mainBody.indexOf("snowSample.b");
 	assert(midSnowIdx > 0 && fgIdx > midSnowIdx);
 	assert(nearSnowIdx > fgIdx && settledSnowIdx > nearSnowIdx);
+	assert(beijingFragment.includes("uniform float u_time,u_hasMagpie;"));
+	assert(beijingFragment.includes("if(u_hasMagpie>0.5){"));
 });
 
 test("ink shader composites boat and its reflection behind foreground shore and foliage", () => {

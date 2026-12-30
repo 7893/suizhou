@@ -231,6 +231,16 @@ export function bakeBeijingLayers(
 			u_city: cityTex.source,
 			u_foreground: foregroundTex.source,
 		},
+		refreshPaper(paperSource: TextureSource) {
+			runBake(
+				renderer,
+				paperBakeFragment,
+				{},
+				{ u_src: paperSource },
+				geometry,
+				paperTex,
+			);
+		},
 		dispose() {
 			for (const tex of all) tex.destroy(true);
 		},

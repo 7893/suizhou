@@ -2,6 +2,7 @@
 import { createBrush } from "../../drawing/brush.ts";
 import { paintingLayers } from "../../drawing/layers.ts";
 import { paintPaper } from "../ink/paper.ts";
+import type { Painting } from "../types.ts";
 import type { Frame } from "./composition.ts";
 import { landscapeHeight, portraitFrames } from "./composition.ts";
 import {
@@ -22,6 +23,35 @@ import { paintTempleLayer } from "./temple/paint.ts";
 
 export const beijingLayers = ["paper", "far", "city", "foreground"] as const;
 
+function paintPaperLayer(
+	ctx: CanvasRenderingContext2D,
+	W: number,
+	H: number,
+	portrait: boolean,
+) {
+	// 1. Xuan paper ground, winter cloud sky ("染天留雪"), snowfield contours & scroll inscription.
+	paintPaper(createBrush(ctx, 101), W, H, false, daylightPaper);
+	paintSkyAtmosphere(ctx, W, H, portrait);
+	paintRightSnowfieldContour(ctx, W, H, portrait);
+	paintBeijingInscription(ctx, W, H, portrait);
+}
+
+export function refreshBeijingPaper(painting: Painting) {
+	const paper = painting.layers.paper;
+	const ctx = paper?.getContext("2d");
+	if (!paper || !ctx) return false;
+	const portrait = painting.width / painting.height < 0.85;
+	const W = portrait ? 760 : 1600;
+	const H = (W * painting.height) / painting.width;
+	const scale = painting.width / W;
+	ctx.save();
+	ctx.setTransform(scale, 0, 0, scale, 0, 0);
+	ctx.clearRect(0, 0, W, H);
+	paintPaperLayer(ctx, W, H, portrait);
+	ctx.restore();
+	return true;
+}
+
 export function createBeijing(width: number, height: number) {
 	const { layers, contexts, W, H, portrait } = paintingLayers(
 		width,
@@ -29,11 +59,7 @@ export function createBeijing(width: number, height: number) {
 		beijingLayers,
 	);
 
-	// 1. Xuan paper ground, winter cloud sky ("染天留雪"), snowfield contours & scroll inscription.
-	paintPaper(createBrush(contexts.paper, 101), W, H, false, daylightPaper);
-	paintSkyAtmosphere(contexts.paper, W, H, portrait);
-	paintRightSnowfieldContour(contexts.paper, W, H, portrait);
-	paintBeijingInscription(contexts.paper, W, H, portrait);
+	paintPaperLayer(contexts.paper, W, H, portrait);
 
 	// 2. Depth layers in traditional far-to-near ink order: Western Hills -> Temple -> Ancient Cypress.
 	const artHeight = Math.max(
